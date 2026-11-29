@@ -939,6 +939,7 @@ function buildDocsPage() {
         <div class="nav-section-label">Surveys &amp; stories</div>
         <a href="#surveys"         class="nav-link"><span class="nav-method method-GET">GET</span>Surveys</a>
         <a href="#stories"         class="nav-link"><span class="nav-method method-POST">POST</span>Stories</a>
+        <a href="#labels"          class="nav-link"><span class="nav-method method-GET">GET</span>Labels</a>
         <a href="#story-metrics"   class="nav-link"><span class="nav-method method-GET">GET</span>Story Metrics</a>
         <a href="#media-gallery"   class="nav-link"><span class="nav-method method-GET">GET</span>Media Gallery</a>
       </div>
@@ -1440,7 +1441,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Trackers per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date and project_ids" },
+            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date, project_ids and <code>label_results</code>: each Label that evidences the Projects' Outcomes, with its <code>story_count</code> in the timeframe and <code>target</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "422", cls: "response-4xx", desc: "Invalid project_ids, date, tracker_types, group_by, per_page or template_id" }
           ], "Returns the figures on each Project's Results Canvas (the Results panel on a Project page), one entry per tracker, for the Projects you can view. Activity and Engagement trackers (Changes) give <code>times_recorded</code> and <code>contacts</code>; Achievement trackers (Binary Indicators) give <code>times_recorded</code> and <code>contacts_achieved</code>; Choice trackers (Scale Indicators) give <code>answers</code> with a count and contacts per Sub Ratio; Numerical trackers (Value Indicators) give <code>total</code> and <code>average_per_contact</code>. <code>times_recorded</code> counts records, not people; <code>contacts</code> counts distinct Contacts tagged. <code>anonymous_count</code> is what was recorded with no Contact tagged. <code>target</code>, <code>target_deadline</code> and <code>percent_of_target</code> appear when the Project has a target.")}
@@ -2470,6 +2471,112 @@ function buildDocsPage() {
           ${endpointCard("GET", "/stories/{id}/attachments", "Get attachments for a Story", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Story ID" }
           ], [{ code: "200", cls: "response-2xx", desc: "Paginated media attachments" }])}
+        </div>
+      </section>
+
+      <section class="section" id="labels">
+        <div class="section-eyebrow">Surveys &amp; Stories</div>
+        <h2 class="section-title">Labels</h2>
+        <div class="section-desc">
+          <p>Labels (Story Labels) let an organisation code Stories and survey responses by theme, e.g. Housing or Improved confidence. You can list, create and edit the Labels of the organisations you belong to, and add them only to Stories you can see. Another organisation's Label, or a Story you can't see, returns 404.</p>
+          <p><code>privacy</code> is who may open the Label's page: <code>only_charity_colleagues</code> (default) or <code>everyone</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/labels", "List your organisations' Labels", true, [
+            { name: "charity_id", in: "query", type: "integer", required: false, desc: "Only this organisation's Labels" },
+            { name: "search", in: "query", type: "string", required: false, desc: "Part of the name, case-insensitive" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" },
+            { name: "last_synced_datetime", in: "query", type: "string", required: false, desc: "Only Labels changed since then" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Label's <code>id</code>, <code>name</code>, <code>color</code>, <code>charity_id</code>, <code>user_id</code> and <code>privacy</code>, by name, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "<code>per_page</code> over 200" }
+          ], "The Labels the Label popup on a Story offers.")}
+          ${endpointCard("POST", "/labels", "Create a Label", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation that owns the Label" },
+            { name: "name", in: "body", type: "string", required: true, desc: "The theme, at most 255 characters" },
+            { name: "color", in: "body", type: "string", required: false, desc: "Hex colour such as <code>#36ac9a</code>. Default <code>#3595d5</code>" },
+            { name: "privacy", in: "body", type: "string", required: false, desc: "<code>only_charity_colleagues</code> or <code>everyone</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Label" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: a blank or long name, a bad colour or privacy" }
+          ])}
+          ${endpointCard("PATCH", "/labels/{id}", "Change a Label", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "name", in: "body", type: "string", required: false, desc: "New name" },
+            { name: "color", in: "body", type: "string", required: false, desc: "New hex colour" },
+            { name: "privacy", in: "body", type: "string", required: false, desc: "<code>only_charity_colleagues</code> or <code>everyone</code>" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "Move it to another of your organisations" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Label" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Moving it to an organisation you aren't in" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" },
+            { code: "422", cls: "response-4xx", desc: "Invalid values" }
+          ], "Only the fields you send change.")}
+          ${endpointCard("GET", "/labels/{id}/stories", "List a Label's Stories", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Story's <code>id</code>, <code>actual_created_at</code>, <code>created_at</code> and <code>labelled_at</code>, newest first, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
+          ], "The Stories and survey responses with this Label that you can see: ids and dates only. Fetch one with <code>GET /stories/{id}</code>.")}
+          ${endpointCard("GET", "/labels/{label_id}/outcomes", "List the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Outcome's <code>id</code>, <code>title</code>, <code>project_count</code> and <code>editable</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
+          ], "Stories with the Label show under these Outcomes on the Results Canvas. <code>editable</code> is false for an Outcome you can't edit.")}
+          ${endpointCard("PUT", "/labels/{label_id}/outcomes", "Set the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "outcome_ids", in: "body", type: "integer[]", required: true, desc: "Every Outcome the Label should evidence" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Outcomes" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" },
+            { code: "422", cls: "response-4xx", desc: "An Outcome you can't edit" }
+          ], "Replaces the links you may change; links to Outcomes you can't edit are kept.")}
+          ${endpointCard("GET", "/outcomes/{outcome_id}/labels", "List the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: your organisations' Labels, plus <code>editable</code> and <code>other_label_count</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" }
+          ])}
+          ${endpointCard("PUT", "/outcomes/{outcome_id}/labels", "Set the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" },
+            { name: "label_ids", in: "body", type: "integer[]", required: true, desc: "Every one of your Labels that should evidence it" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Labels" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "An Outcome you can't edit" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" },
+            { code: "422", cls: "response-4xx", desc: "A Label that isn't your organisations'" }
+          ], "Other organisations' Labels on the Outcome are kept.")}
+          ${endpointCard("POST", "/stories/{story_id}/labels", "Add a Label to a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story or survey response" },
+            { name: "label_id", in: "body", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>story_id</code>, <code>label</code> and <code>label_ids</code> (your organisations' Labels now on the Story)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A Story you can't see, or a Label that isn't your organisations'" },
+            { code: "422", cls: "response-4xx", desc: "No <code>label_id</code>" }
+          ], "Adding a Label the Story already has changes nothing.")}
+          ${endpointCard("DELETE", "/stories/{story_id}/labels", "Take a Label off a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story or survey response" },
+            { name: "label_id", in: "body", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>story_id</code>, <code>label</code> and <code>label_ids</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A Story you can't see, or a Label that isn't your organisations'" },
+            { code: "422", cls: "response-4xx", desc: "No <code>label_id</code>" }
+          ])}
         </div>
       </section>
 

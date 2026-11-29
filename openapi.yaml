@@ -273,6 +273,8 @@ tags:
     description: Cases linked to a Beneficiary and a Project
   - name: Stories
     description: Survey responses, timeline updates, and instant updates — the primary content format
+  - name: Labels
+    description: Story Labels — an organisation's themes for coding Stories and survey responses
   - name: Story Categories
     description: Surveys — form templates used to create Stories
   - name: Project Story Categories
@@ -4369,11 +4371,28 @@ paths:
             `default_results_template_id` on `GET /projects/{id}`. Omit for every tracker.
       responses:
         "200":
-          description: One page of trackers
+          description: One page of trackers, plus label_results
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedProjectResults'
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedProjectResults'
+                  - type: object
+                    properties:
+                      label_results:
+                        type: array
+                        description: |
+                          Each Label (Story Label) that evidences one of the Projects' Outcomes, with the Stories and survey
+                          responses carrying it dated in the timeframe, and its deadline targets dated in it. Not paginated.
+                        items:
+                          type: object
+                          properties:
+                            label_id: { type: integer }
+                            label_name: { type: string }
+                            outcome_id: { type: integer }
+                            outcome_name: { type: string }
+                            story_count: { type: integer }
+                            target: { type: integer, nullable: true }
         "401":
           $ref: '#/components/responses/Unauthorized'
         "422":
@@ -6879,6 +6898,333 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /labels:
+    get:
+      tags: [Labels]
+      summary: List your organisations' Labels
+      description: |
+        The Labels (Story Labels) of the organisations you belong to, by name: the ones the Label popup
+        on a Story offers. Organisations use them to code Stories and survey responses by theme.
+      operationId: listLabels
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: Only this organisation's Labels
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+          description: Part of the name, case-insensitive
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: A page of Labels, by name
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Label' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      tags: [Labels]
+      summary: Create a Label
+      description: Creates a Label for one of your organisations.
+      operationId: createLabel
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/LabelInput'
+                - required: [charity_id, name]
+            example:
+              charity_id: 913
+              name: Housing
+              color: '#36ac9a'
+              privacy: only_charity_colleagues
+      responses:
+        "201":
+          description: The new Label
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Label' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /labels/{id}:
+    patch:
+      tags: [Labels]
+      summary: Change a Label
+      description: Renames a Label, changes its colour or privacy, or moves it to another of your organisations. Only the fields sent change.
+      operationId: updateLabel
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LabelInput' }
+            example:
+              name: Safe housing
+      responses:
+        "200":
+          description: The Label
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Label' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /labels/{id}/stories:
+    get:
+      tags: [Labels]
+      summary: List a Label's Stories
+      description: |
+        The Stories and survey responses with this Label that you can see, newest first: ids and dates
+        only. Fetch one with GET /stories/{id}.
+      operationId: listLabelStories
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: A page of labelled Stories
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: integer }
+                            actual_created_at: { type: string, format: date-time, description: Date Posted }
+                            created_at: { type: string, format: date-time, description: Date Happened }
+                            labelled_at: { type: string, format: date-time }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /labels/{label_id}/outcomes:
+    parameters:
+      - name: label_id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [Labels]
+      summary: List the Outcomes a Label evidences
+      description: |
+        Stories and survey responses with a Label show under the Outcomes it evidences on a Project's Results Canvas.
+        `editable` is false for an Outcome you can't edit, whose link you can't remove.
+      operationId: listLabelOutcomes
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: The linked Outcomes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LabelOutcomesPage' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Labels]
+      summary: Set the Outcomes a Label evidences
+      description: |
+        `outcome_ids` replaces the links you may change. Links to Outcomes you can't edit are kept. You can only link
+        Outcomes you can edit. Linking from the Outcome side edits the same links.
+      operationId: setLabelOutcomes
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome_ids]
+              properties:
+                outcome_ids: { type: array, items: { type: integer } }
+            example:
+              outcome_ids: [5120, 5121]
+      responses:
+        "200":
+          description: The linked Outcomes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LabelOutcomesPage' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /outcomes/{outcome_id}/labels:
+    parameters:
+      - name: outcome_id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [Labels]
+      summary: List the Labels that evidence an Outcome
+      description: |
+        Your organisations' Labels linked to the Outcome. Other organisations' Labels are counted in `other_label_count`.
+        `editable` says whether you may change the Outcome's Labels.
+      operationId: listOutcomeLabels
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: The linked Labels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OutcomeLabelsPage' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Labels]
+      summary: Set the Labels that evidence an Outcome
+      description: |
+        `label_ids` replaces your organisations' Labels on the Outcome; other organisations' are kept. You must be able
+        to edit the Outcome.
+      operationId: setOutcomeLabels
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label_ids]
+              properties:
+                label_ids: { type: array, items: { type: integer } }
+            example:
+              label_ids: [412]
+      responses:
+        "200":
+          description: The linked Labels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OutcomeLabelsPage' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /stories/{story_id}/labels:
+    parameters:
+      - name: story_id
+        in: path
+        required: true
+        schema: { type: integer }
+    post:
+      tags: [Labels]
+      summary: Add a Label to a Story
+      description: Adds one of your organisations' Labels to a Story or survey response you can see. Adding one it already has changes nothing.
+      operationId: addStoryLabel
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label_id]
+              properties:
+                label_id: { type: integer }
+            example:
+              label_id: 412
+      responses:
+        "201":
+          description: The Label and the Story's Labels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoryLabelsResult' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Labels]
+      summary: Take a Label off a Story
+      description: Takes a Label off a Story or survey response. Removing one it hasn't got changes nothing.
+      operationId: removeStoryLabel
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label_id]
+              properties:
+                label_id: { type: integer }
+            example:
+              label_id: 412
+      responses:
+        "200":
+          description: The Label and the Story's remaining Labels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoryLabelsResult' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /stories/{id}:
     get:
       tags: [Stories]
@@ -28076,6 +28422,63 @@ components:
               type: string
               enum: [Person, Organisation, Animal, Object]
 
+    Label:
+      type: object
+      description: A Label (Story Label), one of an organisation's themes for coding Stories and survey responses
+      properties:
+        id: { type: integer, example: 412 }
+        name: { type: string, example: Housing }
+        color: { type: string, description: Hex colour, example: '#36ac9a' }
+        charity_id: { type: integer, description: The organisation that owns the Label, example: 913 }
+        user_id: { type: integer, nullable: true, description: Who created it }
+        privacy:
+          type: string
+          enum: [only_charity_colleagues, everyone]
+          description: Who may open the Label's page
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    LabelInput:
+      type: object
+      properties:
+        charity_id: { type: integer, description: The organisation that owns the Label. Must be one you belong to. }
+        name: { type: string, maxLength: 255 }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$', description: 'Default #3595d5' }
+        privacy: { type: string, enum: [only_charity_colleagues, everyone], description: Default only_charity_colleagues }
+    LabelOutcomesPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            label_id: { type: integer }
+            data:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  title: { type: string }
+                  project_count: { type: integer, description: How many projects use the Outcome }
+                  editable: { type: boolean, description: Whether you may remove this link }
+    OutcomeLabelsPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            outcome_id: { type: integer }
+            editable: { type: boolean }
+            other_label_count: { type: integer }
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/Label' }
+    StoryLabelsResult:
+      type: object
+      properties:
+        story_id: { type: integer }
+        label: { $ref: '#/components/schemas/Label' }
+        label_ids:
+          type: array
+          items: { type: integer }
+          description: Your organisations' Labels now on the Story
     Flag:
       type: object
       description: A Flag (Contact Flag) of the organisation
@@ -28304,6 +28707,11 @@ components:
             id:
               type: integer
               example: 369011
+            label_ids:
+              type: array
+              items: { type: integer }
+              description: The Labels (Story Labels) on the Story. Returned by GET /stories/{id}.
+              example: [412, 418]
             text:
               type: string
               nullable: true
