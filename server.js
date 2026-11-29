@@ -1441,7 +1441,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Trackers per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date and project_ids" },
+            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date, project_ids and <code>label_results</code>: each Label that evidences the Projects' Outcomes, with its <code>story_count</code> in the timeframe and <code>target</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "422", cls: "response-4xx", desc: "Invalid project_ids, date, tracker_types, group_by, per_page or template_id" }
           ], "Returns the figures on each Project's Results Canvas (the Results panel on a Project page), one entry per tracker, for the Projects you can view. Activity and Engagement trackers (Changes) give <code>times_recorded</code> and <code>contacts</code>; Achievement trackers (Binary Indicators) give <code>times_recorded</code> and <code>contacts_achieved</code>; Choice trackers (Scale Indicators) give <code>answers</code> with a count and contacts per Sub Ratio; Numerical trackers (Value Indicators) give <code>total</code> and <code>average_per_contact</code>. <code>times_recorded</code> counts records, not people; <code>contacts</code> counts distinct Contacts tagged. <code>anonymous_count</code> is what was recorded with no Contact tagged. <code>target</code>, <code>target_deadline</code> and <code>percent_of_target</code> appear when the Project has a target.")}
@@ -2526,6 +2526,39 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
           ], "The Stories and survey responses with this Label that you can see: ids and dates only. Fetch one with <code>GET /stories/{id}</code>.")}
+          ${endpointCard("GET", "/labels/{label_id}/outcomes", "List the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Outcome's <code>id</code>, <code>title</code>, <code>project_count</code> and <code>editable</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
+          ], "Stories with the Label show under these Outcomes on the Results Canvas. <code>editable</code> is false for an Outcome you can't edit.")}
+          ${endpointCard("PUT", "/labels/{label_id}/outcomes", "Set the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "outcome_ids", in: "body", type: "integer[]", required: true, desc: "Every Outcome the Label should evidence" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Outcomes" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" },
+            { code: "422", cls: "response-4xx", desc: "An Outcome you can't edit" }
+          ], "Replaces the links you may change; links to Outcomes you can't edit are kept.")}
+          ${endpointCard("GET", "/outcomes/{outcome_id}/labels", "List the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: your organisations' Labels, plus <code>editable</code> and <code>other_label_count</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" }
+          ])}
+          ${endpointCard("PUT", "/outcomes/{outcome_id}/labels", "Set the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" },
+            { name: "label_ids", in: "body", type: "integer[]", required: true, desc: "Every one of your Labels that should evidence it" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Labels" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "An Outcome you can't edit" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" },
+            { code: "422", cls: "response-4xx", desc: "A Label that isn't your organisations'" }
+          ], "Other organisations' Labels on the Outcome are kept.")}
           ${endpointCard("POST", "/stories/{story_id}/labels", "Add a Label to a Story", true, [
             { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story or survey response" },
             { name: "label_id", in: "body", type: "integer", required: true, desc: "The Label" }
