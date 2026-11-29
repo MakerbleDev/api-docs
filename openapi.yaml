@@ -13977,6 +13977,14 @@ paths:
           Metric needs `list_id` (an existing List) or `list` (a new List with its choices).
         - `new_field`: a new Field; `section_title` makes a heading.
 
+        **The Survey's own Outcome.** Give each `new_metric` the `outcome_id` of an existing Outcome
+        when one fits. A `new_metric` that leaves out `outcome_id` goes under an Outcome named after
+        the Survey, made only when a question needs it and shared by every such question (numbered if
+        your organisation already has an Outcome with that name, e.g. "Feedback Questionnaire (2)").
+        The response gives its id as `automatic_outcome_id`, or null when none was needed. With
+        `automatic_outcome: false`, every `new_metric` needs `outcome_id`. Questions added later with
+        Change a Survey's questions may leave out `outcome_id` too, while the Survey has that Outcome.
+
         Search the library first and reuse what fits: results recorded against a copy of a Metric
         don't add up with the original. If a new Metric, List or Field has the same or a
         near-identical name to one you could reuse, nothing is created and you get `409` with the
@@ -14042,6 +14050,10 @@ paths:
                   type: string
                 intro_message:
                   type: string
+                automatic_outcome:
+                  type: boolean
+                  default: true
+                  description: A new_metric without outcome_id goes under an Outcome named after the Survey, made only if needed. With false, every new_metric needs outcome_id
                 departments:
                   type: array
                   items: {type: string}
@@ -25810,7 +25822,7 @@ components:
           type: integer
         new_metric:
           type: object
-          required: [name, metric_type, default_question, outcome_id]
+          required: [name, metric_type, default_question]
           properties:
             name:
               type: string
@@ -25835,6 +25847,7 @@ components:
                   items: {type: string}
             outcome_id:
               type: integer
+              description: The Outcome it measures. Leave it out to use an Outcome named after the Survey, made if needed (automatic_outcome)
             unit_id:
               type: integer
               description: Value only
