@@ -953,6 +953,8 @@ function buildDocsPage() {
         <a href="#outcomes"        class="nav-link"><span class="nav-method method-GET">GET</span>Outcomes</a>
         <a href="#library"         class="nav-link"><span class="nav-method method-GET">GET</span>Library</a>
         <a href="#explore-surveys" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Surveys</a>
+        <a href="#report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Report Templates</a>
+        <a href="#report-answers" class="nav-link"><span class="nav-method method-GET">GET</span>Report answers</a>
         <a href="#explore-report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Report Templates</a>
         <a href="#explore-forms" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Forms</a>
         <a href="#explore-dropdowns" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Dropdowns</a>
@@ -3229,7 +3231,7 @@ function buildDocsPage() {
             { name: "query", type: "string", required: false, desc: "Words in the Report Template's name or description, or who it's for or its theme" },
             { name: "recipient", type: "string", required: false, desc: "Who it's for: <code>funder</code>, <code>trustees</code>, <code>local_authority</code> (Commissioner or contract), <code>corporate_partner</code>, <code>internal</code>" },
             { name: "theme", type: "string", required: false, desc: "<code>children_and_young_people</code>, <code>community</code>, <code>employment</code>, <code>governance</code>, <code>health_and_wellbeing</code>, <code>volunteering</code>" },
-            { name: "output", type: "string", required: false, desc: "Answer formats any of its questions ask for: <code>narrative</code>, <code>number</code>, <code>chart</code>" },
+            { name: "output", type: "string", required: false, desc: "Answer formats any of its questions ask for: <code>narrative</code>, <code>number</code>, <code>chart</code>, <code>table</code>" },
             { name: "sort", type: "string", required: false, desc: "<code>added</code> (in the most organisations' libraries first, default), <code>new</code> or <code>az</code>" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Report Templates per page (default 10, max 200)" },
@@ -3243,6 +3245,93 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The Report Template's fields as above plus <code>questions</code>, each with its <code>title</code> and the <code>answer_formats</code> it asks for, in order" },
             { code: "404", cls: "response-4xx", desc: "Not in the ImpactStore" }
           ], "To use a Report Template, add it to your organisation's library in Makerble with Add to your library on Explore Report Templates.")}
+        </div>
+      </section>
+
+      <!-- Report Templates (CP-9390) -->
+      <section class="section" id="report-templates">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Report Templates</h2>
+        <div class="section-desc">
+          <p>A Report Template is the list of questions a report has to answer, for Makerble&reg; ReportMaker&trade;. Each question says what kind of answer it needs in <code>expected_output_types</code>: any of <code>narrative</code>, <code>number</code>, <code>chart</code> and <code>table</code>.</p>
+          <p><code>output_settings</code> holds each output's settings: <code>word_limit</code> for a Narrative the recipient limits (e.g. "max 250 words"), and for a Table, <code>table</code> with <code>columns</code> (each a <code>heading</code> and a <code>type</code> of <code>text</code> or <code>number</code>), <code>row_mode</code> (<code>reporter_adds</code> or <code>fixed</code>) and, for fixed rows, <code>fixed_row_labels</code>. With fixed rows the first column holds the labels.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Report Templates per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Report Templates updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The organisation's own and library Report Templates, each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>description</code>, <code>recipient_type</code>, <code>theme</code>, <code>updated_at</code> and <code>questions</code> (<code>id</code>, <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>position</code>, <code>expected_output_types</code>, <code>output_settings</code>)" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't see Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
+          ])}
+          ${endpointCard("GET", "/report_templates/{id}", "Get a Report Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report Template" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Report Template as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/report_templates", "Create a Report Template", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. the funder and the report name" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Who the report is for and when it's used" },
+            { name: "recipient_type", in: "body", type: "string", required: false, desc: "<code>funder</code>, <code>trustees</code>, <code>local_authority</code>, <code>corporate_partner</code> or <code>internal</code>" },
+            { name: "theme", in: "body", type: "string", required: false, desc: "<code>children_and_young_people</code>, <code>community</code>, <code>employment</code>, <code>governance</code>, <code>health_and_wellbeing</code> or <code>volunteering</code>" },
+            { name: "questions", in: "body", type: "array", required: false, desc: "In order, each with <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>expected_output_types</code> and <code>output_settings</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new Report Template, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't create Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the question, e.g. <code>Question 1: Table needs at least one column</code>" }
+          ])}
+          ${endpointCard("PATCH", "/report_templates/{id}", "Change a Report Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report Template" },
+            { name: "questions", in: "body", type: "array", required: false, desc: "Give an existing question's <code>id</code> to change it; questions without one are added; <code>{id, _destroy: true}</code> removes one" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Report Template, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin, or it is approved for the ImpactStore" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are.")}
+        </div>
+      </section>
+
+      <!-- Report answers (CP-9390) -->
+      <section class="section" id="report-answers">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Report answers</h2>
+        <div class="section-desc">
+          <p>A Report's answers (Report Contents), one per question of its Report Template, as Write the Content shows them. A Table answer is <code>table_rows</code>: one array of cells per row, in the order of the template's columns.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/reports/{report_id}/contents", "List a Report's answers", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Answers per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code> and <code>updated_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see" }
+          ])}
+          ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}", "Get a Report's answer to one question", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The answer as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" }
+          ])}
+          ${endpointCard("PATCH", "/reports/{report_id}/contents/{question_id}", "Write a Report's answer to one question", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" },
+            { name: "narrative_content", in: "body", type: "string", required: false, desc: "HTML, as the rich text editor saves it" },
+            { name: "number_content", in: "body", type: "number", required: false, desc: "The figure" },
+            { name: "table_rows", in: "body", type: "array", required: false, desc: "Replaces the whole table. Cells beyond the columns and empty rows are dropped; a Number column's cells must be numbers; with fixed rows the first cell of each row is the template's label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The saved answer, in <code>data</code>. A Narrative over its word limit is saved, with <code>words_over_limit</code> saying by how much" },
+            { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. <code>Row 1: Target must be a number</code>" }
+          ])}
         </div>
       </section>
 
