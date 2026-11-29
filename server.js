@@ -962,6 +962,7 @@ function buildDocsPage() {
         <a href="#explore-metrics" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Metrics</a>
         <a href="#impact-store"    class="nav-link"><span class="nav-method method-GET">GET</span>ImpactStore</a>
         <a href="#framework-sets"  class="nav-link"><span class="nav-method method-POST">POST</span>Framework Sets</a>
+        <a href="#financial-values" class="nav-link"><span class="nav-method method-POST">POST</span>Financial Values</a>
         <a href="#suggested-merges" class="nav-link"><span class="nav-method method-POST">POST</span>Suggested Merges</a>
         <a href="#duplicate-contacts" class="nav-link"><span class="nav-method method-GET">GET</span>Duplicate Contacts</a>
         <a href="#field-visibility" class="nav-link"><span class="nav-method method-GET">GET</span>Field Visibility</a>
@@ -2857,7 +2858,7 @@ function buildDocsPage() {
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
             { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code> and any <code>by_interval</code> wording; a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
+            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code>, any <code>by_interval</code> wording and its <code>outcomes</code> with how many other Metrics each adds to Projects using it (<code>other_metric_count</code>, <code>warning</code>); a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
@@ -2963,7 +2964,7 @@ function buildDocsPage() {
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: show it to every organisation and approve its new Metrics and Lists" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code> and questions in order (each with any <code>by_interval</code> wording), plus <code>approved</code>" },
+            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code>, questions in order (each with any <code>by_interval</code> wording) and <code>outcomes</code> (each Outcome's <code>other_metric_count</code> and <code>warning</code>), plus <code>approved</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You may not create Surveys, as in the Makerble app" },
             { code: "404", cls: "response-4xx", desc: "The organisation, or an id in a question, isn't one you can use; the error names the question" },
@@ -2995,7 +2996,7 @@ function buildDocsPage() {
             { name: "changes", in: "body", type: "array", required: true, desc: "In order, each applied to the questions as the changes before it left them. Each has an <code>action</code>: <code>add</code> (<code>question</code>, optional <code>number</code>), <code>remove</code> (<code>number</code>), <code>replace</code> (<code>number</code>, <code>question</code>) or <code>move</code> (<code>number</code>, <code>to</code>). A <code>question</code> is as in Create a Survey with its questions" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order" },
+            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order and <code>outcomes</code> saying how many other Metrics each Outcome adds to Projects using it" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You can see it but may not change it, e.g. another organisation's public item" },
             { code: "404", cls: "response-4xx", desc: "Not one you can see" },
@@ -3408,6 +3409,71 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The metric's fields as above plus <code>description</code>, <code>details</code> (its key facts by label) and the <code>choices</code> of a scale or yes-or-no indicator" },
             { code: "404", cls: "response-4xx", desc: "Not published and approved" }
           ], "To use a tracker or indicator, add it to a project in Makerble with Add to a project on Explore Metrics.")}
+        </div>
+      </section>
+
+      <!-- Financial Values -->
+      <section class="section" id="financial-values">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Financial Values</h2>
+        <div class="section-desc">
+          <p>A Financial Value is a published money value per person for an outcome, e.g. "Moving into work: £1,234 a year" from HACT, in the currency of its country. A project puts Financial Values against its Metrics (Changes and Indicators) on its Financial Value calculator (project &rsaquo; More Options &rsaquo; Financial Values). The project's financial value is each Metric's result times the amounts of its Financial Values, as on its Financial Calculator tile, added up separately for each currency.</p>
+          <p>You can use your own Financial Values, your organisations', those shared with you and those shared with everyone. One shared with <code>only_project_colleagues</code> can only be used in the projects in its <code>project_ids</code>.</p>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">✓</span>
+          <span><strong>Workflow tip:</strong> Search <code>GET /financial_values</code> before creating one. Then put it against a project's Metric with <code>POST /projects/{project_id}/financial_values</code>, which also turns on the project's Financial Calculator.</span>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/financial_values", "Search the Financial Values you may use", true, [
+            { name: "search", type: "string", required: false, desc: "Part of the name or code, case-insensitive" },
+            { name: "category_id", type: "integer", required: false, desc: "Only this Methodology (Financial Value Category)" },
+            { name: "source_id", type: "integer", required: false, desc: "Only those from this Source" },
+            { name: "country_id", type: "integer", required: false, desc: "Only those for this country" },
+            { name: "verified", type: "boolean", required: false, desc: "true for only those Makerble has checked, false for only unchecked ones" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated Financial Values, by name: <code>id</code>, <code>name</code>, <code>code</code>, <code>amount</code>, <code>currency</code>, <code>year</code>, <code>country</code>, <code>category</code>, <code>sources</code>, <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, <code>verified</code>, <code>owner_type</code> (Organisation or User), <code>owner_id</code>, <code>privacy</code> and <code>project_ids</code>" },
+            { code: "422", cls: "response-4xx", desc: "per_page over 200" }
+          ])}
+          ${endpointCard("GET", "/financial_values/{id}", "Get a Financial Value", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Financial Value ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Financial Value" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one you may use" }
+          ])}
+          ${endpointCard("POST", "/financial_values", "Create a Financial Value", true, [], [
+            { code: "201", cls: "response-2xx", desc: "The new Financial Value" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of <code>organisation_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Something was wrong, e.g. a country that doesn't exist; <code>existing_id</code> when its owner already has a Financial Value with this name" }
+          ], "Body: <code>name</code>, <code>amount</code> (per person, no currency symbol), <code>year</code>, <code>country</code> (a name; sets the currency) and <code>privacy</code> (Project colleagues only, Organisation colleagues only, Network &amp; organisation colleagues only or Everyone) are required. Optional: <code>organisation_id</code> (leave out to make it your own), <code>project_ids</code> (for Project colleagues only), <code>code</code>, <code>category</code> and <code>sources</code> (names), <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>.")}
+          ${endpointCard("GET", "/projects/{project_id}/financial_values", "List a project's Financial Values and their total", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>project_id</code>, <code>financial_calculator_enabled</code>, <code>totals</code> (one per currency) and a page of attachments: <code>id</code>, <code>metric_type</code>, <code>metric_id</code>, <code>metric_name</code>, <code>color</code>, <code>financial_value</code>, <code>quantity</code> (the Metric's result) and <code>sub_total</code>" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "A project outside your organisations" }
+          ])}
+          ${endpointCard("POST", "/projects/{project_id}/financial_values", "Put a Financial Value against a project's Metric", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The attachment" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "A project outside your organisations" },
+            { code: "422", cls: "response-4xx", desc: "Not one of the project's Metrics, a Financial Value you may not use or one shared with other projects only, or a bad colour" }
+          ], "Body: <code>metric_type</code> (Change or Indicator), <code>metric_id</code>, <code>financial_value_id</code> and optional <code>color</code> (hex). Turns on the project's Financial Calculator if it is off. Attaching one that is already there only changes its colour.")}
+          ${endpointCard("DELETE", "/projects/{project_id}/financial_values/{id}", "Take a Financial Value off a project's Metric", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "The attachment id, from the list" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Removed" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "Not one of this project's attachments" }
+          ])}
         </div>
       </section>
 
@@ -4907,6 +4973,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>Event Formats (Event Categories in the API) are the templates an organisation's events are created from, such as Workshops, Classes or Meetings. Only an Organisation Admin can list, read, create, edit or delete an organisation's Event Formats. An Event Format can be deleted only once it has no events and is not added to any project; the list says which ones can be deleted and why not. Default formats can be deleted under the same rules.</p>
           <p><strong>Appointments:</strong> an Event Format's Appointment type can be Appointment (<code>appointment_type</code> <code>one_to_one</code>: with one Contact, and it can have more than one staff member) or Group (<code>group</code>); <code>null</code> means "Not an appointment". <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
+          <p><strong>Organisation default:</strong> an organisation can make one Event Format its default (<code>is_organisation_default</code>), as <b>Make default</b> on the Manage Event Formats page does. It is added to a project whenever events are turned on there, unless the project's Event Formats are chosen at the same time.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/event_categories", "List Event Formats", true, [
@@ -4915,7 +4982,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list — each with events_count, projects_count, can_delete and delete_blocked_reason" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list — each with is_organisation_default, events_count, projects_count, can_delete and delete_blocked_reason" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin (of charity_id, if given)" }
           ])}
           ${endpointCard("POST", "/event_categories", "Create an Event Format", true, [
@@ -4948,7 +5015,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -4973,7 +5040,8 @@ function buildDocsPage() {
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
-            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" }
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "is_organisation_default", in: "body", type: "boolean", required: false, desc: "true makes this the organisation's default Event Format, added to a project whenever events are turned on there (it moves from any other); false stops it being the default" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Edited — only the settings sent change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
