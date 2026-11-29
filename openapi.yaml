@@ -14161,7 +14161,11 @@ paths:
           Change) in `Activity outputs` or `Participation outputs`;
         - `outcome_id` or `new_outcome` in `Short-term outcomes`, `Medium-term outcomes` or
           `Long-term outcomes`. An Outcome entry can also have `new_metrics`: new Metrics
-          (Indicators) that measure it.
+          (Indicators) that measure it, and `indicator_ids`: existing Metrics. For a reused Outcome,
+          the framework takes only those of its Metrics (plus its new Metrics) instead of all of
+          them, so projects using it don't get Metrics they don't need. For a new Outcome, they are
+          linked to it as they are, not copied. An id you can't see, or that isn't one of the reused
+          Outcome's Metrics, answers `404` and creates nothing.
 
         At most 50 entries and new Metrics together. Near-identical names of new items get `409`
         with the matches, each with its `entry`, unless you send `force: true`. Nothing is created
@@ -14211,6 +14215,7 @@ paths:
                     category: Education
                 - stage: Short-term outcomes
                   outcome_id: 3301
+                  indicator_ids: [5521, 5524]
                   new_metrics:
                     - name: "Job search hours"
                       metric_type: value
@@ -22013,7 +22018,13 @@ paths:
         Board (with `project_id` or `bundle_id`): as its last card, showing that Project's or Album's
         results; you must have created the board or be a Board Admin. A Cohort or Workflow Tracker goes in
         the `column` given (default `engagement`) of a Project in its own Organisation or of an Impact
-        Framework you created. There is no request body.
+        Framework you created.
+
+        An Outcome added to a Project or Impact Framework brings every one of its Indicators unless
+        the body gives `indicator_ids`: then only those Indicators of the Outcome are added, and an
+        Indicator added to the Outcome later doesn't join that Project. Each id must be an Indicator of
+        the Outcome that you can see, or nothing is added (422). `indicator_ids` is refused for any
+        other metric or destination. Otherwise there is no request body.
       operationId: addMetricToDestination
       security: [{tokenAuth: []}]
       parameters:
@@ -22024,6 +22035,20 @@ paths:
         - $ref: '#/components/parameters/MetricDestinationBundleId'
         - $ref: '#/components/parameters/MetricDestination'
         - $ref: '#/components/parameters/MetricDestinationTargetId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                indicator_ids:
+                  type: array
+                  items: {type: integer}
+                  minItems: 1
+                  description: For an Outcome added to `projects` or `impact_frameworks`, only these of its Indicators. Leave out to add all of them.
+            example:
+              indicator_ids: [5521, 5524, 5530]
       responses:
         "201":
           description: Added
@@ -25347,6 +25372,11 @@ components:
               type: string
             instruction:
               type: string
+        indicator_ids:
+          type: array
+          minItems: 1
+          items: {type: integer}
+          description: Outcome entries only. Existing Metrics (Indicators). With outcome_id, only these of its Metrics (and any new_metrics) are taken instead of all of them; with new_outcome, they are linked to it without being copied.
         new_metrics:
           type: array
           description: Outcome entries only
