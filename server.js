@@ -2857,7 +2857,7 @@ function buildDocsPage() {
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
             { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code> and any <code>by_interval</code> wording; a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
+            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code>, any <code>by_interval</code> wording and its <code>outcomes</code> with how many other Metrics each adds to Projects using it (<code>other_metric_count</code>, <code>warning</code>); a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
@@ -2963,7 +2963,7 @@ function buildDocsPage() {
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: show it to every organisation and approve its new Metrics and Lists" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code> and questions in order (each with any <code>by_interval</code> wording), plus <code>approved</code>" },
+            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code>, questions in order (each with any <code>by_interval</code> wording) and <code>outcomes</code> (each Outcome's <code>other_metric_count</code> and <code>warning</code>), plus <code>approved</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You may not create Surveys, as in the Makerble app" },
             { code: "404", cls: "response-4xx", desc: "The organisation, or an id in a question, isn't one you can use; the error names the question" },
@@ -2995,7 +2995,7 @@ function buildDocsPage() {
             { name: "changes", in: "body", type: "array", required: true, desc: "In order, each applied to the questions as the changes before it left them. Each has an <code>action</code>: <code>add</code> (<code>question</code>, optional <code>number</code>), <code>remove</code> (<code>number</code>), <code>replace</code> (<code>number</code>, <code>question</code>) or <code>move</code> (<code>number</code>, <code>to</code>). A <code>question</code> is as in Create a Survey with its questions" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order" },
+            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order and <code>outcomes</code> saying how many other Metrics each Outcome adds to Projects using it" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You can see it but may not change it, e.g. another organisation's public item" },
             { code: "404", cls: "response-4xx", desc: "Not one you can see" },
