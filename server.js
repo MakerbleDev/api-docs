@@ -1284,20 +1284,22 @@ function buildDocsPage() {
           ${endpointCard("GET", "/charities/{id}", "Get a single Organisation", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Organisation ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Charity record with id, name, timestamps, <code>default_project_story_privacy</code>: the Story Privacy Level each new project in the Organisation starts with, and <code>participant_pass_sign_in_enabled</code>" },
+            { code: "200", cls: "response-2xx", desc: "Charity record with id, name, timestamps, <code>default_project_story_privacy</code>: the Story Privacy Level each new project in the Organisation starts with, <code>participant_pass_sign_in_enabled</code>, and <code>region</code> and <code>industry</code> (<code>{id, name}</code> or null): the Region and Industry its localised Financial Values use" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
           ])}
           ${endpointCard("PATCH", "/charities/{id}", "Change an Organisation's settings", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
             { name: "default_project_story_privacy", in: "body", type: "string", required: false, desc: "<strong>Default story level privacy setting on each project</strong>: the Story Privacy Level each new project starts with. One of <code>only_project_colleagues</code> (Project colleagues only), <code>only_charity_colleagues</code> (Organisation colleagues only), <code>charity_plus_network</code> (Network &amp; organisation colleagues only) or <code>everyone</code>. Existing projects keep their own level." },
-            { name: "participant_pass_sign_in_enabled", in: "body", type: "boolean", required: false, desc: "<strong>Enable contacts to sign in using a participant pass</strong>. When false, a Contact's profile hides the Participating As tab unless the Contact is already linked to a user." }
+            { name: "participant_pass_sign_in_enabled", in: "body", type: "boolean", required: false, desc: "<strong>Enable contacts to sign in using a participant pass</strong>. When false, a Contact's profile hides the Participating As tab unless the Contact is already linked to a user." },
+            { name: "region_factor_option_id", in: "body", type: "integer|null", required: false, desc: "The Organisation's <strong>Region</strong>, an id from <code>GET /factor_options?dimension=region</code>. Localised Financial Values use it for every project that doesn't set its own. <code>null</code> clears it." },
+            { name: "industry_factor_option_id", in: "body", type: "integer|null", required: false, desc: "The Organisation's <strong>Industry</strong>, an id from <code>GET /factor_options?dimension=industry</code>. <code>null</code> clears it." }
           ], [
             { code: "200", cls: "response-2xx", desc: "The Organisation, with the setting changed" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one of your Organisations" },
-            { code: "422", cls: "response-4xx", desc: "<code>default_project_story_privacy</code> isn't one of the four levels, or <code>participant_pass_sign_in_enabled</code> isn't true or false" }
+            { code: "422", cls: "response-4xx", desc: "<code>default_project_story_privacy</code> isn't one of the four levels, <code>participant_pass_sign_in_enabled</code> isn't true or false, or a Region or Industry id isn't one of that table's" }
           ], "Only an Organisation Admin can change these settings, the same people who can use Charity Preferences. Only the settings sent are changed.")}
         </div>
       </section>
@@ -1369,7 +1371,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/projects/{id}/preferences", "Get a Project's Project Preferences", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy and the Mailchimp list" },
+            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin (e.g. a Changemaker)" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" }
@@ -3442,6 +3444,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A Financial Value is a published money value per person for an outcome, e.g. "Moving into work: £1,234 a year" from HACT, in the currency of its country. A project puts Financial Values against its Metrics (Changes and Indicators) on its Financial Value calculator (project &rsaquo; More Options &rsaquo; Financial Values). The project's financial value is each Metric's result times the amounts of its Financial Values, as on its Financial Calculator tile, added up separately for each currency.</p>
           <p>You can use your own Financial Values, your organisations', those shared with you and those shared with everyone. One shared with <code>only_project_colleagues</code> can only be used in the projects in its <code>project_ids</code>.</p>
+          <p>A <strong>localised</strong> Financial Value depends on where the work happens or the industry, like the TOM System's local employment (the region's median wage) and local spend Measures. Its <code>formula</code> names factors from <code>GET /factor_options</code>, and each project values it with its own Region and Industry, or else its organisation's. Where neither is set, its national amount applies.</p>
         </div>
         <div class="callout callout-tip">
           <span class="callout-icon">✓</span>
@@ -3458,7 +3461,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated Financial Values, by name: <code>id</code>, <code>name</code>, <code>code</code>, <code>amount</code>, <code>currency</code>, <code>year</code>, <code>country</code>, <code>category</code>, <code>sources</code>, <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, <code>verified</code>, <code>owner_type</code> (Organisation or User), <code>owner_id</code>, <code>privacy</code> and <code>project_ids</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated Financial Values, by name: <code>id</code>, <code>name</code>, <code>code</code>, <code>amount</code>, <code>currency</code>, <code>year</code>, <code>country</code>, <code>category</code>, <code>sources</code>, <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, <code>verified</code>, <code>owner_type</code> (Organisation or User), <code>owner_id</code>, <code>privacy</code>, <code>project_ids</code>, and for a localised one its <code>formula</code>, <code>localised</code> and <code>national_amount</code>" },
             { code: "422", cls: "response-4xx", desc: "per_page over 200" }
           ])}
           ${endpointCard("GET", "/financial_values/{id}", "Get a Financial Value", true, [
@@ -3471,7 +3474,17 @@ function buildDocsPage() {
             { code: "201", cls: "response-2xx", desc: "The new Financial Value" },
             { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of <code>organisation_id</code>" },
             { code: "422", cls: "response-4xx", desc: "Something was wrong, e.g. a country that doesn't exist; <code>existing_id</code> when its owner already has a Financial Value with this name" }
-          ], "Body: <code>name</code>, <code>amount</code> (per person, no currency symbol), <code>year</code>, <code>country</code> (a name; sets the currency) and <code>privacy</code> (Project colleagues only, Organisation colleagues only, Network &amp; organisation colleagues only or Everyone) are required. Optional: <code>organisation_id</code> (leave out to make it your own), <code>project_ids</code> (for Project colleagues only), <code>code</code>, <code>category</code> and <code>sources</code> (names), <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>.")}
+          ], "Body: <code>name</code>, <code>amount</code> (per person, no currency symbol), <code>year</code>, <code>country</code> (a name; sets the currency) and <code>privacy</code> (Project colleagues only, Organisation colleagues only, Network &amp; organisation colleagues only or Everyone) are required. Optional: <code>organisation_id</code> (leave out to make it your own), <code>project_ids</code> (for Project colleagues only), <code>code</code>, <code>category</code> and <code>sources</code> (names), <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, and <code>formula</code> to make it localised (then <code>amount</code> is the national amount).")}
+          ${endpointCard("GET", "/factor_options", "List the Regions and Industries", true, [
+            { name: "dimension", type: "string", required: false, desc: "Only <code>region</code> or only <code>industry</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated options in table order: <code>id</code>, <code>name</code>, <code>dimension</code>, <code>dimension_name</code>, <code>edition</code>, <code>year</code>, <code>position</code>, <code>factors</code> (<code>key</code>, <code>name</code>, <code>value</code>) and <code>updated_at</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "per_page over 200" }
+          ], "The Regions and Industries an Organisation or Project can choose for localised Financial Values, from the tables Makerble publishes (e.g. the TOM System 2024 Location and Industry sheets). A formula names a factor as <code>dimension.key</code>, e.g. <code>region.median_wage</code>.")}
           ${endpointCard("GET", "/projects/{project_id}/financial_values", "List a project's Financial Values and their total", true, [
             { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
