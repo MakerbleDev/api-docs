@@ -4676,8 +4676,10 @@ function buildDocsPage() {
         <div class="section-eyebrow">Events</div>
         <h2 class="section-title">Staff Capacity</h2>
         <div class="section-desc">
-          <p>How much a colleague can take on in an Organisation: maximum appointments a day and a week, and maximum ongoing one-to-one Contacts (Contacts with an upcoming one-to-one appointment with them). A blank (<code>null</code>) cap means no limit. It appears in the Capacity column of the Staff availability page.</p>
-          <p>An appointment is an event whose Event Format has an <code>appointment_type</code>, where the colleague is an Event Worker. <code>usage</code> counts today's and this week's appointments, Monday to Sunday in the Organisation's timezone, and the colleague's ongoing one-to-one Contacts.</p>
+          <p>How much a colleague can take on in an Organisation. There are two kinds of cap, and a blank (<code>null</code>) cap means no limit. They appear in the Capacity column of the Staff availability page, e.g. "6 sessions a day · 4 appointments a day · 12 Contacts".</p>
+          <p><strong>Sessions</strong> are every event in the Organisation where the colleague is an Event Worker, group sessions and appointments alike: maximum sessions a day and a week.</p>
+          <p><strong>Appointments</strong> are events whose Event Format has the Appointment type (<code>appointment_type: one_to_one</code>). An appointment is with one Contact and can have more than one staff member; it counts once for each of its Event Workers. Group sessions are not appointments. Caps: maximum appointments a day and a week, and maximum ongoing Contacts with appointments (Contacts with an upcoming appointment with them).</p>
+          <p>A colleague is fully booked on a day when they reach either cap. <code>usage</code> counts today's and this week's sessions and appointments, Monday to Sunday in the Organisation's timezone, and the colleague's ongoing appointment Contacts.</p>
           <p>Anyone who sees the colleague on Staff availability can read their capacity: the colleague themselves, their Team Leaders, Project Editors of their Projects and Organisation Admins. Only Organisation Admins, and Team Leaders of a Team the colleague is in, can change it, and nobody can change their own.</p>
         </div>
         <div class="endpoint-list">
@@ -4685,16 +4687,18 @@ function buildDocsPage() {
             { name: "user_id", in: "path", type: "integer", required: true, desc: "The colleague (User)" },
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "max_per_day, max_per_week, max_one_to_one_contacts, can_edit and usage" },
+            { code: "200", cls: "response-2xx", desc: "max_sessions_per_day, max_sessions_per_week, max_per_day, max_per_week, max_one_to_one_contacts, can_edit and usage" },
             { code: "403", cls: "response-4xx", desc: "You can't see this colleague on Staff availability" },
             { code: "404", cls: "response-4xx", desc: "Not found, or an Organisation you are not in" }
           ])}
           ${endpointCard("PATCH", "/users/{user_id}/capacity", "Set a colleague's capacity", true, [
             { name: "user_id", in: "path", type: "integer", required: true, desc: "The colleague (User)" },
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation" },
+            { name: "max_sessions_per_day", in: "body", type: "integer", required: false, desc: "Maximum sessions (any event they are an Event Worker on) a day, or null for no limit" },
+            { name: "max_sessions_per_week", in: "body", type: "integer", required: false, desc: "Maximum sessions a week, or null for no limit" },
             { name: "max_per_day", in: "body", type: "integer", required: false, desc: "Maximum appointments a day, or null for no limit" },
             { name: "max_per_week", in: "body", type: "integer", required: false, desc: "Maximum appointments a week, or null for no limit" },
-            { name: "max_one_to_one_contacts", in: "body", type: "integer", required: false, desc: "Maximum ongoing one-to-one Contacts, or null for no limit" }
+            { name: "max_one_to_one_contacts", in: "body", type: "integer", required: false, desc: "Maximum ongoing Contacts with appointments, or null for no limit" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Saved — returns the caps and usage" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or a Team Leader of the colleague, or your own capacity" },
@@ -4795,7 +4799,7 @@ function buildDocsPage() {
         <h2 class="section-title">Event Formats</h2>
         <div class="section-desc">
           <p>Event Formats (Event Categories in the API) are the templates an organisation's events are created from, such as Workshops, Classes or Meetings. Only an Organisation Admin can list, read, create, edit or delete an organisation's Event Formats. An Event Format can be deleted only once it has no events and is not added to any project; the list says which ones can be deleted and why not. Default formats can be deleted under the same rules.</p>
-          <p><strong>Appointments:</strong> an Event Format can be a One-to-one or Group appointment (<code>appointment_type</code> <code>one_to_one</code> or <code>group</code>; <code>null</code> means "Not an appointment"). <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
+          <p><strong>Appointments:</strong> an Event Format's Appointment type can be Appointment (<code>appointment_type</code> <code>one_to_one</code>: with one Contact, and it can have more than one staff member) or Group (<code>group</code>); <code>null</code> means "Not an appointment". <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/event_categories", "List Event Formats", true, [
@@ -4822,7 +4826,7 @@ function buildDocsPage() {
             { name: "enable_event_roles", in: "body", type: "boolean", required: false, desc: "Turn on Event Roles" },
             { name: "event_role_ids_for_event_managers_and_workers", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that Event Managers and Workers can have" },
             { name: "event_role_ids_for_guests", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that guests can have" },
-            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code>, <code>group</code>, or null for Not an appointment" },
+            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code> (shown as Appointment), <code>group</code>, or null for Not an appointment" },
             { name: "default_length_minutes", in: "body", type: "integer", required: false, desc: "Usual length, in 5-minute steps up to 1440, or null" },
             { name: "preparation_minutes", in: "body", type: "integer", required: false, desc: "Preparation time before each appointment, 0–1440 (default 0)" },
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
@@ -4856,7 +4860,7 @@ function buildDocsPage() {
             { name: "enable_event_roles", in: "body", type: "boolean", required: false, desc: "Turn on Event Roles" },
             { name: "event_role_ids_for_event_managers_and_workers", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that Event Managers and Workers can have" },
             { name: "event_role_ids_for_guests", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that guests can have" },
-            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code>, <code>group</code>, or null for Not an appointment" },
+            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code> (shown as Appointment), <code>group</code>, or null for Not an appointment" },
             { name: "default_length_minutes", in: "body", type: "integer", required: false, desc: "Usual length, in 5-minute steps up to 1440, or null" },
             { name: "preparation_minutes", in: "body", type: "integer", required: false, desc: "Preparation time before each appointment, 0–1440 (default 0)" },
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
