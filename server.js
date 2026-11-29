@@ -2998,7 +2998,7 @@ function buildDocsPage() {
           ${endpointCard("POST", "/impact_frameworks", "Create an Impact Framework with its entries", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Youth employment</code>" },
-            { name: "entries", in: "body", type: "array", required: true, desc: "In order. Each has a <code>stage</code> and exactly one of <code>activity_tracker_id</code> or <code>new_activity_tracker</code> {name, category} (Activity or Participation outputs), or <code>outcome_id</code> or <code>new_outcome</code> {title} (Short-, Medium- or Long-term outcomes). An Outcome entry can add <code>new_metrics</code>. At most 50 entries and new Metrics together" },
+            { name: "entries", in: "body", type: "array", required: true, desc: "In order. Each has a <code>stage</code> and exactly one of <code>activity_tracker_id</code> or <code>new_activity_tracker</code> {name, category} (Activity or Participation outputs), or <code>outcome_id</code> or <code>new_outcome</code> {title} (Short-, Medium- or Long-term outcomes). An Outcome entry can add <code>new_metrics</code>, and <code>indicator_ids</code> of existing Metrics: only those of a reused Outcome's Metrics are taken, or they are linked to a new Outcome without being copied. At most 50 entries and new Metrics together" },
             { name: "description / color / causes / department", in: "body", type: "string", required: false, desc: "Shown with the framework and used by the Explore filters" },
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: share it in the public library and approve its new items" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
@@ -3050,6 +3050,55 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A project or album you can't see, or an Impact Framework its canvas doesn't offer you" },
             { code: "422", cls: "response-4xx", desc: "Neither project_id nor album_id was given" }
           ], "The list behind the Results Canvas's \"metrics aren't shown\" popup. Add a metric with Add a metric to a destination (destination <code>projects</code>).")}
+          ${endpointCard("GET", "/impact_frameworks/{id}/measurement_plan", "Get an Impact Framework's Measurement Plan", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template): one you can view" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Rows per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> {id, name, project_id (null for a framework), can_edit} and the paged rows in <code>data</code>, in the framework's order. Each row has <code>metric</code> {type, id, name}, <code>stage</code> {id, name}, <code>outcome</code> {id, title} (null except for an Indicator), <code>kind</code> (<code>count</code>, <code>achievement</code>, <code>scale</code>, <code>quantity</code>, <code>indicator</code> or <code>tracker</code>), <code>description</code> (why it is measured), <code>frequency</code>, <code>custom_frequency</code>, <code>methods</code> (each with <code>type</code> <code>survey</code>, <code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code> or <code>integration</code>, and <code>survey</code> {id, name} for a Survey) and <code>assignees</code> (always empty on a framework)" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "No Impact Framework with that id that you can view" }
+          ], "What the framework page's Measurement plan view shows: for each metric, why it is measured, how it is collected and how often. A metric can sit on many frameworks, so the plan belongs to the framework, not the metric. For a project's Theory of Change, use Get a project's Measurement Plan.")}
+          ${endpointCard("PATCH", "/impact_frameworks/{id}/measurement_plan", "Change a metric on an Impact Framework's Measurement Plan", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template)" },
+            { name: "metric_type", in: "body", type: "string", required: true, desc: "<code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", in: "body", type: "integer", required: true, desc: "The metric's id, as in the plan's <code>metric.id</code>" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Why the framework measures the metric (at most 2,000 characters). Empty clears it" },
+            { name: "frequency", in: "body", type: "string", required: false, desc: "<code>every_occasion</code>, <code>start_and_end</code>, <code>start</code>, <code>end</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>yearly</code> or <code>custom</code>. Empty clears it" },
+            { name: "custom_frequency", in: "body", type: "string", required: false, desc: "The frequency in your own words; required when <code>frequency</code> is <code>custom</code>" },
+            { name: "methods", in: "body", type: "object", required: false, desc: "Replaces how the metric is collected: <code>survey_ids</code> (Surveys that already ask about the metric and are yours, your organisation's or already chosen) and <code>types</code> (<code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code>, <code>integration</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> and <code>data</code>: the metric's row as it now stands" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can read the plan but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "No Impact Framework with that id that you can view, or no metric with that <code>metric_type</code> and <code>metric_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Invalid input, e.g. a Survey that doesn't ask about the metric, a tracker with a Survey, or <code>assignee_user_ids</code> (colleagues are assigned on each project's plan). Nothing is saved" }
+          ], "Give only the parts to change; the others stay as they are. All of them are saved, or none. To add the metric to a Survey first, use <a href=\"#add-metric-to\">Add metric to</a>. You need to be the framework's creator or an Organisation Editor of its organisation.")}
+          ${endpointCard("GET", "/projects/{project_id}/measurement_plan", "Get a project's Measurement Plan", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The project: one you are on, or in the organisation of" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Rows per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The same as Get an Impact Framework's Measurement Plan, with <code>impact_framework.project_id</code> set and each row's <code>assignees</code> {id, name}: who measures the metric" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "A project you aren't on and whose organisation you aren't in" }
+          ], "The Measurement Plan of the project's Theory of Change, the Impact Framework that holds the project's own metrics. It is what the project's Results Canvas shows in its Measurement plan view.")}
+          ${endpointCard("PATCH", "/projects/{project_id}/measurement_plan", "Change a metric on a project's Measurement Plan", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The project" },
+            { name: "metric_type", in: "body", type: "string", required: true, desc: "<code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", in: "body", type: "integer", required: true, desc: "The metric's id, as in the plan's <code>metric.id</code>" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Why the project measures the metric (at most 2,000 characters). Empty clears it" },
+            { name: "frequency", in: "body", type: "string", required: false, desc: "<code>every_occasion</code>, <code>start_and_end</code>, <code>start</code>, <code>end</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>yearly</code> or <code>custom</code>. Empty clears it" },
+            { name: "custom_frequency", in: "body", type: "string", required: false, desc: "The frequency in your own words; required when <code>frequency</code> is <code>custom</code>" },
+            { name: "methods", in: "body", type: "object", required: false, desc: "Replaces how the metric is collected: <code>survey_ids</code> (Surveys that already ask about the metric and are yours, your organisation's, the project's or already chosen) and <code>types</code> (<code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code>, <code>integration</code>)" },
+            { name: "assignee_user_ids", in: "body", type: "array", required: false, desc: "Replaces who measures the metric, from the project's editors and reporters" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> and <code>data</code>: the metric's row as it now stands" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can read the plan but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "A project you can't see, or no metric with that <code>metric_type</code> and <code>metric_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Invalid input, e.g. a Survey that doesn't ask about the metric, a tracker with a Survey, or someone who isn't one of the project's editors or reporters. Nothing is saved" }
+          ], "Give only the parts to change; the others stay as they are. All of them are saved, or none. A reporter assigned or unassigned here is assigned or unassigned on the project's Assign Metrics page too, so an unassigned reporter can no longer record that metric. You need to be a Project Editor of the project or an Organisation Editor of its organisation.")}
         </div>
       </section>
 
@@ -3906,11 +3955,12 @@ function buildDocsPage() {
           ], "Creates a Managed Progress Board named \"&lt;your name&gt;'s Progress Board\" for the Project's Organisation, with the Project on it and the metric as its card. No request body.")}
           ${endpointCard("POST", "/metrics/{metric_type}/{metric_id}/destinations/{destination}/{target_id}", "Add a metric to a Project, Impact Framework or Collection", true, [
             { name: "target_id", in: "path", type: "integer", required: true, desc: "The Project, Impact Framework or Collection ID" },
-            { name: "column", type: "string", required: false, desc: "For a Cohort or Workflow Tracker: the Impact Scorecard column (default <code>engagement</code>)" }
+            { name: "column", type: "string", required: false, desc: "For a Cohort or Workflow Tracker: the Impact Scorecard column (default <code>engagement</code>)" },
+            { name: "indicator_ids", in: "body", type: "array", required: false, desc: "For an Outcome added to <code>projects</code> or <code>impact_frameworks</code>: only these of its Indicators. Leave out to add all of them" }
           ], [
             { code: "201", cls: "response-2xx", desc: "<code>{added: true}</code>" },
-            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: a Project you can't edit the metrics of, or one that already has the metric" }
-          ], "Adds a Change or Outcome as Edit Project Metrics does: in the Impact Scorecard column of its own stage, after the metrics already there, and to the Project's Default Survey. No request body.")}
+            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: a Project you can't edit the metrics of, one that already has the metric, or an <code>indicator_ids</code> entry that isn't an Indicator of the Outcome you can see" }
+          ], "Adds a Change or Outcome as Edit Project Metrics does: in the Impact Scorecard column of its own stage, after the metrics already there, and to the Project's Default Survey. An Outcome brings all its Indicators unless you give <code>indicator_ids</code>; Indicators added to the Outcome later then don't join that Project.")}
           ${endpointCard("DELETE", "/metrics/{metric_type}/{metric_id}/destinations/{destination}/{target_id}", "Remove a metric from a Project, Impact Framework or Collection", true, [
             { name: "target_id", in: "path", type: "integer", required: true, desc: "The Project, Impact Framework or Collection ID" }
           ], [
