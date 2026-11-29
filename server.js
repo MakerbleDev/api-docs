@@ -4903,6 +4903,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>Event Formats (Event Categories in the API) are the templates an organisation's events are created from, such as Workshops, Classes or Meetings. Only an Organisation Admin can list, read, create, edit or delete an organisation's Event Formats. An Event Format can be deleted only once it has no events and is not added to any project; the list says which ones can be deleted and why not. Default formats can be deleted under the same rules.</p>
           <p><strong>Appointments:</strong> an Event Format can be a One-to-one or Group appointment (<code>appointment_type</code> <code>one_to_one</code> or <code>group</code>; <code>null</code> means "Not an appointment"). <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
+          <p><strong>Organisation default:</strong> an organisation can make one Event Format its default (<code>is_organisation_default</code>), as <b>Make default</b> on the Manage Event Formats page does. It is added to a project whenever events are turned on there, unless the project's Event Formats are chosen at the same time.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/event_categories", "List Event Formats", true, [
@@ -4911,7 +4912,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list — each with events_count, projects_count, can_delete and delete_blocked_reason" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list — each with is_organisation_default, events_count, projects_count, can_delete and delete_blocked_reason" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin (of charity_id, if given)" }
           ])}
           ${endpointCard("POST", "/event_categories", "Create an Event Format", true, [
@@ -4944,7 +4945,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -4969,7 +4970,8 @@ function buildDocsPage() {
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
-            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" }
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "is_organisation_default", in: "body", type: "boolean", required: false, desc: "true makes this the organisation's default Event Format, added to a project whenever events are turned on there (it moves from any other); false stops it being the default" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Edited — only the settings sent change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },

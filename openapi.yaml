@@ -10329,6 +10329,13 @@ paths:
         Changes an Event Format's settings, as **Edit** on the Manage Event Formats page does. Only
         the settings you send change. Only an **Organisation Admin** of its organisation may edit it.
 
+        **Organisation default:** send `is_organisation_default: true` to make this the organisation's
+        default Event Format, as **Make default** on the Manage Event Formats page does. The default
+        is added to a Project whenever events are turned on there (on Project Preferences, by adding
+        the Events app to the Project, or by a Project Automation), unless the Project's Event Formats
+        are chosen at the same time. It moves from any other Event Format, so an organisation has at
+        most one. `false` stops this Event Format being the default.
+
         **Add to Calendar email** (all optional): `send_add_to_calendar_email`, `allow_guests_to_cancel`
         and `cancellation_guest_status_id`, as on Create. The Guest Status used for cancellations must
         stay one of the Event Format's Guest Statuses, so remove it from `guest_status_ids` only after
@@ -10350,12 +10357,19 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EventFormatInput'
+              allOf:
+                - $ref: '#/components/schemas/EventFormatInput'
+                - type: object
+                  properties:
+                    is_organisation_default:
+                      type: boolean
+                      description: true makes this the organisation's default Event Format; false stops it being the default
             example:
               appointment_type: group
               default_length_minutes: 90
               preparation_minutes: 15
               debrief_minutes: 15
+              is_organisation_default: true
       responses:
         "200":
           description: The edited Event Format
@@ -32654,6 +32668,11 @@ components:
         is_default:
           type: boolean
           description: One of the Event Formats every organisation starts with
+        is_organisation_default:
+          type: boolean
+          description: |
+            Whether this is the organisation's default Event Format, which is added to a Project
+            whenever events are turned on there. An organisation has at most one.
         charity_id:
           type: integer
           description: The Organisation (Charity) that owns it
@@ -33035,6 +33054,11 @@ components:
           type: string
         is_default:
           type: boolean
+        is_organisation_default:
+          type: boolean
+          description: |
+            Whether this is the organisation's default Event Format, which is added to a Project
+            whenever events are turned on there. An organisation has at most one.
         charity_id:
           type: integer
         attendance_form_id:
