@@ -2469,6 +2469,29 @@ function buildDocsPage() {
             { name: "start_date", type: "string", required: false, desc: "YYYY-MM-DD — stories on or after this date" },
             { name: "end_date", type: "string", required: false, desc: "YYYY-MM-DD — stories on or before this date" }
           ], [{ code: "200", cls: "response-2xx", desc: "Stories enriched with named Indicators, Changes, and Custom Field values — ideal for reporting" }])}
+          ${endpointCard("GET", "/stories/search", "Search Stories by keyword, Label or Outcome", true, [
+            { name: "query", in: "query", type: "string", required: false, desc: "Keywords or a phrase; word forms match" },
+            { name: "label_ids[]", in: "query", type: "integer[]", required: false, desc: "Only Stories carrying any of these Labels" },
+            { name: "outcome_id", in: "query", type: "integer", required: false, desc: "Only Stories carrying a Label linked to this Outcome" },
+            { name: "project_ids[]", in: "query", type: "integer[]", required: false, desc: "Only these projects; by default every project you can see" },
+            { name: "story_category_id", in: "query", type: "integer", required: false, desc: "Only Stories of this Survey" },
+            { name: "start_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "end_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 25" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each match's <code>story_id</code>, <code>story_category</code>, <code>project</code>, <code>created_at</code>, <code>labels</code> and <code>snippet</code>, in the paginated envelope, plus <code>total_count_capped</code> and <code>ignored_label_ids</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "None of query, label_ids or outcome_id, a date not in YYYY-MM-DD, or per_page over 25" }
+          ], "Give at least one of <code>query</code>, <code>label_ids</code> or <code>outcome_id</code>. Searches Story text and written Survey answers; snippets are up to 300 characters with Contacts' names replaced by <code>[name]</code>. With a query, results are ordered by relevance; without one, newest first. <code>total_count</code> stops at 1000.")}
+          ${endpointCard("GET", "/stories/search_labels", "List the Labels used on Stories, with counts", true, [
+            { name: "project_ids[]", in: "query", type: "integer[]", required: false, desc: "Only these projects; by default every project you can see" },
+            { name: "start_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "end_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Label's <code>id</code>, <code>name</code>, <code>stories_in_scope</code> and linked <code>outcomes</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" }
+          ], "Only Labels that Stories in those projects and dates carry. Use the ids with <code>GET /stories/search</code>.")}
           ${endpointCard("GET", "/stories/{id}/attachments", "Get attachments for a Story", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Story ID" }
           ], [{ code: "200", cls: "response-2xx", desc: "Paginated media attachments" }])}
