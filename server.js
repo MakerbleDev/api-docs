@@ -3738,7 +3738,8 @@ function buildDocsPage() {
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601: merges made after this time" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated list: <code>id, contact {id, name}, merged_contact {id, name}, merged_by {id, name}, merged_at</code>, newest first" },
-            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of the Organisation" }
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of the Organisation" },
+            { code: "422", cls: "response-4xx", desc: "<code>last_synced_datetime</code> isn't a date and time" }
           ])}
           ${endpointCard("POST", "/contact_merges/{id}/unmerge", "Unmerge two Contacts", true, [
             { name: "id", type: "integer", required: true, in: "path", desc: "The merge ID" }

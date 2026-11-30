@@ -16150,6 +16150,8 @@ paths:
           description: The user isn't an Organisation Admin of the Organisation
         "404":
           $ref: '#/components/responses/NotFound'
+        "422":
+          description: "`{errors}`: last_synced_datetime isn't a date and time"
 
   /contact_merges/{id}/unmerge:
     post:
