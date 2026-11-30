@@ -21532,8 +21532,9 @@ paths:
         Send `filter_data` (the same filters as Manage Contacts) or `project_id` to count only those
         Contacts' households, e.g. `filter_data[created_at_from]=01/01/2026 - 31/03/2026` for Contacts
         added in a date range, or `filter_data[stories_created_at_from]=…` for Contacts with activity in
-        it. A household counts when at least one of its members matches. Only Contacts you may see are
-        counted, in the matches and in each household's make-up.
+        it. A household counts when at least one of its members matches, and only Contacts you may see
+        are matched. Each make-up counts every member, so the numbers are right; `hidden_contacts`
+        says how many of them you don't have permission to see.
       operationId: countHouseholds
       security: [{tokenAuth: []}]
       parameters:
@@ -21562,6 +21563,11 @@ paths:
                   contacts_in_households:
                     type: integer
                     description: How many of the matching Contacts are in a household
+                  hidden_contacts:
+                    type: integer
+                    description: |
+                      How many members of the counted households you don't have permission to see. They
+                      are included in each make-up, so the numbers are right, but never named.
                   data:
                     type: array
                     items:
@@ -21575,16 +21581,22 @@ paths:
                           additionalProperties: { type: integer }
                           example: { Child: 1, Parent: 2 }
                         households: { type: integer }
+                        hidden_contacts:
+                          type: integer
+                          description: Members of these households you don't have permission to see
               example:
                 total_households: 9
                 contacts_in_households: 27
+                hidden_contacts: 1
                 data:
                   - make_up: 1 Child + 1 Parent
                     roles: { Child: 1, Parent: 1 }
                     households: 6
+                    hidden_contacts: 0
                   - make_up: 2 Children + 2 Parents
                     roles: { Child: 2, Parent: 2 }
                     households: 3
+                    hidden_contacts: 1
         "401":
           $ref: '#/components/responses/Unauthorized'
         "404":
