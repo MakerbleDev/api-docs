@@ -3021,7 +3021,7 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "404", cls: "response-4xx", desc: "The Survey, or a Project, isn't one you can use; the error names it. Nothing is added" },
             { code: "422", cls: "response-4xx", desc: "No <code>project_ids</code>, or a Project is closed or its Project Category doesn't allow other Surveys. Nothing is added" }
-          ], "The same as Add survey to project(s) on a Survey's page.")}
+          ], "The same as Add survey to project(s) on a Survey's page. When the Survey has Shared Intervals in a Project's organisation, shared waves are turned on automatically for that Project's survey campaign.")}
           ${endpointCard("PATCH", "/surveys/{id}", "Change a Survey", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
             { name: "name", in: "body", type: "string", required: false, desc: "A new name; one your organisation already uses for another Survey is 422" },
