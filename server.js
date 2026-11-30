@@ -3719,7 +3719,7 @@ function buildDocsPage() {
             { name: "id", type: "integer", required: true, in: "path", desc: "The Suggested Merge ID" },
             { name: "winner_id", type: "integer", required: false, in: "body", desc: "The Contact to keep. Default: the one created first" }
           ], [
-            { code: "202", cls: "response-2xx", desc: "Merging has begun: <code>suggested_merge</code> (now <code>merged</code>) and <code>merge_request_ids</code>. Undo with Unmerge on the Merge Contacts page" },
+            { code: "202", cls: "response-2xx", desc: "Merging has begun: <code>suggested_merge</code> (now <code>merged</code>) and <code>merge_request_ids</code>. Undo with <code>POST /contact_merges/{id}/unmerge</code>" },
             { code: "404", cls: "response-4xx", desc: "Not a suggestion you can see" },
             { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: the Contact to keep isn't one of its Contacts, or it has already been reviewed" }
           ])}
@@ -3729,6 +3729,22 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "<code>suggested_merge</code>, now <code>rejected</code>. The pair won't be suggested again" },
             { code: "404", cls: "response-4xx", desc: "Not a suggestion you can see" },
             { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: it has already been reviewed" }
+          ])}
+          ${endpointCard("GET", "/contact_merges", "List merges that can be undone", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "beneficiary_id", type: "integer", required: false, desc: "Only merges into this Contact" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (at most 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601: merges made after this time" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list: <code>id, contact {id, name}, merged_contact {id, name}, merged_by {id, name}, merged_at</code>, newest first" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of the Organisation" }
+          ])}
+          ${endpointCard("POST", "/contact_merges/{id}/unmerge", "Unmerge two Contacts", true, [
+            { name: "id", type: "integer", required: true, in: "path", desc: "The merge ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>contact</code> (kept) and <code>restored_contact</code>, both <code>{id, name}</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not a merge you can undo, or already undone" }
           ])}
           ${endpointCard("GET", "/merge_rules", "List an Organisation's Merge Rules", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
@@ -3822,7 +3838,7 @@ function buildDocsPage() {
             { name: "contact_ids", type: "array", required: true, in: "body", desc: "At least two Contacts" },
             { name: "winner_id", type: "integer", required: false, in: "body", desc: "The Contact to keep. Default: the one created first" }
           ], [
-            { code: "202", cls: "response-2xx", desc: "Merging has begun: <code>{winner_id, merge_request_ids, message}</code>. Undo with Unmerge on the Merge Contacts page" },
+            { code: "202", cls: "response-2xx", desc: "Merging has begun: <code>{winner_id, merge_request_ids, message}</code>. Undo with <code>POST /contact_merges/{id}/unmerge</code>" },
             { code: "403", cls: "response-4xx", desc: "You can't merge Contacts in the Organisation" },
             { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: fewer than two Contacts, one you can't merge, or a Contact to keep that isn't one of them" }
           ])}
