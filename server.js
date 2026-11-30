@@ -1007,6 +1007,7 @@ function buildDocsPage() {
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
         <a href="#training-materials" class="nav-link"><span class="nav-method method-POST">POST</span>Training Materials</a>
         <a href="#training-tours" class="nav-link"><span class="nav-method method-GET">GET</span>Training Tours</a>
@@ -6128,6 +6129,53 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "As for the preview" }
           ], "Sends the email from Preview the feature launch email to you and no one else, with a subject starting [Test]. Takes the same body.")}
+        </div>
+      </section>
+
+      <!-- Weekly Email -->
+      <section class="section" id="weekly-email">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Weekly Email</h2>
+        <div class="section-desc">
+          <p>The weekly email of feature announcements, as on Site Overview › Weekly email. Each week (Monday to Sunday) has one email, filled automatically with the feature launches of Makerble's own announcements that start that week. Makerble staff can add, remove and reorder its items, write a subject and an opening paragraph, pause it, preview it as a chosen user gets it, and Approve and send it. A setting says whether it sends automatically on its day and hour (UK time, default Monday 10:00) or only once approved.</p>
+          <p>Each person gets only the items whose announcement they are in the audience of (its roles, audience and behaviour rules, as for the popup). Contacts with a login, Survey Portal users and people who turned it off in Notification settings get nothing, and a week with no items sends nothing. A week is named by <code>week</code>, any date in it (<code>2026-12-07</code>); without it, the coming week's email: this week's until it has been sent, then next week's. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/weekly_feature_email", "Get a week's weekly email", true, [
+            { name: "week", type: "string", required: false, desc: "Any date in the week (YYYY-MM-DD). Leave out for the coming week" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The week's email: <code>status</code> (<code>open</code> or <code>sent</code>), <code>editable</code>, <code>paused</code>, <code>subject</code>, <code>intro</code>, <code>send_at</code>, <code>waiting_for_approval</code>, <code>items</code> in order (<code>feature_launch_id</code>, <code>name</code>, <code>position</code>, <code>source</code>), <code>sent_at</code>, <code>recipients_count</code>, and <code>setting</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>week</code> isn't a date" }
+          ], "A week's email is made the first time it is asked for.")}
+          ${endpointCard("PATCH", "/weekly_feature_email", "Change a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, after the change" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A feature launch that doesn't exist, more than 10, a <code>paused</code> that isn't true or false, or a week that has been sent or is over" }
+          ], "Body: <code>week</code>, <code>feature_launch_ids</code> (every item, in order; launches left out are removed and stay removed when the week fills again), <code>subject</code> (up to 150; empty to name the features), <code>intro</code> (up to 1000), <code>paused</code>. Only what you send changes.")}
+          ${endpointCard("POST", "/weekly_feature_email/preview", "Preview a week's weekly email as a user gets it", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>to</code>, <code>gets_email</code>, and either <code>subject</code>, <code>feature_launch_ids</code>, <code>html</code> and <code>text</code>, or <code>left_out</code> saying why they get none. Nothing is sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No user with that email address" }
+          ], "Body: <code>week</code>, <code>user_email</code> (leave it out to see your own). Shows only the items that user gets, with their name and unsubscribe link.")}
+          ${endpointCard("POST", "/weekly_feature_email/approve", "Approve and send a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, now sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No items, or already sent or over" }
+          ], "Body: <code>week</code>. Records that you approved it, resumes it if paused, and sends it to everyone who gets it straight away.")}
+          ${endpointCard("PATCH", "/weekly_feature_email/setting", "Change how the weekly email is sent", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>send_mode</code>, <code>send_day</code>, <code>send_hour</code> and <code>time_zone</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A mode, day or hour that doesn't exist" }
+          ], "Body: <code>send_mode</code> (<code>automatic</code> or <code>approval</code>), <code>send_day</code> (1 Monday to 7 Sunday), <code>send_hour</code> (0 to 23, UK time). Only what you send changes.")}
+          ${endpointCard("GET", "/weekly_feature_emails", "List weekly emails", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated weekly emails, newest week first" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
         </div>
       </section>
 
