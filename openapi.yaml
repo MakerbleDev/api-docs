@@ -6473,10 +6473,15 @@ paths:
                 child_title:
                   type: string
                   description: The second side, e.g. Child
+                counts_as_household:
+                  type: boolean
+                  default: false
+                  description: Whether Contacts linked by this category count as one household
             example:
               charity_id: 12
               parent_title: Parent
               child_title: Child
+              counts_as_household: true
       responses:
         "201":
           description: The Relationship Category made
@@ -6505,6 +6510,58 @@ paths:
               example:
                 errors: ["Already exists"]
                 existing_id: 34
+  /relationship_categories/{id}:
+    patch:
+      tags: [Beneficiaries]
+      summary: Update a Relationship Category
+      description: |
+        Changes a kind of relationship's two titles, or whether it counts as a household, as Edit
+        on the organisation's Relationship Types page does. Mark the family relationships an
+        organisation uses (e.g. Parent & Child, Partner & Partner) with `counts_as_household`, and
+        Contacts linked by them, directly or through other Contacts, are counted as one household.
+        Households are recalculated in the background within a few minutes.
+
+        Only organisation editors (Organisation Admins) may change them (`403` otherwise). Send
+        only the fields to change.
+      operationId: updateRelationshipCategory
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                parent_title:
+                  type: string
+                  description: The new first side
+                child_title:
+                  type: string
+                  description: The new second side
+                counts_as_household:
+                  type: boolean
+                  description: Whether Contacts linked by this category count as one household
+            example:
+              counts_as_household: true
+      responses:
+        "200":
+          description: The Relationship Category as changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RelationshipCategory' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /audiences:
     get:
       tags: [Beneficiaries]
@@ -29781,6 +29838,11 @@ components:
         child_title:
           type: string
           description: The second side, e.g. Pupil
+        counts_as_household:
+          type: boolean
+          description: |
+            Whether Contacts linked by this category, directly or through other Contacts, are
+            counted as one household (family), e.g. Parent & Child or Partner & Partner
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
