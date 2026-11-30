@@ -10828,6 +10828,7 @@ paths:
                 is_default: false
                 charity_id: 123
                 attendance_form_id: null
+                past_attendance_form_ids: []
                 survey_kiosk_enabled: false
                 survey_kiosk_registration_enabled: false
                 enable_guest_fields: false
@@ -34963,6 +34964,15 @@ components:
           type: integer
           nullable: true
           description: The Survey (Story Category) used to record attendance
+        past_attendance_form_ids:
+          type: array
+          items:
+            type: integer
+          description: |
+            The Surveys the Event Format recorded attendance through before. Attendance recorded
+            through them still counts in attendance figures. Changing attendance_form_id adds the old
+            Survey here automatically; send the list without a Survey to stop its attendance counting.
+            A Survey can only be added if the organisation could use it to record attendance.
         survey_kiosk_enabled:
           type: boolean
           description: Self Check-in
@@ -35087,6 +35097,11 @@ components:
         attendance_form_id:
           type: integer
           nullable: true
+        past_attendance_form_ids:
+          type: array
+          items:
+            type: integer
+          description: Surveys the Event Format recorded attendance through before, whose attendance still counts
         survey_kiosk_enabled:
           type: boolean
         survey_kiosk_registration_enabled:
