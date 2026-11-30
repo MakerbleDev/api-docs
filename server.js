@@ -6181,6 +6181,15 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "source, total_count and data: [{band, contacts}], with \"Under X\", \"Date of birth in the future\" and \"No date of birth\" only when someone is in them" },
             { code: "404", cls: "response-4xx", desc: "Not in this Organisation, or the Album or Project isn't one of its own" }
           ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/household_counts", "Count the households an Organisation's Contacts are in", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "filter_data", type: "object", required: false, desc: "Manage Contacts filters choosing the Contacts, e.g. <code>filter_data[created_at_from]=01/01/2026 - 31/03/2026</code>" },
+            { name: "project_id", type: "integer", required: false, desc: "Count only this Project's Contacts" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "total_households, contacts_in_households and data: [{make_up, roles, households}], most common make-up first" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not in this Organisation" }
+          ], "The households panel on Manage Contacts. Contacts linked by Relationships in categories that count as a household, directly or through other Contacts, are one household. A household counts when one of its members matches the filters; only Contacts you may see are counted.")}
           ${endpointCard("GET", "/albums/{album_id}/age_bands", "Get an Album's age bands", true, [
             { name: "album_id", in: "path", type: "integer", required: true, desc: "The Album's (Bundle's) ID" }
           ], [

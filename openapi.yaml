@@ -21516,6 +21516,80 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /organisations/{organisation_id}/household_counts:
+    parameters:
+      - $ref: '#/components/parameters/OrganisationId'
+    get:
+      tags: [Beneficiaries]
+      summary: Count the households an Organisation's Contacts are in
+      description: |
+        What the households panel on Manage Contacts shows: how many households (families) the
+        Organisation's Contacts are in, and what those households are made up of. A household is a
+        group of Contacts linked, directly or through other Contacts, by Relationships in Relationship
+        Categories that count as a household (`counts_as_household`). Households reflect the
+        relationships ongoing today.
+
+        Send `filter_data` (the same filters as Manage Contacts) or `project_id` to count only those
+        Contacts' households, e.g. `filter_data[created_at_from]=01/01/2026 - 31/03/2026` for Contacts
+        added in a date range, or `filter_data[stories_created_at_from]=…` for Contacts with activity in
+        it. A household counts when at least one of its members matches. Only Contacts you may see are
+        counted, in the matches and in each household's make-up.
+      operationId: countHouseholds
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: filter_data
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties: true
+          description: Manage Contacts filters choosing the Contacts, e.g. `filter_data[project_ids][]=572`
+        - name: project_id
+          in: query
+          schema:
+            type: integer
+          description: Count only this Project's Contacts
+      responses:
+        "200":
+          description: Households and their make-up, most common make-up first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_households: { type: integer }
+                  contacts_in_households:
+                    type: integer
+                    description: How many of the matching Contacts are in a household
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        make_up:
+                          type: string
+                          example: 1 Child + 2 Parents
+                        roles:
+                          type: object
+                          additionalProperties: { type: integer }
+                          example: { Child: 1, Parent: 2 }
+                        households: { type: integer }
+              example:
+                total_households: 9
+                contacts_in_households: 27
+                data:
+                  - make_up: 1 Child + 1 Parent
+                    roles: { Child: 1, Parent: 1 }
+                    households: 6
+                  - make_up: 2 Children + 2 Parents
+                    roles: { Child: 2, Parent: 2 }
+                    households: 3
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /albums/{album_id}/age_bands:
     parameters:
       - name: album_id
@@ -29455,6 +29529,23 @@ components:
               type: array
               description: What the Contact needs a specialist in, each Essential or Desirable, added by hand or from a form answer
               items: { $ref: '#/components/schemas/RequiredSkill' }
+            household:
+              description: |
+                The household (family) the Contact is in, from Relationships in Relationship Categories that
+                count as a household, or null when they are in none
+              nullable: true
+              type: object
+              properties:
+                id: { type: integer }
+                reference:
+                  type: string
+                  description: As shown on Manage Contacts, e.g. H123
+                  example: H123
+                role:
+                  type: string
+                  description: The titles the Contact holds in their family relationships, e.g. Parent, or Child / Parent
+                  example: Parent
+                members_count: { type: integer, example: 4 }
 
     BeneficiaryDetail:
       description: A Contact (Beneficiary) as returned by `GET /beneficiaries/{id}` and `POST /beneficiaries`. The list endpoint leaves out `weekly_availability`.
