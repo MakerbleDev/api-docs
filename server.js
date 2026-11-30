@@ -954,6 +954,7 @@ function buildDocsPage() {
         <a href="#library"         class="nav-link"><span class="nav-method method-GET">GET</span>Library</a>
         <a href="#explore-surveys" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Surveys</a>
         <a href="#report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Report Templates</a>
+        <a href="#reporting-cycles" class="nav-link"><span class="nav-method method-GET">GET</span>Reporting Cycles</a>
         <a href="#requirement-sets" class="nav-link"><span class="nav-method method-GET">GET</span>Requirement Sets</a>
         <a href="#report-answers" class="nav-link"><span class="nav-method method-GET">GET</span>Report answers</a>
         <a href="#explore-report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Report Templates</a>
@@ -3312,6 +3313,57 @@ function buildDocsPage() {
           ${endpointCard("GET", "/report_data_presets", "List the Makerble data block presets", true, [], [
             { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
           ])}
+        </div>
+      </section>
+
+      <!-- Reporting Cycles (CP-8227) -->
+      <section class="section" id="reporting-cycles">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Reporting Cycles</h2>
+        <div class="section-desc">
+          <p>A Reporting Cycle is a series of reports owed to one recipient, e.g. quarterly to Comic Relief. Each <strong>Deadline</strong> is one report owed: which Report Template it answers, which projects and albums it covers (its Work to include), which timeframe, and when it is due.</p>
+          <p>Every id must belong to the organisation: <code>editor_ids</code> and <code>reporter_ids</code> are its users, <code>project_ids</code> its projects you can view, <code>album_ids</code> its albums, and <code>report_template_id</code> a Report Template it can use. Dates are <code>YYYY-MM-DD</code>, and a Deadline's <code>timeframe_from</code> must be on or before its <code>timeframe_to</code>. Deleting a cycle is only on its page.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/reporting_cycles", "List Reporting Cycles", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this organisation's cycles; leave out for every organisation you belong to" },
+            { name: "q", type: "string", required: false, desc: "Words in the name or the recipient" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Cycles per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only cycles updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The cycles you can see (all of an organisation for an Organisation Admin, otherwise those you are an Editor or Reporter of), each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>recipient</code>, <code>editor_ids</code>, <code>reporter_ids</code>, <code>deadline_count</code>, <code>next_deadline</code> and <code>updated_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "No such organisation" }
+          ])}
+          ${endpointCard("GET", "/reporting_cycles/{id}", "Get a Reporting Cycle", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Reporting Cycle" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "In <code>data</code>: <code>name</code>, <code>recipient</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editors</code>, <code>reporters</code> and <code>deadlines</code> in due order, each with <code>report_template</code>, <code>timeframe_from</code>, <code>timeframe_to</code>, <code>submission_deadline</code>, <code>projects</code>, <code>albums</code>, <code>exclusive_focus_filter_data</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editors</code> and <code>reporters</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/reporting_cycles", "Create a Reporting Cycle", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Comic Relief 2027</code>" },
+            { name: "recipient", in: "body", type: "string", required: false, desc: "Who the reports go to" },
+            { name: "reporting_guidance", in: "body", type: "string", required: false, desc: "What every report should cover" },
+            { name: "nuance", in: "body", type: "string", required: false, desc: "What the people writing the reports should bear in mind" },
+            { name: "editor_ids", in: "body", type: "array", required: false, desc: "Colleagues who may change the cycle" },
+            { name: "reporter_ids", in: "body", type: "array", required: false, desc: "Colleagues who contribute to its reports" },
+            { name: "deadlines", in: "body", type: "array", required: false, desc: "Each with <code>name</code>, <code>report_template_id</code>, <code>timeframe_from</code>, <code>timeframe_to</code>, <code>submission_deadline</code>, <code>project_ids</code>, <code>album_ids</code>, <code>exclusive_focus_filter_data</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editor_ids</code> and <code>reporter_ids</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new Reporting Cycle, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't an Organisation Admin of" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the Deadline, e.g. <code>Deadline \"Q1\": Timeframe from must be on or before timeframe to</code>" }
+          ])}
+          ${endpointCard("PATCH", "/reporting_cycles/{id}", "Change a Reporting Cycle", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Reporting Cycle" },
+            { name: "deadlines", in: "body", type: "array", required: false, desc: "Give an existing Deadline's <code>id</code> to change it; Deadlines without one are added; <code>{id, _destroy: true}</code> removes one; Deadlines not listed are kept" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Reporting Cycle, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or an Editor of the cycle" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are. <code>editor_ids</code> and <code>reporter_ids</code>, when given, replace the list.")}
         </div>
       </section>
 
