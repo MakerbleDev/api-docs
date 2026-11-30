@@ -1008,6 +1008,7 @@ function buildDocsPage() {
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
         <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
+        <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
         <a href="#training-materials" class="nav-link"><span class="nav-method method-POST">POST</span>Training Materials</a>
         <a href="#training-tours" class="nav-link"><span class="nav-method method-GET">GET</span>Training Tours</a>
@@ -1925,6 +1926,15 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Contact created" },
             { code: "422", cls: "response-4xx", desc: "Validation failed (name and owner_id are required), a field hidden from you by Field Visibility was sent, or a Weekly availability answer can't be read" }
           ], "Required fields: <code>beneficiary.name</code>, <code>beneficiary.owner_id</code> (User ID of the record owner). Submit custom field values as <code>custom_fields: {\"field_id\": \"value\"}</code>. A Weekly availability field takes a list of days and times: <code>[{\"day\": \"monday\", \"from\": \"15:30\", \"to\": \"18:00\"}]</code>, times HH:MM in 15-minute steps with <code>to</code> after <code>from</code>; overlapping times on a day are joined. Setting a field hidden from you by Field Visibility is refused with 422 and an <code>errors</code> list naming it.")}
+          ${endpointCard("PATCH", "/beneficiaries/{beneficiary_id}/bio_fields", "Change a Contact's Bio answers", true, [
+            { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" },
+            { name: "fields", in: "body", type: "array", required: true, desc: "1 to 50 of <code>{field_class, field_id, value}</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Saved. <code>data</code> lists each field with what it now shows" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit the Contact, or Field Visibility hides a field from you" },
+            { code: "404", cls: "response-4xx", desc: "The Contact or a field wasn't found" },
+            { code: "422", cls: "response-4xx", desc: "A field isn't on the Contact's forms or can't be changed here, a mandatory field was left empty, or a Dropdown answer isn't one of its choices" }
+          ], "Changes a Contact's answers to Bio fields, as a cell of <strong>Bio per Contact</strong> or a <strong>Custom Table</strong> does in Edit mode. <code>field_class</code> is <code>CustomField</code> (a text, number, date, time or telephone field, by id, with a string value), <code>RatioSet</code> (a Dropdown, by id, with an array of answer ids; <code>[]</code> clears it) or <code>BeneficiaryColumn</code> (<code>date_of_birth</code> or <code>address</code>). Dates may be <code>YYYY-MM-DD</code> and times <code>HH:MM</code>. A blank string clears an answer. Every field is checked before anything is saved, so one refused field leaves the Contact unchanged. File, signature, weekly availability and extended table fields are changed on the Contact's Edit Bio page.")}
           ${endpointCard("GET", "/beneficiaries/{beneficiary_id}/summary", "Get the AI summary of a Contact (SummaryMaker)", true, [
             { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" }
           ], [
@@ -6120,6 +6130,53 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "As for the preview" }
           ], "Sends the email from Preview the feature launch email to you and no one else, with a subject starting [Test]. Takes the same body.")}
+        </div>
+      </section>
+
+      <!-- Weekly Email -->
+      <section class="section" id="weekly-email">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Weekly Email</h2>
+        <div class="section-desc">
+          <p>The weekly email of feature announcements, as on Site Overview › Weekly email. Each week (Monday to Sunday) has one email, filled automatically with the feature launches of Makerble's own announcements that start that week. Makerble staff can add, remove and reorder its items, write a subject and an opening paragraph, pause it, preview it as a chosen user gets it, and Approve and send it. A setting says whether it sends automatically on its day and hour (UK time, default Monday 10:00) or only once approved.</p>
+          <p>Each person gets only the items whose announcement they are in the audience of (its roles, audience and behaviour rules, as for the popup). Contacts with a login, Survey Portal users and people who turned it off in Notification settings get nothing, and a week with no items sends nothing. A week is named by <code>week</code>, any date in it (<code>2026-12-07</code>); without it, the coming week's email: this week's until it has been sent, then next week's. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/weekly_feature_email", "Get a week's weekly email", true, [
+            { name: "week", type: "string", required: false, desc: "Any date in the week (YYYY-MM-DD). Leave out for the coming week" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The week's email: <code>status</code> (<code>open</code> or <code>sent</code>), <code>editable</code>, <code>paused</code>, <code>subject</code>, <code>intro</code>, <code>send_at</code>, <code>waiting_for_approval</code>, <code>items</code> in order (<code>feature_launch_id</code>, <code>name</code>, <code>position</code>, <code>source</code>), <code>sent_at</code>, <code>recipients_count</code>, and <code>setting</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>week</code> isn't a date" }
+          ], "A week's email is made the first time it is asked for.")}
+          ${endpointCard("PATCH", "/weekly_feature_email", "Change a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, after the change" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A feature launch that doesn't exist, more than 10, a <code>paused</code> that isn't true or false, or a week that has been sent or is over" }
+          ], "Body: <code>week</code>, <code>feature_launch_ids</code> (every item, in order; launches left out are removed and stay removed when the week fills again), <code>subject</code> (up to 150; empty to name the features), <code>intro</code> (up to 1000), <code>paused</code>. Only what you send changes.")}
+          ${endpointCard("POST", "/weekly_feature_email/preview", "Preview a week's weekly email as a user gets it", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>to</code>, <code>gets_email</code>, and either <code>subject</code>, <code>feature_launch_ids</code>, <code>html</code> and <code>text</code>, or <code>left_out</code> saying why they get none. Nothing is sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No user with that email address" }
+          ], "Body: <code>week</code>, <code>user_email</code> (leave it out to see your own). Shows only the items that user gets, with their name and unsubscribe link.")}
+          ${endpointCard("POST", "/weekly_feature_email/approve", "Approve and send a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, now sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No items, or already sent or over" }
+          ], "Body: <code>week</code>. Records that you approved it, resumes it if paused, and sends it to everyone who gets it straight away.")}
+          ${endpointCard("PATCH", "/weekly_feature_email/setting", "Change how the weekly email is sent", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>send_mode</code>, <code>send_day</code>, <code>send_hour</code> and <code>time_zone</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A mode, day or hour that doesn't exist" }
+          ], "Body: <code>send_mode</code> (<code>automatic</code> or <code>approval</code>), <code>send_day</code> (1 Monday to 7 Sunday), <code>send_hour</code> (0 to 23, UK time). Only what you send changes.")}
+          ${endpointCard("GET", "/weekly_feature_emails", "List weekly emails", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated weekly emails, newest week first" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
         </div>
       </section>
 
