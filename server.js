@@ -1007,6 +1007,7 @@ function buildDocsPage() {
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
         <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
         <a href="#training-materials" class="nav-link"><span class="nav-method method-POST">POST</span>Training Materials</a>
@@ -6175,6 +6176,80 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated weekly emails, newest week first" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Social Posts -->
+      <section class="section" id="social-posts">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Social Posts</h2>
+        <div class="section-desc">
+          <p>A social post is a feature launch's post for Makerble's own LinkedIn company page, Instagram or X: at most one per <code>channel</code> (<code>linkedin</code>, <code>instagram</code> or <code>x</code>) for each launch. Social posts are only ever about Makerble's feature launches, never an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
+          <p><strong>Channel rules</strong>, checked on every save: X allows 280 characters, counting a link as 23 (as X does). Instagram is for Major feature launches only, needs media and allows 2,200 characters. A caption's link isn't clickable, so an Instagram post with a link must say the settings' <code>instagram_link_wording</code> ("link in bio" to start with). LinkedIn allows 3,000 characters and an image or GIF, not a video.</p>
+          <p>A new post's <code>planned_at</code> defaults to 10:00 UK time on the start date of the launch's first announcement, and its <code>link_url</code> to the blog post for a Major launch, otherwise the launch's deep link. A post must have a <code>planned_at</code> before it can be approved, and changing an approved post sends it back to draft. With <code>publish_mode</code> <code>once_approved</code> (the default) only approved posts are published; <code>automatically</code> publishes drafts too. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/social_posts", "List social posts", true, [
+            { name: "feature_launch_id", type: "integer", required: false, desc: "Only this feature launch's posts" },
+            { name: "channel", type: "string", required: false, desc: "<code>linkedin</code>, <code>instagram</code> or <code>x</code>" },
+            { name: "status", type: "string", required: false, desc: "<code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>" },
+            { name: "week", type: "string", required: false, desc: "Only posts planned in the week (Monday to Sunday) holding this date, e.g. 2026-12-07" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated social posts, by planned time, those without one last" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>week</code> isn't a date" }
+          ])}
+          ${endpointCard("GET", "/social_posts/{id}", "Get a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The social post" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+          ${endpointCard("POST", "/social_posts", "Create a social post", true, [], [
+            { code: "201", cls: "response-2xx", desc: "Social post created as a draft" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. the launch already has a post for that channel, the copy is too long for the channel, or an Instagram post has no media" }
+          ], "Body: <code>feature_launch_id</code> (required), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
+          ${endpointCard("PATCH", "/social_posts/{id}", "Update a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Social post updated" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, or the post is published" }
+          ], "Only the fields sent change; null or an empty string clears one. The channel can't change. Changing an approved post sends it back to draft. A new <code>image</code> replaces the saved one, and changing <code>media</code> away from <code>image</code> removes it.")}
+          ${endpointCard("POST", "/social_posts/{id}/approve", "Approve a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The post, now approved, with who approved it and when" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Not a draft, no planned time, or it breaks its channel's rules" }
+          ])}
+          ${endpointCard("POST", "/social_posts/{id}/send_back", "Send a social post back to draft", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The post, now a draft" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Only an approved or failed post can be sent back" }
+          ])}
+          ${endpointCard("GET", "/social_post_settings", "Get the social post settings", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>publish_mode</code> and <code>instagram_link_wording</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+          ${endpointCard("PATCH", "/social_post_settings", "Update the social post settings", true, [
+            { name: "publish_mode", in: "body", type: "string", required: false, desc: "<code>once_approved</code> or <code>automatically</code>" },
+            { name: "instagram_link_wording", in: "body", type: "string", required: false, desc: "What an Instagram post with a link must say, up to 60 characters" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Not an allowed value" }
           ])}
         </div>
       </section>
