@@ -1924,6 +1924,15 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Contact created" },
             { code: "422", cls: "response-4xx", desc: "Validation failed (name and owner_id are required), a field hidden from you by Field Visibility was sent, or a Weekly availability answer can't be read" }
           ], "Required fields: <code>beneficiary.name</code>, <code>beneficiary.owner_id</code> (User ID of the record owner). Submit custom field values as <code>custom_fields: {\"field_id\": \"value\"}</code>. A Weekly availability field takes a list of days and times: <code>[{\"day\": \"monday\", \"from\": \"15:30\", \"to\": \"18:00\"}]</code>, times HH:MM in 15-minute steps with <code>to</code> after <code>from</code>; overlapping times on a day are joined. Setting a field hidden from you by Field Visibility is refused with 422 and an <code>errors</code> list naming it.")}
+          ${endpointCard("PATCH", "/beneficiaries/{beneficiary_id}/bio_fields", "Change a Contact's Bio answers", true, [
+            { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" },
+            { name: "fields", in: "body", type: "array", required: true, desc: "1 to 50 of <code>{field_class, field_id, value}</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Saved. <code>data</code> lists each field with what it now shows" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit the Contact, or Field Visibility hides a field from you" },
+            { code: "404", cls: "response-4xx", desc: "The Contact or a field wasn't found" },
+            { code: "422", cls: "response-4xx", desc: "A field isn't on the Contact's forms or can't be changed here, a mandatory field was left empty, or a Dropdown answer isn't one of its choices" }
+          ], "Changes a Contact's answers to Bio fields, as a cell of <strong>Bio per Contact</strong> or a <strong>Custom Table</strong> does in Edit mode. <code>field_class</code> is <code>CustomField</code> (a text, number, date, time or telephone field, by id, with a string value), <code>RatioSet</code> (a Dropdown, by id, with an array of answer ids; <code>[]</code> clears it) or <code>BeneficiaryColumn</code> (<code>date_of_birth</code> or <code>address</code>). Dates may be <code>YYYY-MM-DD</code> and times <code>HH:MM</code>. A blank string clears an answer. Every field is checked before anything is saved, so one refused field leaves the Contact unchanged. File, signature, weekly availability and extended table fields are changed on the Contact's Edit Bio page.")}
           ${endpointCard("GET", "/beneficiaries/{beneficiary_id}/summary", "Get the AI summary of a Contact (SummaryMaker)", true, [
             { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" }
           ], [
