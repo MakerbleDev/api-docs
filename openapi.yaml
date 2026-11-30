@@ -16104,6 +16104,85 @@ paths:
         "422":
           description: "`{error}`: it has already been reviewed"
 
+  /contact_merges:
+    get:
+      tags: [Suggested Merges]
+      summary: List merges that can be undone
+      description: |
+        The Contacts merged into others in an Organisation that can still be unmerged, as listed in
+        each Contact's Merged with box. Newest first. Organisation Admins only.
+      operationId: listContactMerges
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: The Organisation (Charity) ID
+        - name: beneficiary_id
+          in: query
+          schema:
+            type: integer
+          description: Only merges into this Contact (the Contact that was kept)
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of merges
+          content:
+            application/json:
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 311
+                    contact: { id: 101, name: Grace Mensah }
+                    merged_contact: { id: 188, name: Grace Mensah }
+                    merged_by: { id: 5, name: Asha Patel }
+                    merged_at: "2026-11-20T10:15:00Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user isn't an Organisation Admin of the Organisation
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          description: "`{errors}`: last_synced_datetime isn't a date and time"
+
+  /contact_merges/{id}/unmerge:
+    post:
+      tags: [Suggested Merges]
+      summary: Unmerge two Contacts
+      description: |
+        Undoes a merge, as Unmerge does on the Contact's profile. The merged-away Contact comes back
+        with its own details and Surveys. Organisation Admins only. A merge the user can't undo,
+        or one already undone, returns 404.
+      operationId: unmergeContacts
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The merge ID, from GET /contact_merges
+      responses:
+        "200":
+          description: Unmerged
+          content:
+            application/json:
+              example:
+                contact: { id: 101, name: Grace Mensah }
+                restored_contact: { id: 188, name: Grace Mensah }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /duplicate_contacts:
     get:
       tags: [Duplicate Contacts]
