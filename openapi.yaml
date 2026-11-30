@@ -13396,6 +13396,102 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/contents/{question_id}/refresh_data:
+    post:
+      tags: [Reports]
+      summary: Fill or refresh a Makerble data block
+      operationId: refreshReportContentData
+      description: |
+        **Fill from data** / **Refresh from data** on Write the Content. The figures are taken in the
+        background from the Report's timeframe, projects and albums, and Exclusive Focus, and stay
+        frozen until refreshed again. Answers 202 with `data_status` queued; read the answer again
+        until it is `filled` (or `failed`, with `data_block.error`). `metrics` chooses this Report's
+        own metrics, for a template whose metrics the organisation doesn't have; the template is
+        unchanged. Requires a Report Editor, a Report Reporter or an Organisation Admin.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 15
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 31
+          description: A question of the Report's template with a Makerble data block
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                metrics:
+                  type: array
+                  items:
+                    type: string
+            example:
+              metrics: ["Change:12", "CohortTracker:4"]
+      responses:
+        "202":
+          description: The fill is queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReportContent'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /report_data_presets:
+    get:
+      tags: [Reports]
+      summary: List the Makerble data block presets
+      operationId: listReportDataPresets
+      description: |
+        What a Makerble data block in a Report Template can show: Target vs actual, Key figures,
+        Contact breakdown, Distance travelled, and Sessions and attendance. Each preset has its
+        settings, the displays it allows, an "answers questions like" description and its answer
+        shapes, so a requirement can be matched to the preset that answers it. `answer_shapes` lists
+        every shape.
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The presets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+                  page_size:
+                    type: integer
+                  page_count:
+                    type: integer
+                  total_count:
+                    type: integer
+                  answer_shapes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnswerShape'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DataBlockPreset'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
   /explore/forms:
     get:
       tags: [Explore]
@@ -26284,6 +26380,108 @@ components:
               type: array
               items:
                 type: string
+        makerble_data:
+          $ref: '#/components/schemas/DataBlockSettings'
+    DataBlockSettings:
+      type: object
+      description: |
+        A Makerble data block: figures each Report fills from its own data (its timeframe,
+        projects and albums, and Exclusive Focus). Only the chosen preset's settings are kept.
+        See GET /report_data_presets for each preset's settings and answer shapes.
+      required: [preset]
+      properties:
+        preset:
+          type: string
+          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance]
+        display:
+          type: string
+          enum: [table, bar_chart, pie_chart, line_chart, figures]
+          description: One the preset allows; defaults to its first
+        metrics:
+          type: array
+          description: |
+            Target vs actual (1 to 20) and Key figures (1 to 6). Each is "Type:id" or {type, id},
+            with type Change, Indicator, CohortTracker, WorkflowTracker, FilteredMetric or
+            FormulaTracker. Saved with each metric's name. For a group of people, choose a filtered
+            version or a Cohort Tracker with that filter.
+          items:
+            oneOf:
+              - type: string
+                example: "Change:12"
+              - type: object
+                properties:
+                  type:
+                    type: string
+                  id:
+                    type: integer
+                  name:
+                    type: string
+        thresholds:
+          type: object
+          description: Target vs actual's status thresholds, as % of target
+          properties:
+            on_track:
+              type: integer
+              default: 100
+            close:
+              type: integer
+              default: 75
+        breakdown_by:
+          type: string
+          description: Contact breakdown; "age_band" or a Bio form Dropdown field's ID
+        second_breakdown_by:
+          type: string
+          description: Contact breakdown; an optional second field
+        tracker_id:
+          type: integer
+          description: Distance travelled; a Choice metric with a success direction
+        group_by:
+          type: string
+          enum: [total, month]
+          description: Sessions and attendance
+    DataBlockPreset:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        answers_questions_like:
+          type: string
+        answer_shapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerShape'
+        displays:
+          type: array
+          items:
+            type: string
+        settings:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              type:
+                type: string
+              min:
+                type: integer
+              max:
+                type: integer
+              required:
+                type: boolean
+              options:
+                type: array
+                items:
+                  type: string
+              default: {}
+    AnswerShape:
+      type: string
+      description: The kind of answer a requirement asks for and a preset or metric gives
+      enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote]
     ReportTemplateQuestion:
       type: object
       properties:
@@ -26303,7 +26501,7 @@ components:
           type: array
           items:
             type: string
-            enum: [narrative, number, chart, table]
+            enum: [narrative, number, chart, table, makerble_data]
         output_settings:
           $ref: '#/components/schemas/ReportOutputSettings'
     ReportTemplate:
@@ -26446,6 +26644,38 @@ components:
           type: string
           format: date-time
           nullable: true
+        data_status:
+          type: string
+          enum: [empty, queued, filling, filled, failed]
+          description: Only for a question with a Makerble data block
+        data_block:
+          type: object
+          nullable: true
+          description: |
+            The block's figures, frozen as they were taken until it is refreshed: columns
+            ({key, label, type: text|number|percent|status}), rows, notes, missing_metrics and, for a
+            chart display, chart ({type, labels, series}); or error when it couldn't fill. A figure about
+            fewer than 5 Contacts is "<5".
+        data_taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        data_scope:
+          type: object
+          nullable: true
+          description: The project_ids, bundle_ids, from, to and exclusive_focus the figures were taken at
+        data_scope_changed:
+          type: boolean
+          description: True when the Report's scope has changed since the figures were taken
+        data_settings:
+          type: object
+          nullable: true
+          description: This Report's own metrics, chosen when the template's aren't the organisation's
+        written_against_data_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the Report's data blocks were last filled before the Narrative was written
     PaginatedReportContents:
       type: object
       properties:
