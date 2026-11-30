@@ -954,6 +954,7 @@ function buildDocsPage() {
         <a href="#library"         class="nav-link"><span class="nav-method method-GET">GET</span>Library</a>
         <a href="#explore-surveys" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Surveys</a>
         <a href="#report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Report Templates</a>
+        <a href="#requirement-sets" class="nav-link"><span class="nav-method method-GET">GET</span>Requirement Sets</a>
         <a href="#report-answers" class="nav-link"><span class="nav-method method-GET">GET</span>Report answers</a>
         <a href="#explore-report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Report Templates</a>
         <a href="#explore-forms" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Forms</a>
@@ -3310,6 +3311,73 @@ function buildDocsPage() {
           ], "Fields left out stay as they are.")}
           ${endpointCard("GET", "/report_data_presets", "List the Makerble data block presets", true, [], [
             { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Requirement Sets (CP-9404) -->
+      <section class="section" id="requirement-sets">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Requirement Sets</h2>
+        <div class="section-desc">
+          <p>A Requirement Set holds a funder's reporting requirements for a programme: one recipient (e.g. Comic Relief) and one or more albums and/or projects. Each Requirement is one thing the funder asks for, e.g. "KPI 3: number of young people completing the programme", linked to the metrics (trackers) that answer it. A Requirement with no metrics is <strong>Not covered</strong>.</p>
+          <p>A metric is <code>{type, id}</code> with type <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FormulaTracker</code> or <code>FilteredMetric</code>. <code>answer_shape</code> is one of <code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code> or <code>quote</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/requirement_sets", "List an organisation's Requirement Sets", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "recipient", type: "string", required: false, desc: "Only sets for this recipient, whatever its case and spacing" },
+            { name: "project_id", type: "integer", required: false, desc: "Only sets covering this project, directly or through an album" },
+            { name: "album_id", type: "integer", required: false, desc: "Only sets covering this album" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Sets per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only sets updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each set's <code>id</code>, <code>name</code>, <code>recipient</code>, <code>source_name</code>, <code>source_url</code>, <code>reporting_cycle_id</code>, <code>project_ids</code>, <code>album_ids</code>, <code>requirements_count</code>, <code>covered_count</code> and <code>requirements</code> (<code>id</code>, <code>reference</code>, <code>wording</code>, <code>answer_shape</code>, <code>answer_format</code>, <code>answer_preset</code>, <code>recommended_source</code>, <code>word_limit</code>, <code>covered</code>, <code>metrics</code>)" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't see Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
+          ])}
+          ${endpointCard("GET", "/requirement_sets/{id}", "Get a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The set as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/requirement_sets", "Create a Requirement Set", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. Comic Relief 2027 grant" },
+            { name: "recipient", in: "body", type: "string", required: true, desc: "Who the requirements are for" },
+            { name: "source_name", in: "body", type: "string", required: false, desc: "The document they came from" },
+            { name: "source_url", in: "body", type: "string", required: false, desc: "Link to the original (http or https)" },
+            { name: "project_ids", in: "body", type: "array", required: false, desc: "Projects covered; with <code>album_ids</code>, at least one" },
+            { name: "album_ids", in: "body", type: "array", required: false, desc: "Albums covered" },
+            { name: "requirements", in: "body", type: "array", required: false, desc: "In order, each with <code>reference</code>, <code>wording</code>, <code>answer_shape</code>, <code>answer_format</code>, <code>answer_preset</code>, <code>recommended_source</code>, <code>word_limit</code> and <code>metrics</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new set, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't create sets in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the requirement, e.g. <code>KPI 2: Answer shape is not included in the list</code>" }
+          ])}
+          ${endpointCard("PATCH", "/requirement_sets/{id}", "Change a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" },
+            { name: "requirements", in: "body", type: "array", required: false, desc: "The full list in order: give an existing requirement's <code>id</code> to keep it; any left out are removed" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed set, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are. Giving <code>project_ids</code> or <code>album_ids</code> replaces the whole scope.")}
+          ${endpointCard("DELETE", "/requirement_sets/{id}", "Delete a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted, with its requirements and links" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("GET", "/reports/{report_id}/requirements", "Get the reporting requirements for a Report", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>recipient</code>, <code>match</code> (<code>exact</code>, <code>narrowest</code>, <code>candidates</code> or <code>none</code>), <code>conflicting</code> (two or more sets qualify equally; none is picked) and <code>requirement_sets</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or a Report you can't see" }
           ])}
         </div>
       </section>
