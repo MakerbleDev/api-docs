@@ -329,6 +329,11 @@ tags:
     description: Individual answer choices within a Ratio Set
   - name: Ratio Set Choiceables
     description: Selection rules governing how many Sub Ratios can be chosen from a Ratio Set
+  - name: Custom Tables
+    description: |
+      Custom Tables (Custom List Views in the database) are saved column layouts for the Contacts list on
+      Manage Contacts: one row per Contact (Beneficiary), with columns for basic Contact fields, Bio Form
+      questions, survey answers, progress trackers and relationships.
   - name: Custom Field Categories
     description: Case Forms — field schemas for creating Case records
   - name: Media Gallery
@@ -6332,6 +6337,234 @@ paths:
                 type: object
         "401":
           $ref: '#/components/responses/Unauthorized'
+
+  /custom_tables:
+    get:
+      tags: [Custom Tables]
+      summary: List Custom Tables
+      description: |
+        The Custom Tables the user can see on Manage Contacts in their Organisations: their own tables,
+        and the Organisation's tables shared with all colleagues or with them. Pass `charity_id` for one
+        Organisation's tables.
+      operationId: listCustomTables
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: false
+          description: Only this Organisation's tables
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of Custom Tables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTableList'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags: [Custom Tables]
+      summary: Create a Custom Table
+      description: |
+        Creates a Custom Table, as Manage Contacts › Custom tables › Create a table does. Choose its
+        columns from `GET /custom_tables/available_columns` and send each one as that endpoint lists it,
+        in the order the table should show them; `display_name` is the column heading and may be changed.
+        A column the Organisation doesn't offer, or a field hidden from the user by "Hide certain
+        fields", is refused. `owner: User` makes a table only its creator sees; `owner: Charity` shares it
+        with colleagues (Organisation editors only), with everyone (`visibility: charity_colleagues`) or
+        with the colleagues in `individual_list`.
+      operationId: createCustomTable
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomTableCreateRequest'
+            example:
+              custom_table:
+                charity_id: 42
+                name: "Attendance and confidence"
+                owner: Charity
+                visibility: charity_colleagues
+                columns:
+                  - { class_name: Beneficiary, field_name: name, field_id: "", display_name: Name }
+                  - { class_name: Story, field_name: last_date, field_id: "", display_name: Date of most recent story }
+                  - { class_name: Indicator, field_name: most_recent_value, field_id: "318", display_name: Confidence - most recent value }
+      responses:
+        "201":
+          description: The Custom Table
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /custom_tables/available_columns:
+    get:
+      tags: [Custom Tables]
+      summary: List the columns a Custom Table can have
+      description: |
+        Every column the user may add to one of the Organisation's Custom Tables, grouped as the Create a
+        table form groups them: basic fields, Bio Form questions, Survey Questions and Progress Trackers
+        (first and most recent answers, totals), other information about a Contact, survey questions with
+        a column per named wave, and relationships. Fields hidden from the user are left out. Send a
+        column back unchanged in `columns` to add it.
+      operationId: listCustomTableAvailableColumns
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: true
+          description: The Organisation the table belongs to
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The columns, grouped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTableAvailableColumns'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /custom_tables/{id}:
+    get:
+      tags: [Custom Tables]
+      summary: Get a Custom Table
+      description: |
+        A Custom Table's name, owner, who sees it and its columns. A table the user can't see returns 404.
+        Use `GET /custom_tables/{id}/rows` for its values.
+      operationId: getCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Custom Table
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Custom Tables]
+      summary: Change a Custom Table
+      description: |
+        Changes the attributes sent and leaves the others as they are. `columns` replaces all the
+        columns; a column the table already has is kept even if it could no longer be added. Only the
+        table's creator, or an Organisation editor for a table that is the Organisation's, may change it.
+      operationId: updateCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomTableUpdateRequest'
+            example:
+              custom_table:
+                name: "Attendance, confidence and projects"
+      responses:
+        "200":
+          description: The Custom Table
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can see the table but may not change it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+    delete:
+      tags: [Custom Tables]
+      summary: Delete a Custom Table
+      description: Deletes the table, with the same permission rule as changing it. Contacts and their data are untouched.
+      operationId: deleteCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can see the table but may not delete it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /custom_tables/{id}/rows:
+    get:
+      tags: [Custom Tables]
+      summary: Read a page of a Custom Table
+      description: |
+        One page of the table as Manage Contacts shows it: a row per Contact the user may see in the
+        table's Organisation, ordered by Contact ID, with one value per heading in `headers`. Narrow it
+        to Contacts in some Projects (`project_ids`) or in the Projects of some Albums (`album_ids`).
+        Fields hidden from the user read as restricted. Bio Form "extended table" fields aren't included.
+      operationId: getCustomTableRows
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - name: project_ids
+          in: query
+          required: false
+          description: Comma-separated Project IDs; only Contacts in any of them
+          schema:
+            type: string
+        - name: album_ids
+          in: query
+          required: false
+          description: Comma-separated Album IDs the user can see; only Contacts in their Projects
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: A page of rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTableRows'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
 
   /custom_fields:
     get:
@@ -29480,6 +29713,187 @@ components:
                       type: array
                       items:
                         type: integer
+
+    CustomTableColumn:
+      type: object
+      description: One column, as listed by GET /custom_tables/available_columns.
+      required: [class_name, field_name]
+      properties:
+        class_name:
+          type: string
+          description: "What the column shows: Beneficiary (a basic Contact field), CustomField or RatioSet (a question), Indicator (a progress tracker), Change, Story, Case, Project, Witness or RelationshipCategory"
+        field_name:
+          type: string
+          description: Which value of it, e.g. name, most_recent_value or total_value
+        field_id:
+          type: string
+          description: The ID of the question, tracker or relationship category; empty for fixed columns
+        display_name:
+          type: string
+          description: The column heading
+        relationship_category_id:
+          type: string
+        relationship_role:
+          type: string
+        category_name:
+          type: string
+        field_ids:
+          type: array
+          items: {}
+
+    CustomTable:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        charity_id:
+          type: integer
+        owner:
+          type: string
+          enum: [User, Charity]
+        created_by:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+              nullable: true
+        visibility:
+          type: string
+          enum: [only_me, charity_colleagues, individual_list]
+        individual_list:
+          type: array
+          description: User IDs who see the table when visibility is individual_list
+          items:
+            type: integer
+        can_edit:
+          type: boolean
+          description: Whether the user may change or delete the table
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomTableColumn'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CustomTableList:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        page_count:
+          type: integer
+        total_count:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomTable'
+
+    CustomTableAttributes:
+      type: object
+      properties:
+        name:
+          type: string
+        owner:
+          type: string
+          enum: [User, Charity]
+        visibility:
+          type: string
+          enum: [charity_colleagues, individual_list]
+        individual_list:
+          type: array
+          items:
+            type: integer
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomTableColumn'
+
+    CustomTableCreateRequest:
+      type: object
+      required: [custom_table]
+      properties:
+        custom_table:
+          allOf:
+            - $ref: '#/components/schemas/CustomTableAttributes'
+            - type: object
+              required: [charity_id, name]
+              properties:
+                charity_id:
+                  type: integer
+
+    CustomTableUpdateRequest:
+      type: object
+      required: [custom_table]
+      properties:
+        custom_table:
+          $ref: '#/components/schemas/CustomTableAttributes'
+
+    CustomTableAvailableColumns:
+      type: object
+      properties:
+        charity_id:
+          type: integer
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              group:
+                type: string
+              columns:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomTableColumn'
+
+    CustomTableRows:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        page_count:
+          type: integer
+        total_count:
+          type: integer
+        headers:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              class_name:
+                type: string
+              field_name:
+                type: string
+              field_id:
+                type: string
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              contact_id:
+                type: integer
+              contact_name:
+                type: string
+              values:
+                type: array
+                description: One value per heading, in the same order; null when there is none
+                items:
+                  nullable: true
 
     Error:
       type: object
