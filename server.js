@@ -3286,11 +3286,12 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "made_for_single_report", type: "boolean", required: false, desc: "true for only the templates ReportMaker made for a single report, false to leave them out (as Manage Report Templates does by default)" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Report Templates per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Report Templates updated after this" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The organisation's own and library Report Templates, each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>description</code>, <code>recipient_type</code>, <code>theme</code>, <code>updated_at</code> and <code>questions</code> (<code>id</code>, <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>position</code>, <code>expected_output_types</code>, <code>output_settings</code>)" },
+            { code: "200", cls: "response-2xx", desc: "The organisation's own and library Report Templates, each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>description</code>, <code>recipient_type</code>, <code>theme</code>, <code>created_for_report_id</code> (the Report it was made for, when made for a single report), <code>updated_at</code> and <code>questions</code> (<code>id</code>, <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>position</code>, <code>expected_output_types</code>, <code>output_settings</code>)" },
             { code: "404", cls: "response-4xx", desc: "An organisation you can't see Report Templates in" },
             { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
           ])}
