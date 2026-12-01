@@ -13741,6 +13741,11 @@ paths:
         The Report Templates an organisation can use in ReportMaker: its own and those in its
         library, with each question's Expected Outputs and their `output_settings`. Requires
         someone who can see Report Templates in the organisation; another organisation is a 404.
+
+        A template ReportMaker saved for one Report (so the next report to the same recipient can
+        reuse its questions) has that Report's id in `created_for_report_id`. Manage Report Templates
+        lists those only under its **Made for a single report** filter; pass
+        `made_for_single_report=false` to leave them out the same way, or `true` to list only them.
       security: [{tokenAuth: []}]
       parameters:
         - name: charity_id
@@ -13750,6 +13755,13 @@ paths:
             type: integer
           example: 42
           description: The organisation
+        - name: made_for_single_report
+          in: query
+          required: false
+          schema:
+            type: boolean
+          example: false
+          description: true for only the templates made for a single report, false to leave them out. Leave it out for every template
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -28155,6 +28167,10 @@ components:
         theme:
           type: string
           nullable: true
+        created_for_report_id:
+          type: integer
+          nullable: true
+          description: The Report ReportMaker made this template for, when it was made for a single report
         updated_at:
           type: string
           format: date-time
@@ -28500,7 +28516,12 @@ components:
           description: The Makerble data preset, for makerble_data
         recommended_source:
           type: object
-          description: e.g. {"kind":"preset","preset":"target_vs_actual"} or {"kind":"tool","tool":"GetSessionsAndAttendance"}
+          description: |
+            Where the answer comes from. `kind` is `preset` (a Makerble data block), `tracker` (an
+            existing tracker shown in a data block), `new_tracker` (a tracker FrameworkMaker would
+            make), `tool` (a read tool used when the report is written) or `stories` (worked out from
+            Stories, the last resort). ReportMaker also stores a `key` and a `label`, e.g.
+            {"kind":"tracker","key":"CohortTracker","label":"From the Cohort Tracker 'Attending 80% or more'"}
         word_limit:
           type: integer
           nullable: true
