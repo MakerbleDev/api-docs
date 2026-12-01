@@ -5362,7 +5362,7 @@ paths:
         School, Gender or Date of birth. This is what a cell of the **Bio per Contact** and **Custom Table**
         views saves in Edit mode, and it goes through the same save as the Contact's Edit Bio page.
 
-        Each field is named by `field_class` and `field_id`:
+        Each field is named by `field_class` and `field_id`, as each custom field in GET /beneficiaries/{id} gives them:
 
         - `CustomField`: a text, number, date, time or telephone field, by its id. `value` is a string.
           Dates may be `YYYY-MM-DD` and times `HH:MM` (24-hour).
@@ -32134,6 +32134,16 @@ components:
         id:
           type: integer
           example: 173
+          description: The field's place on one of the Contact's forms. To change the answer, use `field_class` and `field_id` instead.
+        field_class:
+          type: string
+          enum: [CustomField, RatioSet]
+          example: "CustomField"
+          description: With `field_id`, names the field itself, as PATCH /beneficiaries/{beneficiary_id}/bio_fields takes it. RatioSet is a Dropdown.
+        field_id:
+          type: integer
+          example: 412
+          description: The field's own id (a custom field or Dropdown id), to send to PATCH /beneficiaries/{beneficiary_id}/bio_fields.
         name:
           type: string
           example: "Employment Status"
