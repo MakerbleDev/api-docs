@@ -932,6 +932,7 @@ function buildDocsPage() {
         <a href="#teams"           class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Teams</a>
         <a href="#contacts"        class="nav-link"><span class="nav-method method-POST">POST</span>Contacts</a>
         <a href="#contact-forms"   class="nav-link"><span class="nav-method method-GET">GET</span>Contact Bio Forms</a>
+        <a href="#custom-tables"   class="nav-link"><span class="nav-method method-POST">POST</span>Custom Tables</a>
         <a href="#cases"           class="nav-link"><span class="nav-method method-POST">POST</span>Cases</a>
         <a href="#audio-notes"     class="nav-link"><span class="nav-method method-POST">POST</span>Audio Notes</a>
       </div>
@@ -2268,6 +2269,83 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" }
           ], [{ code: "200", cls: "response-2xx", desc: "Field definitions with IDs, names, and types" }])}
+        </div>
+      </section>
+
+      <!-- Custom Tables -->
+      <section class="section" id="custom-tables">
+        <div class="section-eyebrow">Core resource</div>
+        <h2 class="section-title">Custom Tables</h2>
+        <div class="section-desc">
+          <p>A Custom Table is a saved column layout for the Contacts list on <strong>Manage Contacts</strong>: one row per Contact, with the columns an Organisation chooses (basic Contact fields, Bio Form questions, survey answers, progress trackers and relationships). A table belongs to its creator (<code>owner: User</code>, only they see it) or is shared with colleagues (<code>owner: Charity</code>, Organisation editors only). Its creator, or an Organisation editor for a shared table, can change it. A table you can't see returns 404; one you can see but not change returns 403.</p>
+          <p><strong>Workflow:</strong> call <code>GET /custom_tables/available_columns</code> for the Organisation, pick columns from it, send them unchanged (in order) in <code>columns</code> on <code>POST /custom_tables</code>, then read values with <code>GET /custom_tables/{id}/rows</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/custom_tables", "List Custom Tables", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's tables" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code> and <code>can_edit</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" }
+          ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
+          ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "Organisation ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: groups, each with a <code>group</code> name and its <code>columns</code> (<code>class_name</code>, <code>field_name</code>, <code>field_id</code>, <code>display_name</code>)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your Organisations" }
+          ], "The columns the <b>Create a table</b> form offers, grouped the same way. Fields hidden from you by Field Visibility are left out.")}
+          ${endpointCard("GET", "/custom_tables/{id}", "Get a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>can_edit</code> and <code>columns</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ])}
+          ${endpointCard("GET", "/custom_tables/{id}/rows", "Read a page of a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" },
+            { name: "project_ids", type: "string", required: false, desc: "Comma-separated Project IDs: only Contacts in any of them" },
+            { name: "album_ids", type: "string", required: false, desc: "Comma-separated Album IDs you can see: only Contacts in their Projects" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Contacts per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>headers</code> (one per column) and <code>data</code>: a row per Contact with <code>contact_id</code>, <code>contact_name</code> and <code>values</code> in heading order, in the usual pagination envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Table or Album not found, or not visible to you" }
+          ], "The values Manage Contacts shows for the table, for the Contacts you can see, ordered by Contact ID. Bio Form extended table fields aren't included.")}
+          ${endpointCard("POST", "/custom_tables", "Create a Custom Table", true, [
+            { name: "custom_table[charity_id]", in: "body", type: "integer", required: true, desc: "Organisation ID" },
+            { name: "custom_table[name]", in: "body", type: "string", required: true, desc: "The table's title" },
+            { name: "custom_table[columns]", in: "body", type: "array", required: false, desc: "Columns from <code>available_columns</code>, in order; <code>display_name</code> is the heading" },
+            { name: "custom_table[owner]", in: "body", type: "string", required: false, desc: "<code>User</code> (default, only you) or <code>Charity</code> (shared; editors only)" },
+            { name: "custom_table[visibility]", in: "body", type: "string", required: false, desc: "For a shared table: <code>charity_colleagues</code> (everyone) or <code>individual_list</code>" },
+            { name: "custom_table[individual_list]", in: "body", type: "array", required: false, desc: "User IDs of the colleagues who see it, for <code>individual_list</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Custom Table" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your Organisations" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: e.g. a column the Organisation doesn't offer, or one hidden from you" }
+          ], "Creates the table as <b>Manage Contacts › Custom tables › Create a table</b> does. It shows on Manage Contacts straight away.")}
+          ${endpointCard("PATCH", "/custom_tables/{id}", "Change a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" },
+            { name: "custom_table", in: "body", type: "object", required: true, desc: "Any of <code>name</code>, <code>columns</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the table but may not change it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Only what you send changes. <code>columns</code> replaces all the columns; a column the table already has is kept even if it could no longer be added.")}
+          ${endpointCard("DELETE", "/custom_tables/{id}", "Delete a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the table but may not delete it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Deletes the table only; Contacts and their data are untouched.")}
         </div>
       </section>
 
