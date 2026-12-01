@@ -260,10 +260,11 @@ tags:
     description: |
       Impact Celebrations announce good news for a Workspace (Project) or Portfolio (Album, Bundle in
       the code) automatically. Its editors switch them on and tick the metrics worth celebrating. Every
-      hour Makerble checks: when a ticked metric reaches its target, or when 80% of Contacts judged on
+      hour Makerble checks: when a ticked metric reaches its target, when a ticked Engagement Tracker
+      (a participation Change) reaches 10, 100, 1,000 and so on, or when 80% of Contacts judged on
       a ticked Choice tracker (a Scale Indicator with a success direction) have improved, its
-      colleagues see a popup announcement for 7 days. Each target, and each Choice tracker, celebrates
-      once; anything already reached when first checked is recorded without a popup. Only whoever may
+      colleagues see a popup announcement for 7 days. Each target, each milestone, and each Choice tracker,
+      celebrates once; anything already reached when first checked is recorded without a popup. Only whoever may
       edit the Workspace's or Portfolio's targets can read or change its Impact Celebrations.
   - name: Snapshot
     description: |
@@ -36956,6 +36957,13 @@ components:
         enabled:
           type: boolean
           description: Whether Impact Celebrations are switched on. Off until someone switches them on.
+        improvement_animation:
+          type: string
+          enum: [random, people, ring, shift]
+          description: >-
+            The animation a popup plays when 80% of Contacts improve on a Choice tracker: people (People
+            rising), ring (Ring passes 80%), shift (Answers shift up), or random (a different one each time,
+            the default). A target reached always fills a progress bar.
         changed_by_id:
           type: integer
           nullable: true
@@ -36973,6 +36981,7 @@ components:
         resource_type: project
         resource_id: 619
         enabled: true
+        improvement_animation: random
         changed_by_id: 42
         updated_at: "2026-11-30T09:15:00Z"
         metrics:
@@ -37002,8 +37011,11 @@ components:
           example: Attendance
         kind:
           type: string
-          enum: [target, improvement]
-          description: target celebrates reaching a target; improvement (Choice trackers) celebrates 80% of Contacts improving
+          enum: [target, improvement, milestone]
+          description: >-
+            target celebrates reaching a target (and, for an Engagement Tracker, its milestones too); milestone
+            (an Engagement Tracker with no target) celebrates reaching 10, 100, 1,000 and so on; improvement
+            (Choice trackers) celebrates 80% of Contacts improving
         celebrates_when:
           type: string
           example: 200 by 31 Dec 2026
@@ -37025,6 +37037,10 @@ components:
           items:
             type: string
           description: The `key`s of the metrics to tick; any not sent are unticked
+        improvement_animation:
+          type: string
+          enum: [random, people, ring, shift]
+          description: Which animation plays when Contacts improve; leave it out to keep it as it is
     Celebration:
       type: object
       properties:
@@ -37032,7 +37048,7 @@ components:
           type: integer
         kind:
           type: string
-          enum: [target, improvement]
+          enum: [target, improvement, milestone]
         metric_type:
           type: string
           enum: [Change, Indicator]
@@ -37043,7 +37059,7 @@ components:
           nullable: true
         target_number:
           type: integer
-          description: The target reached, or for an improvement the percentage of Contacts (80)
+          description: The target or milestone reached, or for an improvement the percentage of Contacts (80)
         target_date:
           type: string
           format: date
@@ -37059,6 +37075,13 @@ components:
           type: integer
           nullable: true
           description: How many days before its date a dated target was reached
+        animation:
+          type: string
+          nullable: true
+          enum: [bar, people, ring, shift, null]
+          description: >-
+            The animation its popup plays: bar for a target reached, or the improvement animation picked when it
+            was announced. Null for an improvement recorded silently or announced before animations.
         announcement:
           type: object
           nullable: true
