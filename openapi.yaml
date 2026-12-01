@@ -16195,6 +16195,10 @@ paths:
 
         Every Project is checked first, so if one is refused none is added. A Project that
         already uses the Survey is left as it is and listed in `existing_project_ids`.
+
+        When the Survey has Shared Intervals (shared waves) in a Project's own organisation,
+        shared waves are turned on automatically for that Project's survey campaign, including
+        one that already used the Survey. They are never turned off.
       security: [{tokenAuth: []}]
       parameters:
         - name: id
