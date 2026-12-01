@@ -37064,7 +37064,7 @@ components:
           type: string
           format: date
           nullable: true
-          description: The dated target's date; null for an overall target or an improvement
+          description: The dated target's date; null for an overall target, a milestone or an improvement
         reached_on:
           type: string
           format: date
@@ -37080,8 +37080,9 @@ components:
           nullable: true
           enum: [bar, people, ring, shift, null]
           description: >-
-            The animation its popup plays: bar for a target reached, or the improvement animation picked when it
-            was announced. Null for an improvement recorded silently or announced before animations.
+            The animation its popup played: bar for a target or milestone reached, or the improvement animation
+            picked when it was announced. Null when there was no popup (recorded silently), or for an improvement
+            announced before animations.
         announcement:
           type: object
           nullable: true
