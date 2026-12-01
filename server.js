@@ -5276,6 +5276,7 @@ function buildDocsPage() {
             { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Therapy session" },
             { name: "guest_status_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Guest Statuses its events use, in order. If left out, a new Event Format gets Invited then Cancelled" },
             { name: "attendance_form_id", in: "body", type: "integer", required: false, desc: "The Survey (Story Category) used to record attendance, or null" },
+            { name: "past_attendance_form_ids", in: "body", type: "integer[]", required: false, desc: "Surveys it recorded attendance through before, whose attendance still counts. Changing attendance_form_id adds the old Survey automatically; leave a Survey out to stop its attendance counting" },
             { name: "survey_kiosk_enabled", in: "body", type: "boolean", required: false, desc: "Self Check-in" },
             { name: "survey_kiosk_registration_enabled", in: "body", type: "boolean", required: false, desc: "Let new people register at Self Check-in" },
             { name: "enable_guest_fields", in: "body", type: "boolean", required: false, desc: "Guest fields" },
@@ -5301,7 +5302,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, attendance_form_id and past_attendance_form_ids, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -5310,6 +5311,7 @@ function buildDocsPage() {
             { name: "name", in: "body", type: "string", required: false, desc: "New name" },
             { name: "guest_status_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Guest Statuses its events use, in order" },
             { name: "attendance_form_id", in: "body", type: "integer", required: false, desc: "The Survey (Story Category) used to record attendance, or null" },
+            { name: "past_attendance_form_ids", in: "body", type: "integer[]", required: false, desc: "Surveys it recorded attendance through before, whose attendance still counts. Changing attendance_form_id adds the old Survey automatically; leave a Survey out to stop its attendance counting" },
             { name: "survey_kiosk_enabled", in: "body", type: "boolean", required: false, desc: "Self Check-in" },
             { name: "survey_kiosk_registration_enabled", in: "body", type: "boolean", required: false, desc: "Let new people register at Self Check-in" },
             { name: "enable_guest_fields", in: "body", type: "boolean", required: false, desc: "Guest fields" },
