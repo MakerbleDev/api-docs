@@ -16064,6 +16064,121 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /experts/{id}/introductions:
+    post:
+      tags: [Explore]
+      summary: Request an introduction to a Makerble Expert
+      operationId: requestExpertIntroduction
+      description: |
+        Asks a Makerble Expert for an introduction on behalf of one of your organisations, the same as Send Request in the
+        Request an Introduction panel on Explore Experts and the Expert profile page. Makerble saves the request and emails
+        the Expert, with you in copy and the Makerble team in blind copy, so the Expert can reply to you directly.
+
+        - `service` must be one of the Expert's own services (see `GET /experts/{id}`).
+        - `timescale` is when you want to start; `budget` is optional.
+        - `share_setup_summary` lets the Expert see a summary of your organisation's Makerble setup: the Toolkits it uses
+          and how many projects, Surveys and colleagues it has. No contact records are shared, and you can stop sharing it.
+        - `organisation_id` is needed only if you belong to several organisations; otherwise the one you last worked in
+          is used.
+
+        A Paused Expert, a service the Expert doesn't offer, or an introduction to your own organisation is a 422. A
+        Removed or Declined Expert, or one not yet listed, is a 404.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The Expert's id
+          schema:
+            type: integer
+          example: 12
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service, message, timescale]
+              properties:
+                service:
+                  type: string
+                  enum: [theory_of_change, choosing_measures, survey_design, setup_and_migration, integrations,
+                         independent_evaluation, interviews, analysis_and_reporting, staff_training]
+                message:
+                  type: string
+                  maxLength: 2000
+                  description: What to tell the Expert about the work
+                timescale:
+                  type: string
+                  enum: [within_a_month, in_1_to_3_months, just_exploring]
+                budget:
+                  type: string
+                  enum: [not_sure, under_2000, 2000_to_10000, over_10000]
+                  description: Not sure yet, Under £2,000, £2,000 to £10,000 or Over £10,000
+                share_setup_summary:
+                  type: boolean
+                  default: false
+                organisation_id:
+                  type: integer
+                  description: The organisation the request is for, if you belong to several
+                source:
+                  type: string
+                  enum: [explore, profile, toolkit, idea, onboarding]
+                  default: explore
+                source_id:
+                  type: integer
+                  description: The Toolkit's or Idea's id, when `source` is `toolkit` or `idea`
+            example:
+              service: staff_training
+              message: We'd like half-day training for our project leads.
+              timescale: within_a_month
+              budget: under_2000
+              share_setup_summary: true
+      responses:
+        "201":
+          description: The saved request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: integer}
+                  expert_id: {type: integer}
+                  expert_name: {type: string}
+                  organisation_id: {type: integer}
+                  service: {type: string}
+                  service_name: {type: string}
+                  message: {type: string}
+                  timescale: {type: string}
+                  budget: {type: string, nullable: true}
+                  share_setup_summary: {type: boolean}
+                  source: {type: string}
+                  source_id: {type: integer, nullable: true}
+                  status: {type: string, enum: [new, in_conversation, won, not_a_fit]}
+                  status_name: {type: string}
+                  created_at: {type: string, format: date-time}
+              example:
+                id: 301
+                expert_id: 12
+                expert_name: Ellison Associates
+                organisation_id: 45
+                service: staff_training
+                service_name: Staff training
+                message: We'd like half-day training for our project leads.
+                timescale: within_a_month
+                budget: under_2000
+                share_setup_summary: true
+                source: explore
+                source_id: null
+                status: new
+                status_name: New
+                created_at: "2026-12-06T17:05:09Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
   /explore/metrics:
     get:
       tags: [Explore]
