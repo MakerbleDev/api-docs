@@ -3794,7 +3794,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Learning</div>
         <h2 class="section-title">Makerble Experts</h2>
         <div class="section-desc">
-          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, read an Expert's profile, the same as the Expert profile page shows it, and request an introduction. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, read an Expert's profile, the same as the Expert profile page shows it, request an introduction, and list your organisation's introductions as My Introductions does. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
           <p>Filters take option keys, as arrays (<code>service[]=integrations</code>) or comma-separated (<code>service=integrations,staff_training</code>). Options in one filter match any of them; different filters must all match.</p>
         </div>
         <div class="endpoint-list">
@@ -3833,6 +3833,21 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" },
             { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: the Expert is Paused, the service isn't one they offer, the organisation isn't yours, or it is the Expert's own organisation" }
           ], "Makerble emails the Expert, with you in copy and the Makerble team in blind copy, so the Expert can reply to you directly.")}
+          ${endpointCard("GET", "/introductions", "List your organisation's introductions to Makerble Experts", true, [
+            { name: "organisation_id", type: "integer", required: false, desc: "Only this organisation's requests" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Introductions per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only introductions updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Your organisations' requests, newest first, as My Introductions lists them, each with the same fields as <code>POST /experts/{id}/introductions</code> returns; <code>status</code> is set by the Expert" },
+            { code: "404", cls: "response-4xx", desc: "<code>organisation_id</code> is not one of your organisations" }
+          ], "Everyone in an organisation sees all of its requests, whoever made them.")}
+          ${endpointCard("DELETE", "/introductions/{id}/setup_summary", "Stop sharing your setup summary with a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The introduction's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The request, with <code>share_setup_summary: false</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' requests" }
+          ], "Stop Sharing Setup Summary on My Introductions. Anyone in the requesting organisation can do this.")}
         </div>
       </section>
 
