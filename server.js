@@ -3051,12 +3051,58 @@ function buildDocsPage() {
           ])}
           ${endpointCard("GET", "/library/{item_type}/{id}/usage", "See where a library item is used", true, [
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
-            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
+            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" },
+            { name: "project_id", in: "query", type: "integer", required: false, desc: "Also count the records in this one Project, e.g. the results a Metric has there before you take it off" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. Counts only" },
+            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. With <code>project_id</code>, also <code>in_project</code>: <code>id</code>, <code>name</code>, <code>records_count</code> and <code>last_used_at</code> in that Project. Counts only" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
+          ${endpointCard("POST", "/projects/{id}/remove_indicators", "Take Metrics off a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "indicator_ids", in: "body", type: "array", required: true, desc: "The Metrics (Indicators) to take off the Project" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>removed</code>: the Metrics' names; <code>outcomes_removed</code>: the Outcomes taken off because they add no Metric now" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics, e.g. as a Project Reporter" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or a Metric isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "No <code>indicator_ids</code>" }
+          ], "The same as Remove Metric on the Project's Set Targets page, for tidying its Impact Framework. Each Outcome on the Project that adds a removed Metric is narrowed to the Metrics it still adds, and one left with none is taken off. Recorded results are kept: putting a Metric back shows them again. Check a Metric's results there first with See where a library item is used and <code>project_id</code>.")}
+          ${endpointCard("POST", "/projects/{id}/split_outcome", "Split an Outcome on a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: true, desc: "The Outcome to split, on the Project" },
+            { name: "parts", in: "body", type: "array", required: true, desc: "2 to 10 new Outcomes, each <code>{title, description, stage, indicator_ids}</code>. Every Metric the Outcome adds on the Project goes in exactly one part; <code>stage</code> is an outcome stage and defaults to the Outcome's" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>data</code>: the new Outcomes' <code>id</code> and <code>title</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the Outcome isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "The parts can't be made, e.g. a Metric in no part or a title the organisation already has; nothing changes" }
+          ], "Swaps an oversized or catch-all Outcome for smaller new Outcomes linked to the same Metrics (not copies), on this Project only, so its past results and targets keep counting. The new Outcomes are made in your organisation's library; the big Outcome itself is left as it is.")}
+          ${endpointCard("POST", "/projects/{id}/move_entry", "Move an entry to another stage of a Project's Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "An outcome stage for an Outcome (<code>Short-term outcomes</code>, <code>Medium-term outcomes</code>, <code>Long-term outcomes</code>), an output stage for an Activity tracker (<code>Activity outputs</code>, <code>Participation outputs</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, and <code>before</code> and <code>after</code>: the old and new stage names" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the entry isn't in its framework" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "As moving it on Edit Theory of Change. Results don't change.")}
+          ${endpointCard("POST", "/impact_frameworks/{id}/move_entry", "Move an entry to another stage of an Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template) id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "As for a Project's Impact Framework" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, <code>before</code> and <code>after</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "Not found, not visible to you, or the entry isn't in it" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "An Impact Framework used by Projects is shared: check See where a library item is used first.")}
           ${endpointCard("POST", "/lists", "Create a List", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Agree - Disagree</code>" },
