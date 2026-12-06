@@ -19001,7 +19001,7 @@ paths:
 
         "Allow colleagues to tick this off by hand with a note": set `allow_manual_completion: true`
         on an action that can happen offline (a phone call, a home visit, a paper form). Colleagues
-        who can edit a Contact can then mark it done by hand with
+        who can edit a Contact, and the Project Editors and Reporters of the Contact's Projects, can then mark it done by hand with
         `POST /beneficiaries/{beneficiary_id}/checklists/{checklist_id}/actions/{action_id}/completion`.
         It is false unless sent; on an update, an action that doesn't mention it keeps its setting.
 
@@ -19895,7 +19895,7 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: The user can see the Contact but can't edit it
+          description: The user can see the Contact but can't edit it, and isn't a Project Editor or Project Reporter of any of their Projects
         "404":
           $ref: '#/components/responses/NotFound'
 
@@ -19907,7 +19907,8 @@ paths:
         The "Mark as done…" link under an action in a Contact's Checklists box, for steps that leave
         no record Makerble can detect, such as a phone call, a home visit or a paper consent form.
         Only an action whose Checklist allows it (`allow_manual_completion: true`) can be ticked off
-        this way, and only while it isn't done. Requires edit access to the Contact.
+        this way, and only while it isn't done. Needs edit access to the Contact, or the Project Editor
+        or Project Reporter role on one of the Contact's Projects. Project Observers can't.
 
         `completed_on` is the date it happened (`YYYY-MM-DD`, today or earlier) and `note` says what
         happened. The note, and the `evidence` file when one is sent as multipart form data, are
@@ -19964,7 +19965,7 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: The user can see the Contact but can't edit it
+          description: The user can see the Contact but can't edit it, and isn't a Project Editor or Project Reporter of any of their Projects
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -19977,8 +19978,8 @@ paths:
         Takes back a tick made by hand. Only the colleague who made it, or an Organisation Admin, can
         undo it, and only a manual completion can be undone. The Story stays on the Contact's
         timeline. Makerble then looks again for a record that proves the action done, so the
-        response can still say `done: true` with a `detected` completion. Requires edit access to the
-        Contact.
+        response can still say `done: true` with a `detected` completion. Needs the same access as
+        marking it done.
       operationId: undoContactChecklistActionDone
       security: [{tokenAuth: []}]
       parameters:

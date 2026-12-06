@@ -4328,16 +4328,16 @@ function buildDocsPage() {
             { name: "project_id", type: "integer", required: false, desc: "The Project to record the Story in, when there is more than one" }
           ], [
             { code: "201", cls: "response-2xx", desc: "<code>{checklist_id, action_id, done: true, completion}</code> with <code>completion_method: manual</code> and the Story as <code>proof_type</code>/<code>proof_id</code>" },
-            { code: "403", cls: "response-4xx", desc: "Can see the Contact but not edit it" },
+            { code: "403", cls: "response-4xx", desc: "Can see the Contact but can't edit it, and isn't a Project Editor or Reporter of any of their Projects" },
             { code: "422", cls: "response-4xx", desc: "e.g. a future date, no note, already done, or an action that can't be ticked off by hand" }
-          ], "For steps that leave no record Makerble can detect (a phone call, a home visit, a paper form). Only actions with <code>allow_manual_completion: true</code>.")}
+          ], "For steps that leave no record Makerble can detect (a phone call, a home visit, a paper form). Only actions with <code>allow_manual_completion: true</code>. Needs edit access to the Contact, or the Project Editor or Project Reporter role on one of their Projects.")}
           ${endpointCard("DELETE", "/beneficiaries/{beneficiary_id}/checklists/{checklist_id}/actions/{action_id}/completion", "Undo marking a Contact's Checklist action as done by hand", true, [
             { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" },
             { name: "checklist_id", in: "path", type: "integer", required: true, desc: "Checklist ID" },
             { name: "action_id", in: "path", type: "integer", required: true, desc: "The Checklist action's ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "<code>{checklist_id, action_id, done, completion}</code>; Makerble looks again for a record that proves the action done" },
-            { code: "403", cls: "response-4xx", desc: "Can see the Contact but not edit it" },
+            { code: "403", cls: "response-4xx", desc: "Can see the Contact but can't edit it, and isn't a Project Editor or Reporter of any of their Projects" },
             { code: "422", cls: "response-4xx", desc: "Not the colleague who marked it, nor an Organisation Admin" }
           ], "The Story stays on the Contact's timeline.")}
           ${endpointCard("GET", "/beneficiaries/{beneficiary_id}/checklists/next_step", "Get a Contact's next step", true, [
