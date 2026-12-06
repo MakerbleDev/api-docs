@@ -16365,23 +16365,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id: {type: integer}
-                  expert_id: {type: integer}
-                  expert_name: {type: string}
-                  organisation_id: {type: integer}
-                  service: {type: string}
-                  service_name: {type: string}
-                  message: {type: string}
-                  timescale: {type: string}
-                  budget: {type: string, nullable: true}
-                  share_setup_summary: {type: boolean}
-                  source: {type: string}
-                  source_id: {type: integer, nullable: true}
-                  status: {type: string, enum: [new, in_conversation, won, not_a_fit]}
-                  status_name: {type: string}
-                  created_at: {type: string, format: date-time}
+                $ref: '#/components/schemas/IntroRequest'
               example:
                 id: 301
                 expert_id: 12
@@ -16404,6 +16388,104 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
+  /introductions:
+    get:
+      tags: [Explore]
+      summary: List your organisation's introductions to Makerble Experts
+      operationId: listIntroductions
+      description: |
+        The introductions to Makerble Experts that your organisations have asked for, newest first, as the My Introductions
+        page lists them. Everyone in an organisation sees all of its requests, whoever made them. `status` is set by the
+        Expert. Pass `organisation_id` to list one organisation's requests; one you don't belong to is a 404.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+        - name: organisation_id
+          in: query
+          required: false
+          description: Only this organisation's requests
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated introductions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIntroRequests'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 301
+                    expert_id: 12
+                    expert_name: Ellison Associates
+                    organisation_id: 45
+                    service: staff_training
+                    service_name: Staff training
+                    message: We'd like half-day training for our project leads.
+                    timescale: within_a_month
+                    budget: under_2000
+                    share_setup_summary: true
+                    source: explore
+                    source_id: null
+                    status: in_conversation
+                    status_name: In conversation
+                    created_at: "2026-12-06T17:05:09Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /introductions/{id}/setup_summary:
+    delete:
+      tags: [Explore]
+      summary: Stop sharing your setup summary with a Makerble Expert
+      operationId: stopSharingSetupSummary
+      description: |
+        Stop Sharing Setup Summary on My Introductions: the Expert can no longer see the summary of your organisation's
+        Makerble setup that you shared with your request for an introduction. Anyone in the requesting organisation can do
+        this. Returns the request, with `share_setup_summary: false`. A request from an organisation you don't belong to
+        is a 404.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The introduction's id
+          schema:
+            type: integer
+          example: 301
+      responses:
+        "200":
+          description: The request, no longer sharing its setup summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntroRequest'
+              example:
+                id: 301
+                expert_id: 12
+                expert_name: Ellison Associates
+                organisation_id: 45
+                service: staff_training
+                service_name: Staff training
+                message: We'd like half-day training for our project leads.
+                timescale: within_a_month
+                budget: under_2000
+                share_setup_summary: false
+                source: explore
+                source_id: null
+                status: in_conversation
+                status_name: In conversation
+                created_at: "2026-12-06T17:05:09Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /explore/metrics:
     get:
       tags: [Explore]
@@ -34784,6 +34866,39 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/ProjectListItem'
+
+    IntroRequest:
+      type: object
+      description: An organisation's request for an introduction to a Makerble Expert
+      properties:
+        id: {type: integer}
+        expert_id: {type: integer}
+        expert_name: {type: string}
+        organisation_id: {type: integer}
+        service: {type: string}
+        service_name: {type: string}
+        message: {type: string}
+        timescale: {type: string, enum: [within_a_month, in_1_to_3_months, just_exploring]}
+        budget: {type: string, nullable: true, description: "not_sure, under_2000, 2000_to_10000 or over_10000"}
+        share_setup_summary: {type: boolean}
+        source: {type: string, enum: [explore, profile, toolkit, idea, onboarding]}
+        source_id: {type: integer, nullable: true}
+        status:
+          type: string
+          enum: [new, in_conversation, won, not_a_fit]
+          description: Set by the Expert
+        status_name: {type: string}
+        created_at: {type: string, format: date-time}
+
+    PaginatedIntroRequests:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/IntroRequest'
 
     PaginatedUsers:
       allOf:
