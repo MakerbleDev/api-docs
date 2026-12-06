@@ -3486,8 +3486,8 @@ paths:
         The Organisation's Training materials, as on the Training materials page under Helpdesk: links to its own
         training documents and videos (Google Docs, Word Online, SharePoint, Loom and so on). Returns only those the
         caller may see: an Organisation Admin or System Access user sees them all; anyone else sees those linked to
-        the whole Organisation, to a Team they are in, or to a Workspace they hold a role on. Someone with no part in
-        the Organisation gets 403. `project_id` narrows the list to the materials linked to one Workspace.
+        the whole Organisation, to a Team they are in, or to a Workspace they hold a role on, and those they own.
+        Someone with no part in the Organisation gets 403. `project_id` narrows the list to the materials linked to one Workspace.
       operationId: listTrainingMaterials
       security: [{tokenAuth: []}]
       parameters:
@@ -3525,7 +3525,8 @@ paths:
         Adds a link to one of the Organisation's training documents or videos, and says who it is for: the whole
         Organisation (`all_organisation`), or one or more Teams (`team_ids`) and Workspaces (`project_ids`). At least one
         is required. Makerble keeps only the link, so share the document with the same people. The owner defaults to
-        the caller. An Organisation Admin of the Organisation, or a System Access user.
+        the caller and must be an Organisation Admin, Team Leader or Project Editor of the Organisation. An
+        Organisation Admin, Team Leader or Project Editor of the Organisation, or a System Access user.
       operationId: createTrainingMaterial
       security: [{tokenAuth: []}]
       requestBody:
@@ -3573,7 +3574,8 @@ paths:
       description: |
         Changes only the fields sent. `team_ids` and `project_ids` replace the Teams and Workspaces it is linked to.
         Send `mark_as_reviewed: true` to set its last reviewed date to now ("Mark as reviewed"). An Organisation Admin of
-        the Organisation, or a System Access user.
+        the Organisation or a System Access user can change any of them; a Team Leader or Project Editor only those
+        they own.
       operationId: updateTrainingMaterial
       security: [{tokenAuth: []}]
       requestBody:
@@ -3609,7 +3611,7 @@ paths:
     delete:
       tags: [Training Materials]
       summary: Remove a Training material
-      description: Removes the link from Makerble. The document itself is not touched. An Organisation Admin of the Organisation, or a System Access user.
+      description: Removes the link from Makerble. The document itself is not touched. An Organisation Admin of the Organisation or a System Access user can remove any of them; a Team Leader or Project Editor only those they own.
       operationId: deleteTrainingMaterial
       security: [{tokenAuth: []}]
       responses:
@@ -26924,7 +26926,7 @@ components:
         review_due:
           type: boolean
           nullable: true
-          description: Last reviewed more than 12 months ago. Null unless the caller can manage the Organisation's Training materials.
+          description: Last reviewed more than 12 months ago. Null unless the caller can change this Training material.
         created_at:
           type: string
           format: date-time

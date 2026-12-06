@@ -6457,7 +6457,7 @@ function buildDocsPage() {
         <h2 class="section-title">Training Materials</h2>
         <div class="section-desc">
           <p>An Organisation's Training materials are links to its own training documents and videos, such as crib sheets in Google Docs, Word Online or SharePoint, or Loom videos. They appear on the Training materials page under Helpdesk. Makerble keeps the link, not the document. Each material is for the whole Organisation (<code>all_organisation</code>), or for one or more Teams (<code>team_ids</code>) and Workspaces (<code>project_ids</code>).</p>
-          <p>Anyone in the Organisation can list the materials they may see: those for everyone, for their Teams, and for Workspaces they have a role on. Organisation Admins and Makerble staff (System Access) see them all, add, change and remove them, and see <code>review_due</code> on any last reviewed more than 12 months ago. Someone with no part in the Organisation gets <code>403</code>.</p>
+          <p>Anyone in the Organisation can list the materials they may see: those for everyone, for their Teams, and for Workspaces they have a role on. Organisation Admins and Makerble staff (System Access) see them all, add, change and remove them. Team Leaders and Project Editors add them, and change and remove the ones they own. Whoever may change a material sees <code>review_due</code> on it when it was last reviewed more than 12 months ago. Someone with no part in the Organisation gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/organisations/{organisation_id}/training_materials", "List an Organisation's Training materials", true, [
@@ -6475,15 +6475,15 @@ function buildDocsPage() {
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" }
           ], [
             { code: "201", cls: "response-2xx", desc: "Training material added" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, Team Leader or Project Editor of the Organisation" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. no name, a link not starting https://, or not linked to anyone" }
-          ], "Body: <code>name</code>, <code>url</code> (starting https://), <code>description</code>, <code>material_type</code> (<code>document</code> or <code>video</code>), <code>all_organisation</code>, <code>team_ids</code>, <code>project_ids</code> (at least one of the three), <code>owner_id</code> (an Organisation Admin; defaults to the user). Share the document with the same people, or they will see a request-access page.")}
+          ], "Body: <code>name</code>, <code>url</code> (starting https://), <code>description</code>, <code>material_type</code> (<code>document</code> or <code>video</code>), <code>all_organisation</code>, <code>team_ids</code>, <code>project_ids</code> (at least one of the three), <code>owner_id</code> (an Organisation Admin, Team Leader or Project Editor; defaults to the user). Share the document with the same people, or they will see a request-access page.")}
           ${endpointCard("PATCH", "/organisations/{organisation_id}/training_materials/{id}", "Change a Training material", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
             { name: "id", in: "path", type: "integer", required: true, desc: "Training material ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Training material updated" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not allowed to change it: not an Organisation Admin, nor a Team Leader or Project Editor who owns it" },
             { code: "404", cls: "response-4xx", desc: "Not found" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
           ], "Only the fields sent change; <code>team_ids</code> and <code>project_ids</code> replace who it is linked to. Send <code>mark_as_reviewed: true</code> to set its last reviewed date to now.")}
@@ -6492,7 +6492,7 @@ function buildDocsPage() {
             { name: "id", in: "path", type: "integer", required: true, desc: "Training material ID" }
           ], [
             { code: "204", cls: "response-2xx", desc: "Removed from Makerble; the document itself is untouched" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not allowed to remove it: not an Organisation Admin, nor a Team Leader or Project Editor who owns it" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
           ])}
         </div>
