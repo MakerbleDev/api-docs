@@ -3794,7 +3794,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Learning</div>
         <h2 class="section-title">Makerble Experts</h2>
         <div class="section-desc">
-          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, and read an Expert's profile, the same as the Expert profile page shows it. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, read an Expert's profile, the same as the Expert profile page shows it, and request an introduction. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
           <p>Filters take option keys, as arrays (<code>service[]=integrations</code>) or comma-separated (<code>service=integrations,staff_training</code>). Options in one filter match any of them; different filters must all match.</p>
         </div>
         <div class="endpoint-list">
@@ -3817,7 +3817,22 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "The profile: <code>name</code>, <code>level</code>, <code>headline</code>, <code>bio</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>reviewed_on</code>, <code>website</code>, <code>typical_project_size</code>, <code>profile_url</code>, <code>services</code> (each with its description in the Expert's own words), <code>certified_people</code> (<code>name</code>, <code>certified_until</code>), <code>ideas</code> (the newest six) and <code>toolkits</code>" },
             { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" }
-          ], "To get in touch, use Request an Introduction on the Expert's profile page in Makerble.")}
+          ], "To get in touch, request an introduction: <code>POST /experts/{id}/introductions</code>, or Request an Introduction on the Expert's profile page in Makerble.")}
+          ${endpointCard("POST", "/experts/{id}/introductions", "Request an introduction to a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Expert's id" },
+            { name: "service", type: "string", required: true, desc: "One of the Expert's own services, e.g. <code>staff_training</code>" },
+            { name: "message", type: "string", required: true, desc: "What to tell the Expert about the work (2,000 characters at most)" },
+            { name: "timescale", type: "string", required: true, desc: "<code>within_a_month</code>, <code>in_1_to_3_months</code> or <code>just_exploring</code>" },
+            { name: "budget", type: "string", required: false, desc: "<code>not_sure</code>, <code>under_2000</code>, <code>2000_to_10000</code> or <code>over_10000</code>" },
+            { name: "share_setup_summary", type: "boolean", required: false, desc: "Let the Expert see a summary of your organisation's Makerble setup: the Toolkits it uses and how many projects, Surveys and colleagues it has. No contact records are shared" },
+            { name: "organisation_id", type: "integer", required: false, desc: "The organisation the request is for, if you belong to several (default: the one you last worked in)" },
+            { name: "source", type: "string", required: false, desc: "<code>explore</code> (default), <code>profile</code>, <code>toolkit</code>, <code>idea</code> or <code>onboarding</code>" },
+            { name: "source_id", type: "integer", required: false, desc: "The Toolkit's or Idea's id, when <code>source</code> is <code>toolkit</code> or <code>idea</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The saved request: <code>id</code>, <code>expert_id</code>, <code>expert_name</code>, <code>organisation_id</code>, <code>service</code>, <code>service_name</code>, <code>message</code>, <code>timescale</code>, <code>budget</code>, <code>share_setup_summary</code>, <code>source</code>, <code>source_id</code>, <code>status</code> (<code>new</code> until the Expert updates it) and <code>created_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" },
+            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: the Expert is Paused, the service isn't one they offer, the organisation isn't yours, or it is the Expert's own organisation" }
+          ], "Makerble emails the Expert, with you in copy and the Makerble team in blind copy, so the Expert can reply to you directly.")}
         </div>
       </section>
 
