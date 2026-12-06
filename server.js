@@ -3786,9 +3786,24 @@ function buildDocsPage() {
         <div class="section-eyebrow">Learning</div>
         <h2 class="section-title">Makerble Experts</h2>
         <div class="section-desc">
-          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. Read an Expert's profile, the same as the Expert profile page shows it. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise.</p>
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, and read an Expert's profile, the same as the Expert profile page shows it. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
+          <p>Filters take option keys, as arrays (<code>service[]=integrations</code>) or comma-separated (<code>service=integrations,staff_training</code>). Options in one filter match any of them; different filters must all match.</p>
         </div>
         <div class="endpoint-list">
+          ${endpointCard("GET", "/experts", "Explore Experts", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Expert's name, headline or bio" },
+            { name: "service", type: "string", required: false, desc: "<code>theory_of_change</code>, <code>choosing_measures</code>, <code>survey_design</code>, <code>setup_and_migration</code>, <code>integrations</code>, <code>independent_evaluation</code>, <code>interviews</code>, <code>analysis_and_reporting</code>, <code>staff_training</code>" },
+            { name: "level", type: "string", required: false, desc: "<code>certified</code> (Makerble Certified Implementer) or <code>expert</code> (Makerble Expert)" },
+            { name: "toolkit", type: "string", required: false, desc: "Ids of Toolkits the Expert knows" },
+            { name: "works", type: "string", required: false, desc: "<code>remotely</code>, or an <code>in_person_&lt;region&gt;</code> key from the facets" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Evaluation</code>, <code>Makerble setup</code>, <code>Theory of Change</code>, <code>IT and integrations</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>match</code> (Experts who know a Toolkit your organisation uses first, then the most recently active; default), <code>active</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Experts per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Experts updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Experts with <code>id</code>, <code>name</code>, <code>level</code>, <code>headline</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>services</code>, <code>toolkits</code>, <code>matching_toolkit</code> (a Toolkit they know that your organisation uses, or null) and <code>profile_url</code>, plus <code>facets</code>" }
+          ])}
           ${endpointCard("GET", "/experts/{id}", "Read a Makerble Expert's profile", true, [
             { name: "id", in: "path", type: "string", required: true, desc: "The Expert's id, alone (<code>12</code>) or with the organisation's name from the profile page URL (<code>12-ellison-associates</code>)" }
           ], [
