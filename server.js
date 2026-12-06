@@ -1499,6 +1499,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A <strong>Saved Filter</strong> is a filter on Contacts, Events or Cases that someone saved, either for themselves or shared with colleagues. Any of them can be added to a Project's toolbar (its Workflow) as a <strong>shortcut</strong>: clicking it opens the chosen view, such as Contacts &rsaquo; Overview, Events &rsaquo; Calendar or one of your Custom tables, with the filter applied.</p>
           <p>A Saved Filter can be added only to a Project named in its criteria (<code>project_ids</code>), by an Organisation Admin or an Editor of that Project. Colleagues who can't see the Saved Filter don't see its shortcut. To add one: list the filters, get one for its <code>shortcut_views</code> and <code>shortcut_projects</code>, then post a shortcut with one of each.</p>
+          <p>A Saved Filter can be shared with colleagues or with <strong>specific teams</strong>. A Saved Filter for Contacts can also remember a Custom Table (<code>custom_list_view_id</code>): that makes it a <strong>saved view</strong>, which opens on Manage Contacts with its filters applied and that table's columns. Colleagues who can't see the table get the default columns.</p>
           <p>You can also save, change and delete Saved Filters, as the Save the filter button and the edit popup on those pages do. A filter's <code>criteria</code> are the page's filter settings, in the shape its filters send them; read an existing filter's <code>criteria</code> to see the shape. Items it names that are later deleted are ignored when the filter is applied. <code>can_edit</code> tells you whether you can change or delete it: its owner always can, and so can the people in <code>editor_ids</code>, or, when <code>who_can_edit</code> is <code>organisation_admins</code>, the Organisation Admins of its Organisation.</p>
         </div>
         <div class="endpoint-list">
@@ -1508,7 +1509,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own, colleagues' shared ones and the ones you can edit, by name, each with <code>type</code>, <code>project_ids</code>, <code>can_add_shortcut</code>, <code>can_edit</code>, <code>who_can_edit</code> and <code>editor_ids</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own, colleagues' shared ones, the ones shared with your teams and the ones you can edit, by name, each with <code>type</code>, <code>visibility</code>, <code>team_ids</code>, <code>custom_list_view_id</code> and <code>custom_list_view_name</code> (null when you can't see the table), <code>project_ids</code>, <code>can_add_shortcut</code>, <code>can_edit</code>, <code>who_can_edit</code> and <code>editor_ids</code>" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>type</code>" }
           ])}
           ${endpointCard("GET", "/saved_filters/{id}", "Get a Saved Filter", true, [
@@ -1522,12 +1523,15 @@ function buildDocsPage() {
             { name: "type", in: "body", type: "string", required: true, desc: "<code>contacts</code>, <code>events</code> or <code>cases</code>. Can't be changed later." },
             { name: "organisation_id", in: "body", type: "integer", required: false, desc: "Required only if you belong to more than one Organisation. Can't be changed later." },
             { name: "criteria", in: "body", type: "object", required: false, desc: "The filter settings, e.g. for Cases <code>{ \"project_ids\": [\"42\"], \"close_cases\": false }</code>" },
-            { name: "shared", in: "body", type: "boolean", required: false, desc: "<code>true</code> to let colleagues use it; <code>false</code> (default) for only you. Any other value is refused." },
+            { name: "visibility", in: "body", type: "string", required: false, desc: "Who else can see it: <code>only_me</code> (default), <code>colleagues</code> or <code>specific_teams</code>" },
+            { name: "team_ids", in: "body", type: "array", required: false, desc: "With <code>specific_teams</code>, at least one team. Organisation Admins may choose any of the Organisation's teams, everyone else only teams they belong to." },
+            { name: "custom_list_view_id", in: "body", type: "integer", required: false, desc: "Contacts only: a Custom Table you can see. The Saved Filter becomes a saved view that opens in that table on Manage Contacts. <code>null</code> for none." },
+            { name: "shared", in: "body", type: "boolean", required: false, desc: "Older form of <code>visibility</code>: <code>true</code> is colleagues, <code>false</code> only you. <code>visibility</code> wins when both are sent." },
             { name: "who_can_edit", in: "body", type: "string", required: false, desc: "<code>individuals</code> (default) or <code>organisation_admins</code>" },
             { name: "editor_ids", in: "body", type: "array", required: false, desc: "Users in the filter's Organisation who can edit it, when <code>who_can_edit</code> is <code>individuals</code>. Defaults to you." }
           ], [
             { code: "201", cls: "response-2xx", desc: "The Saved Filter, as Get a Saved Filter returns it" },
-            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem: no name, an unknown <code>type</code>, an Organisation you aren't in, no editors, or editors from outside the Organisation" }
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem: no name, an unknown <code>type</code>, an Organisation you aren't in, no editors, editors from outside the Organisation, no teams for <code>specific_teams</code>, a team you can't choose or from another Organisation, or a Custom Table you can't see" }
           ], "Saves the criteria as a Saved Filter, as the Save the filter button on the Contacts, Events and Manage Cases pages does.")}
           ${endpointCard("PATCH", "/saved_filters/{id}", "Update a Saved Filter", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
