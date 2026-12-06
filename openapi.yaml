@@ -16064,6 +16064,249 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /organisations/{organisation_id}/expert_listing:
+    parameters:
+      - name: organisation_id
+        in: path
+        required: true
+        description: The Organisation whose Makerble Expert listing this is
+        schema:
+          type: integer
+    get:
+      tags: [Explore]
+      summary: Get your organisation's Makerble Expert listing
+      operationId: getExpertListing
+      description: |
+        Organisation Settings › Makerble Expert: your organisation's listing in the Makerble Experts directory. Returns
+        its status (Listed, or Paused while it isn't taking new introductions), the people in your organisation whose
+        Certified Implementer certification is current, and four stats: Profile views (organisations that looked at
+        your public profile in the last 30 days), Introductions (since you were listed), Work won (introductions you set
+        to Won) and Ideas suggested (times your Ideas were suggested on a contact profile). For an Organisation Admin of
+        the Organisation, or a System Access user. An organisation that isn't Listed or Paused is a 404.
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpertListing'
+              example:
+                expert_id: 12
+                organisation_id: 45
+                organisation_name: Ellison Associates
+                status: listed
+                status_name: Listed
+                taking_introductions: true
+                certified_implementers:
+                  - name: Priya Shah
+                    certified_until: "2027-11-30"
+                stats:
+                  profile_views: 14
+                  introductions: 6
+                  work_won: 2
+                  ideas_suggested: 120
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Explore]
+      summary: Pause or resume new introductions
+      operationId: updateExpertListing
+      description: |
+        Pause new introductions on Organisation Settings › Makerble Expert, for example while you are fully booked.
+        `paused: true` sets the listing to Paused: your public profile stays visible but no one can request a new
+        introduction. `paused: false` lists it again. Returns the listing. For an Organisation Admin of the
+        Organisation, or a System Access user.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paused]
+              properties:
+                paused:
+                  type: boolean
+                  description: true to pause new introductions, false to take them again
+            example:
+              paused: true
+      responses:
+        "200":
+          description: The listing, with its new status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpertListing'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /organisations/{organisation_id}/expert_listing/introductions:
+    parameters:
+      - name: organisation_id
+        in: path
+        required: true
+        description: The Organisation whose Makerble Expert listing this is
+        schema:
+          type: integer
+    get:
+      tags: [Explore]
+      summary: List the introductions your Makerble Expert listing has received
+      operationId: listExpertListingIntroductions
+      description: |
+        The Introductions tab of Organisation Settings › Makerble Expert: the introductions organisations have asked
+        your organisation for, newest first. `came_from` says where the request was made (Explore Experts, your
+        profile, a Toolkit page, a setup milestone, or the name of one of your Ideas). `setup_summary` is a one-line
+        summary of the requester's Makerble setup when they chose to share it, and null when they didn't. For an
+        Organisation Admin of the Organisation, or a System Access user.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated introductions received
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReceivedIntroductions'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 301
+                    organisation_id: 78
+                    organisation_name: Northside Tech Futures
+                    service: staff_training
+                    service_name: Staff training
+                    message: We'd like half-day training for our project leads.
+                    timescale: within_a_month
+                    budget: under_2000
+                    source: idea
+                    source_id: 912
+                    came_from: Run a baseline survey
+                    setup_summary_shared: true
+                    setup_summary: Youth Employability, 4 projects
+                    status: in_conversation
+                    status_name: In conversation
+                    created_at: "2026-12-06T17:05:09Z"
+                    updated_at: "2026-12-07T09:12:44Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /organisations/{organisation_id}/expert_listing/introductions/{id}:
+    parameters:
+      - name: organisation_id
+        in: path
+        required: true
+        description: The Organisation whose Makerble Expert listing this is
+        schema:
+          type: integer
+      - name: id
+        in: path
+        required: true
+        description: The introduction's id
+        schema:
+          type: integer
+    patch:
+      tags: [Explore]
+      summary: Set the status of an introduction you received
+      operationId: updateExpertListingIntroduction
+      description: |
+        Set the status of an introduction on the Introductions tab of Organisation Settings › Makerble Expert as things
+        move on: `new`, `in_conversation`, `won` or `not_a_fit`. It helps Makerble send you the right introductions, and
+        Work won counts the ones set to `won`. Returns the introduction. An introduction made to another Expert is a 404.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [new, in_conversation, won, not_a_fit]
+            example:
+              status: won
+      responses:
+        "200":
+          description: The introduction, with its new status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceivedIntroduction'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /organisations/{organisation_id}/expert_listing/ideas:
+    parameters:
+      - name: organisation_id
+        in: path
+        required: true
+        description: The Organisation whose Makerble Expert listing this is
+        schema:
+          type: integer
+    get:
+      tags: [Explore]
+      summary: List your organisation's Ideas and how far they reached
+      operationId: listExpertListingIdeas
+      description: |
+        The Ideas tab of Organisation Settings › Makerble Expert: each Idea (Tip) your organisation posted, newest
+        first, with how many contact profiles it was suggested on, how many people saved it to their Favourites, and how
+        many introductions named it. Post a new Idea with the Ideas endpoints. For an Organisation Admin of the
+        Organisation, or a System Access user.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated Ideas with their reach
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpertIdeas'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 912
+                    title: Run a baseline survey
+                    suggested_on_contact_profiles: 120
+                    saved_by: 9
+                    introductions: 2
+                    created_at: "2026-11-02T10:00:00Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /explore/metrics:
     get:
       tags: [Explore]
@@ -34388,6 +34631,141 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/ProjectListItem'
+
+    ExpertListing:
+      type: object
+      description: An organisation's own Makerble Expert listing, as Organisation Settings › Makerble Expert shows it
+      properties:
+        expert_id:
+          type: integer
+        organisation_id:
+          type: integer
+        organisation_name:
+          type: string
+        status:
+          type: string
+          enum: [listed, paused]
+        status_name:
+          type: string
+        taking_introductions:
+          type: boolean
+          description: false while new introductions are paused
+        certified_implementers:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              certified_until:
+                type: string
+                format: date
+        stats:
+          type: object
+          properties:
+            profile_views:
+              type: integer
+              description: Organisations that looked at the public profile in the last 30 days
+            introductions:
+              type: integer
+              description: Introductions received since the listing was listed
+            work_won:
+              type: integer
+              description: Introductions set to Won
+            ideas_suggested:
+              type: integer
+              description: Times the organisation's Ideas were suggested on a contact profile
+
+    ReceivedIntroduction:
+      type: object
+      description: An introduction a Makerble Expert received
+      properties:
+        id:
+          type: integer
+        organisation_id:
+          type: integer
+          description: The organisation that asked for the introduction
+        organisation_name:
+          type: string
+        service:
+          type: string
+        service_name:
+          type: string
+        message:
+          type: string
+        timescale:
+          type: string
+          nullable: true
+        budget:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [explore, profile, toolkit, idea, onboarding]
+        source_id:
+          type: integer
+          nullable: true
+          description: The Toolkit or Idea the request came from
+        came_from:
+          type: string
+          description: Where the request was made, in words; an Idea by its title
+        setup_summary_shared:
+          type: boolean
+        setup_summary:
+          type: string
+          nullable: true
+          description: The requester's Toolkits and number of projects, when they share it
+        status:
+          type: string
+          enum: [new, in_conversation, won, not_a_fit]
+        status_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PaginatedReceivedIntroductions:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReceivedIntroduction'
+
+    ExpertIdea:
+      type: object
+      description: One of a Makerble Expert's Ideas (Tips) and how far it reached
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        suggested_on_contact_profiles:
+          type: integer
+        saved_by:
+          type: integer
+          description: People who saved it to their Favourites
+        introductions:
+          type: integer
+          description: Introductions that named this Idea
+        created_at:
+          type: string
+          format: date-time
+
+    PaginatedExpertIdeas:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ExpertIdea'
 
     PaginatedUsers:
       allOf:
