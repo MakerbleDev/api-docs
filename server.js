@@ -3051,12 +3051,58 @@ function buildDocsPage() {
           ])}
           ${endpointCard("GET", "/library/{item_type}/{id}/usage", "See where a library item is used", true, [
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
-            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
+            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" },
+            { name: "project_id", in: "query", type: "integer", required: false, desc: "Also count the records in this one Project, e.g. the results a Metric has there before you take it off" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. Counts only" },
+            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. With <code>project_id</code>, also <code>in_project</code>: <code>id</code>, <code>name</code>, <code>records_count</code> and <code>last_used_at</code> in that Project. Counts only" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
+          ${endpointCard("POST", "/projects/{id}/remove_indicators", "Take Metrics off a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "indicator_ids", in: "body", type: "array", required: true, desc: "The Metrics (Indicators) to take off the Project" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>removed</code>: the Metrics' names; <code>outcomes_removed</code>: the Outcomes taken off because they add no Metric now" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics, e.g. as a Project Reporter" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or a Metric isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "No <code>indicator_ids</code>" }
+          ], "The same as Remove Metric on the Project's Set Targets page, for tidying its Impact Framework. Each Outcome on the Project that adds a removed Metric is narrowed to the Metrics it still adds, and one left with none is taken off. Recorded results are kept: putting a Metric back shows them again. Check a Metric's results there first with See where a library item is used and <code>project_id</code>.")}
+          ${endpointCard("POST", "/projects/{id}/split_outcome", "Split an Outcome on a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: true, desc: "The Outcome to split, on the Project" },
+            { name: "parts", in: "body", type: "array", required: true, desc: "2 to 10 new Outcomes, each <code>{title, description, stage, indicator_ids}</code>. Every Metric the Outcome adds on the Project goes in exactly one part; <code>stage</code> is an outcome stage and defaults to the Outcome's" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>data</code>: the new Outcomes' <code>id</code> and <code>title</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the Outcome isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "The parts can't be made, e.g. a Metric in no part or a title the organisation already has; nothing changes" }
+          ], "Swaps an oversized or catch-all Outcome for smaller new Outcomes linked to the same Metrics (not copies), on this Project only, so its past results and targets keep counting. The new Outcomes are made in your organisation's library; the big Outcome itself is left as it is.")}
+          ${endpointCard("POST", "/projects/{id}/move_entry", "Move an entry to another stage of a Project's Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "An outcome stage for an Outcome (<code>Short-term outcomes</code>, <code>Medium-term outcomes</code>, <code>Long-term outcomes</code>), an output stage for an Activity tracker (<code>Activity outputs</code>, <code>Participation outputs</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, and <code>before</code> and <code>after</code>: the old and new stage names" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the entry isn't in its framework" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "As moving it on Edit Theory of Change. Results don't change.")}
+          ${endpointCard("POST", "/impact_frameworks/{id}/move_entry", "Move an entry to another stage of an Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template) id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "As for a Project's Impact Framework" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, <code>before</code> and <code>after</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "Not found, not visible to you, or the entry isn't in it" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "An Impact Framework used by Projects is shared: check See where a library item is used first.")}
           ${endpointCard("POST", "/lists", "Create a List", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Agree - Disagree</code>" },
@@ -3794,7 +3840,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Learning</div>
         <h2 class="section-title">Makerble Experts</h2>
         <div class="section-desc">
-          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, and read an Expert's profile, the same as the Expert profile page shows it. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, read an Expert's profile, the same as the Expert profile page shows it, request an introduction, and list your organisation's introductions as My Introductions does. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
           <p>Filters take option keys, as arrays (<code>service[]=integrations</code>) or comma-separated (<code>service=integrations,staff_training</code>). Options in one filter match any of them; different filters must all match.</p>
         </div>
         <div class="endpoint-list">
@@ -3817,7 +3863,37 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "The profile: <code>name</code>, <code>level</code>, <code>headline</code>, <code>bio</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>reviewed_on</code>, <code>website</code>, <code>typical_project_size</code>, <code>profile_url</code>, <code>services</code> (each with its description in the Expert's own words), <code>certified_people</code> (<code>name</code>, <code>certified_until</code>), <code>ideas</code> (the newest six) and <code>toolkits</code>" },
             { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" }
-          ], "To get in touch, use Request an Introduction on the Expert's profile page in Makerble.")}
+          ], "To get in touch, request an introduction: <code>POST /experts/{id}/introductions</code>, or Request an Introduction on the Expert's profile page in Makerble.")}
+          ${endpointCard("POST", "/experts/{id}/introductions", "Request an introduction to a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Expert's id" },
+            { name: "service", type: "string", required: true, desc: "One of the Expert's own services, e.g. <code>staff_training</code>" },
+            { name: "message", type: "string", required: true, desc: "What to tell the Expert about the work (2,000 characters at most)" },
+            { name: "timescale", type: "string", required: true, desc: "<code>within_a_month</code>, <code>in_1_to_3_months</code> or <code>just_exploring</code>" },
+            { name: "budget", type: "string", required: false, desc: "<code>not_sure</code>, <code>under_2000</code>, <code>2000_to_10000</code> or <code>over_10000</code>" },
+            { name: "share_setup_summary", type: "boolean", required: false, desc: "Let the Expert see a summary of your organisation's Makerble setup: the Toolkits it uses and how many projects, Surveys and colleagues it has. No contact records are shared" },
+            { name: "organisation_id", type: "integer", required: false, desc: "The organisation the request is for, if you belong to several (default: the one you last worked in)" },
+            { name: "source", type: "string", required: false, desc: "<code>explore</code> (default), <code>profile</code>, <code>toolkit</code>, <code>idea</code> or <code>onboarding</code>" },
+            { name: "source_id", type: "integer", required: false, desc: "The Toolkit's or Idea's id, when <code>source</code> is <code>toolkit</code> or <code>idea</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The saved request: <code>id</code>, <code>expert_id</code>, <code>expert_name</code>, <code>organisation_id</code>, <code>service</code>, <code>service_name</code>, <code>message</code>, <code>timescale</code>, <code>budget</code>, <code>share_setup_summary</code>, <code>source</code>, <code>source_id</code>, <code>status</code> (<code>new</code> until the Expert updates it) and <code>created_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" },
+            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: the Expert is Paused, the service isn't one they offer, the organisation isn't yours, or it is the Expert's own organisation" }
+          ], "Makerble emails the Expert, with you in copy and the Makerble team in blind copy, so the Expert can reply to you directly.")}
+          ${endpointCard("GET", "/introductions", "List your organisation's introductions to Makerble Experts", true, [
+            { name: "organisation_id", type: "integer", required: false, desc: "Only this organisation's requests" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Introductions per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only introductions updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Your organisations' requests, newest first, as My Introductions lists them, each with the same fields as <code>POST /experts/{id}/introductions</code> returns; <code>status</code> is set by the Expert" },
+            { code: "404", cls: "response-4xx", desc: "<code>organisation_id</code> is not one of your organisations" }
+          ], "Everyone in an organisation sees all of its requests, whoever made them.")}
+          ${endpointCard("DELETE", "/introductions/{id}/setup_summary", "Stop sharing your setup summary with a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The introduction's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The request, with <code>share_setup_summary: false</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' requests" }
+          ], "Stop Sharing Setup Summary on My Introductions. Anyone in the requesting organisation can do this.")}
         </div>
         <div class="section-desc">
           <p><strong>Your own listing.</strong> If your organisation is a Makerble Expert, these endpoints give you Organisation Settings &rsaquo; Makerble Expert: your listing's status and stats, the introductions you have received, how far your Ideas reached, and Pause new introductions. Only an Organisation Admin of an organisation that is Listed or Paused can use them.</p>
