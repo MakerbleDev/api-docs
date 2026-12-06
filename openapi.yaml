@@ -32148,6 +32148,46 @@ components:
           type: string
           nullable: true
           description: The Mailchimp list the Project's Contacts are added to
+        state_permissions:
+          type: array
+          description: >-
+            Who can give Contacts each status (Beneficiary State) switched on in the Project, set on Project
+            Preferences under each status as "Who can give contacts the ... status in this workspace?".
+            restricted false means Any colleague. When restricted is true, only organisation admins, leaders and
+            members of the listed Teams (team_ids), and managers and reporters of the listed workspaces
+            (project_ids) can give that status. In a request, send only the statuses to change. A restricted
+            status needs at least one Team or workspace from the Project's organisation, or the request is
+            refused with 422.
+          items:
+            type: object
+            required: [beneficiary_state_id]
+            properties:
+              beneficiary_state_id:
+                type: integer
+                description: The status, from beneficiary_states on GET /projects/{id}
+              name:
+                type: string
+                readOnly: true
+                description: The status's name, e.g. Enrolled or Waiting List
+              restricted:
+                type: boolean
+                description: false for Any colleague, true for only the Teams and workspaces listed
+              team_ids:
+                type: array
+                items:
+                  type: integer
+                description: Teams whose leaders and members can give the status
+              project_ids:
+                type: array
+                items:
+                  type: integer
+                description: Workspaces (Projects) whose managers and reporters can give the status
+          example:
+            - beneficiary_state_id: 1
+              name: Enrolled
+              restricted: true
+              team_ids: [12]
+              project_ids: []
 
     ProjectTargets:
       type: object

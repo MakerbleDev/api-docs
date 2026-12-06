@@ -1399,7 +1399,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/projects/{id}/preferences", "Get a Project's Project Preferences", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>" },
+            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>, and <code>state_permissions</code>: who can give Contacts each status, <code>[{beneficiary_state_id, name, restricted, team_ids, project_ids}]</code>, where <code>restricted: false</code> means Any colleague" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin (e.g. a Changemaker)" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" }
@@ -1413,7 +1413,7 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" },
             { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>" }
-          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's.")}
+          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's. To choose who can give Contacts a status (\"Who can give contacts the Enrolled status in this workspace?\"), send <code>state_permissions: [{beneficiary_state_id, restricted: true, team_ids, project_ids}]</code> for each status to change: then only Organisation Admins, the leaders and members of those Teams, and the Managers and Reporters of those workspaces can give it. A restricted status needs at least one Team or workspace (422 otherwise); <code>restricted: false</code> returns it to Any colleague.")}
           ${endpointCard("GET", "/projects/{id}/targets", "Get a Project's targets", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
