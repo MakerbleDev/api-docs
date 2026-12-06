@@ -6605,8 +6605,10 @@ paths:
         in the order the table should show them; `display_name` is the column heading and may be changed.
         A column the Organisation doesn't offer, or a field hidden from the user by "Hide certain
         fields", is refused. `owner: User` makes a table only its creator sees; `owner: Charity` shares it
-        with colleagues (Organisation editors only), with everyone (`visibility: charity_colleagues`) or
-        with the colleagues in `individual_list`.
+        with colleagues: with everyone (`visibility: charity_colleagues`, Organisation editors only), with
+        the colleagues in `individual_list`, or with the Teams in `team_ids` (`visibility: specific_teams`).
+        Organisation editors may choose any of the Organisation's Teams; anyone else only Teams they lead or
+        belong to. A Team table is visible to the Teams' members and leaders, its creator and Organisation editors.
       operationId: createCustomTable
       security: [{tokenAuth: []}]
       requestBody:
@@ -30040,12 +30042,27 @@ components:
               nullable: true
         visibility:
           type: string
-          enum: [only_me, charity_colleagues, individual_list]
+          enum: [only_me, charity_colleagues, individual_list, specific_teams]
         individual_list:
           type: array
           description: User IDs who see the table when visibility is individual_list
           items:
             type: integer
+        team_ids:
+          type: array
+          description: IDs of the Teams who see the table when visibility is specific_teams
+          items:
+            type: integer
+        teams:
+          type: array
+          description: The Teams who see the table when visibility is specific_teams
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
         can_edit:
           type: boolean
           description: Whether the user may change or delete the table
@@ -30086,9 +30103,15 @@ components:
           enum: [User, Charity]
         visibility:
           type: string
-          enum: [charity_colleagues, individual_list]
+          enum: [charity_colleagues, individual_list, specific_teams]
+          description: charity_colleagues is for Organisation editors only
         individual_list:
           type: array
+          items:
+            type: integer
+        team_ids:
+          type: array
+          description: The Teams who see the table when visibility is specific_teams (at least one)
           items:
             type: integer
         columns:
