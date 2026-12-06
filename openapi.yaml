@@ -15863,6 +15863,128 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /experts:
+    get:
+      tags: [Explore]
+      summary: Explore Experts
+      operationId: listExperts
+      description: |
+        Lists the Makerble Experts in the Makerble® ImpactStore™ (consultants, evaluators and implementers reviewed by
+        Makerble), with the same search, filters, counts and sort as the Explore Experts page. Listed and Paused Experts
+        appear; a Paused Expert has `taking_introductions: false`. There are no ratings and no paid placement.
+
+        - `query` matches the Expert's organisation name, headline or bio.
+        - The filters take option keys, as arrays (`service[]=integrations`) or comma-separated
+          (`service=integrations,staff_training`). Options in one filter combine with OR and filters combine with AND:
+          - `service`: `theory_of_change`, `choosing_measures`, `survey_design`, `setup_and_migration`, `integrations`,
+            `independent_evaluation`, `interviews`, `analysis_and_reporting`, `staff_training`
+          - `level`: `certified` (Makerble Certified Implementer), `expert` (Makerble Expert)
+          - `toolkit` (Toolkits they know): Toolkit ids
+          - `works`: `remotely`, or `in_person_<region>` for each region an Expert works in (see `facets`)
+        - `chip` is one of the page's Popular chips: `Evaluation`, `Makerble setup`, `Theory of Change`,
+          `IT and integrations`.
+        - `facets` gives each filter's options with how many Experts each would return, given the other filters already
+          chosen.
+        - `sort` is `match` (the default: Experts who know a Toolkit installed on one of your organisations' projects
+          first, then the most recently active), `active` (most recently active: when one of the Expert organisation's
+          people last signed in, or when it was listed) or `az`.
+        - `matching_toolkit` is the Toolkit the Expert knows that your organisation uses, or null.
+        - Read one Expert's full profile with **Read a Makerble Expert's profile**.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+          example: evaluation
+          description: Words to look for in the Expert's name, headline or bio
+        - name: service
+          in: query
+          required: false
+          schema:
+            type: string
+          example: independent_evaluation
+          description: Service option keys, comma-separated or repeated as service[]
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: string
+          example: certified
+          description: Level option keys (certified, expert), comma-separated or repeated as level[]
+        - name: toolkit
+          in: query
+          required: false
+          schema:
+            type: string
+          example: "5"
+          description: Toolkit ids, comma-separated or repeated as toolkit[]
+        - name: works
+          in: query
+          required: false
+          schema:
+            type: string
+          example: remotely
+          description: How they work option keys, comma-separated or repeated as works[]
+        - name: chip
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Evaluation, Makerble setup, Theory of Change, IT and integrations]
+          description: One of the Popular chips
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [match, active, az]
+            default: match
+          description: Best match for you, Most recently active, or A to Z
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The Experts that match, and each filter's option counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExperts'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 12
+                    name: Ellison Associates
+                    level: Certified Implementer
+                    headline: Theory of Change for youth charities
+                    logo_url: null
+                    how_they_work: Remotely, and in person in Bath and Bristol
+                    taking_introductions: true
+                    services:
+                      - key: theory_of_change
+                        name: Theory of Change and needs analysis
+                    toolkits:
+                      - id: 5
+                        name: Youth Employability
+                    matching_toolkit:
+                      id: 5
+                      name: Youth Employability
+                    profile_url: https://makerble.com/explore/experts/12-ellison-associates
+                facets:
+                  - key: level
+                    label: Level
+                    options:
+                      - value: certified
+                        label: Makerble Certified Implementer
+                        count: 1
+                        selected: true
+        "401":
+          $ref: '#/components/responses/Unauthorized'
   /experts/{id}:
     get:
       tags: [Explore]
@@ -29581,6 +29703,82 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExploreImpactFramework'
+        facets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExploreFacetGroup'
+
+    ExpertSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          description: The Expert's organisation
+        level:
+          type: string
+          enum: [Certified Implementer, Makerble Expert]
+        headline:
+          type: string
+          nullable: true
+        logo_url:
+          type: string
+          nullable: true
+        how_they_work:
+          type: string
+          nullable: true
+          description: Remotely, in person in named places, or both
+        taking_introductions:
+          type: boolean
+          description: False while the Expert is Paused
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              name:
+                type: string
+        toolkits:
+          type: array
+          description: The ImpactStore Toolkits the Expert knows, by name
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        matching_toolkit:
+          type: object
+          nullable: true
+          description: A Toolkit the Expert knows that is installed on one of the caller's organisations' projects
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        profile_url:
+          type: string
+          description: The Expert profile page
+
+    PaginatedExperts:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        page_count:
+          type: integer
+        total_count:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpertSummary'
         facets:
           type: array
           items:
