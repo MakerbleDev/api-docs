@@ -5972,6 +5972,11 @@ paths:
         status id switched on for that Project (`beneficiary_states` in `GET /projects/{id}`) or
         `remove`. Projects must be open (not closed) and in the organisation.
 
+        **Who may give each status.** A Project's preferences can restrict a status to chosen Teams
+        and workspaces (`state_permissions` in `GET /projects/{id}/preferences`). If the user may not
+        give a chosen status, or may give no status in a Project they would remove Contacts from, the
+        whole request is refused with 403 and nobody is moved.
+
         **Skipped Contacts.** Contacts are skipped, not refused, and counted in `skip_counts`:
         - `headline_only`: the user only has Headline Only Access to them;
         - `not_allowed`: the user may not move them between Projects (Organisation Editors, Reporters
@@ -6071,6 +6076,19 @@ paths:
                 summary: null
         "401":
           $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user may not give one of the chosen statuses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+              example:
+                errors: ["You can't give contacts the Enrolled status in Youth Mentoring"]
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -6398,6 +6416,9 @@ paths:
         - A Contact already in the Project is left as they are (their status doesn't change) and is
           returned with `already_in_project: true`.
         - Nothing is added if any Contact is refused.
+        - Nothing is added if the user may not give the status: a Project's preferences can restrict
+          a status to chosen Teams and workspaces (`state_permissions` in
+          `GET /projects/{id}/preferences`). The request is then refused with 403.
         - The Project must be open (not closed).
 
         Requires an Organisation Editor, Reporter or Observer, or a user who may edit the Contact
@@ -6474,7 +6495,7 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: The user may not move these Contacts between Projects
+          description: The user may not move these Contacts between Projects, or may not give the status
           content:
             application/json:
               schema:
@@ -32148,6 +32169,46 @@ components:
           type: string
           nullable: true
           description: The Mailchimp list the Project's Contacts are added to
+        state_permissions:
+          type: array
+          description: >-
+            Who can give Contacts each status (Beneficiary State) switched on in the Project, set on Project
+            Preferences under each status as "Who can give contacts the ... status in this workspace?".
+            restricted false means Any colleague. When restricted is true, only organisation admins, leaders and
+            members of the listed Teams (team_ids), and managers and reporters of the listed workspaces
+            (project_ids) can give that status. In a request, send only the statuses to change. A restricted
+            status needs at least one Team or workspace from the Project's organisation, or the request is
+            refused with 422.
+          items:
+            type: object
+            required: [beneficiary_state_id]
+            properties:
+              beneficiary_state_id:
+                type: integer
+                description: The status, from beneficiary_states on GET /projects/{id}
+              name:
+                type: string
+                readOnly: true
+                description: The status's name, e.g. Enrolled or Waiting List
+              restricted:
+                type: boolean
+                description: false for Any colleague, true for only the Teams and workspaces listed
+              team_ids:
+                type: array
+                items:
+                  type: integer
+                description: Teams whose leaders and members can give the status
+              project_ids:
+                type: array
+                items:
+                  type: integer
+                description: Workspaces (Projects) whose managers and reporters can give the status
+          example:
+            - beneficiary_state_id: 1
+              name: Enrolled
+              restricted: true
+              team_ids: [12]
+              project_ids: []
 
     ProjectTargets:
       type: object

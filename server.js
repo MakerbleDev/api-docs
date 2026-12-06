@@ -1399,7 +1399,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/projects/{id}/preferences", "Get a Project's Project Preferences", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>" },
+            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>, and <code>state_permissions</code>: who can give Contacts each status, <code>[{beneficiary_state_id, name, restricted, team_ids, project_ids}]</code>, where <code>restricted: false</code> means Any colleague" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin (e.g. a Changemaker)" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" }
@@ -1413,7 +1413,7 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" },
             { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>" }
-          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's.")}
+          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's. To choose who can give Contacts a status (\"Who can give contacts the Enrolled status in this workspace?\"), send <code>state_permissions: [{beneficiary_state_id, restricted: true, team_ids, project_ids}]</code> for each status to change: then only Organisation Admins, the leaders and members of those Teams, and the Managers and Reporters of those workspaces can give it. A restricted status needs at least one Team or workspace (422 otherwise); <code>restricted: false</code> returns it to Any colleague.")}
           ${endpointCard("GET", "/projects/{id}/targets", "Get a Project's targets", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
@@ -2025,7 +2025,7 @@ function buildDocsPage() {
           ], [
             { code: "201", cls: "response-2xx", desc: "<code>data</code>: one entry per Contact with <code>id</code>, <code>project_id</code>, <code>beneficiary_id</code>, <code>beneficiary_state_id</code> and <code>already_in_project</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
-            { code: "403", cls: "response-4xx", desc: "You may not move these Contacts between Projects" },
+            { code: "403", cls: "response-4xx", desc: "You may not move these Contacts between Projects, or may not give the status: a Project's preferences can restrict a status to chosen Teams and workspaces (<code>state_permissions</code>)" },
             { code: "404", cls: "response-4xx", desc: "Project not found, or in an organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "Contacts not found in the Project's organisation (<code>beneficiary_ids_not_found</code>), a status not switched on for the Project, a closed Project, no ids, or more than 200" }
           ], "The same as <strong>Assign Contacts to projects</strong> on the Contacts page: each Contact added gets an activity timeline entry and the Project's team is notified. Contacts already in the Project are left as they are (<code>already_in_project: true</code>). Nothing is added if any Contact is refused. Use it before generating survey links with <code>beneficiary_ids</code> for Contacts who aren't in the Survey Campaign's Project yet. Requires an Organisation Editor, Reporter or Observer, or a user who may edit the Contact.")}
@@ -2040,6 +2040,7 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Up to 50 Contacts, moved straight away: <code>id</code>, <code>status</code>, <code>total_count</code>, <code>processed_count</code>, <code>changed_count</code>, <code>skip_counts</code> and <code>summary</code>" },
             { code: "202", cls: "response-2xx", desc: "More than 50 Contacts: the move runs in the background. Poll <code>GET /beneficiaries/bulk_project_moves/{id}</code> with the <code>id</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You may not give one of the chosen statuses, or may give no status in a Project you would remove Contacts from (<code>state_permissions</code> in the Project's preferences). Nobody is moved" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "No changes, a closed Project, a status not switched on for the Project, more than 500 <code>beneficiary_ids</code>, or no <code>charity_id</code> when you belong to several organisations" }
           ], "<strong>Move through projects</strong> for the Contacts selected on the Manage Contacts page: add them to Projects, change their status (Enrolled, Waiting List, Alumni, Declined) or remove them. Each change appears in the Contact's History, as when one Contact is moved. Contacts you only have Headline Only Access to (<code>skip_counts.headline_only</code>), or may not move between Projects (<code>skip_counts.not_allowed</code>), are skipped. A Contact already in the chosen status is left as they are. Not available to connected apps (OAuth tokens) yet.")}
