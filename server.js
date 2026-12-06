@@ -980,6 +980,7 @@ function buildDocsPage() {
         <a href="#automations" class="nav-link"><span class="nav-method method-POST">POST</span>Automations</a>
         <a href="#formula-trackers" class="nav-link"><span class="nav-method method-POST">POST</span>Formula Trackers</a>
         <a href="#filtered-metrics" class="nav-link"><span class="nav-method method-POST">POST</span>Filtered Metrics</a>
+        <a href="#maps" class="nav-link"><span class="nav-method method-PUT">PUT</span>Maps</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Events</div>
@@ -5053,6 +5054,37 @@ function buildDocsPage() {
             { name: "as_of", type: "string", required: false, desc: "YYYY-MM-DD" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The result across the Album's open Projects" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Maps -->
+      <section class="section" id="maps">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Maps</h2>
+        <div class="section-desc">
+          <p>A progress map (My Apps &gt; Maps) shows a metric's totals by area, filling each area with the colour of the threshold band its total falls in. The colours and the aggregation level the map opens at belong to the metric (an Indicator, i.e. a Progress Tracker, or a Change, i.e. an Engagement) and apply to its map wherever it is shown. Name the map as the Maps page does: a Project or Album, and a metric with results on its updates. A Project or Album you can't see, or a metric not on it, returns <code>404</code>.</p>
+          <p>Bands are whole numbers and must follow on from each other with no gaps or overlaps, e.g. 0–9, 10–99, 100–999 (at most 20). Each colour needs at least 3:1 contrast with the map's black boundary lines, so very dark colours are refused.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/maps/settings", "Get a metric's progress map colours and aggregation level", true, [
+            { name: "project_id", type: "integer", required: false, desc: "The Project the map is drawn from (or album_id)" },
+            { name: "album_id", type: "integer", required: false, desc: "The Album the map is drawn from (or project_id)" },
+            { name: "metric_type", type: "string", required: true, desc: "<code>Indicator</code> or <code>Change</code>" },
+            { name: "metric_id", type: "integer", required: true, desc: "The metric" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>colours</code>, <code>thresholds</code> [{from, to, colour}], <code>aggregation_level</code>, <code>aggregation_levels</code>, <code>boundary_colour</code>" },
+            { code: "404", cls: "response-4xx", desc: "Project, Album or metric not found, or not visible to you" }
+          ])}
+          ${endpointCard("PUT", "/maps/settings", "Set a metric's progress map colours and aggregation level", true, [
+            { name: "project_id / album_id, metric_type, metric_id", type: "", required: true, in: "body", desc: "As for GET" },
+            { name: "thresholds", type: "array", required: false, in: "body", desc: "Replaces the custom bands and switches the map to them: [{from, to, colour}]" },
+            { name: "colours", type: "string", required: false, in: "body", desc: "<code>default</code> switches back to the default bands; <code>custom</code> to the saved custom ones" },
+            { name: "aggregation_level", type: "string", required: false, in: "body", desc: "Wards, Districts, Counties, Regions, Countries or Continents" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The saved settings, as GET returns them" },
+            { code: "403", cls: "response-4xx", desc: "You can see the map but aren't an editor or reporter of the organisation or Project" },
+            { code: "422", cls: "response-4xx", desc: "<code>{errors}</code>, e.g. a gap or overlap between bands, or a colour too dark" }
           ])}
         </div>
       </section>
