@@ -26407,6 +26407,25 @@ components:
             properties:
               id: { type: integer }
               name: { type: string }
+        requirements:
+          type: array
+          description: >-
+            The funder Requirements this metric answers, from the Requirement Sets (Reporting requirements) of organisations
+            whose reporting requirements you may read. Empty when there are none, which is normal. Read-only here; change
+            them through the Requirement Sets endpoints.
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              reference: { type: string, nullable: true, description: e.g. KPI 3 }
+              wording: { type: string }
+              label: { type: string, description: 'The recipient and reference, e.g. "Comic Relief KPI 3"' }
+              requirement_set:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+                  recipient: { type: string, description: The funder or other recipient the requirements are for }
     MeasurementPlanChange:
       type: object
       required: [metric_type, metric_id]
