@@ -964,6 +964,7 @@ function buildDocsPage() {
         <a href="#explore-checklist-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Checklist Templates</a>
         <a href="#explore-impact-frameworks" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Impact Frameworks</a>
         <a href="#explore-ideas" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Ideas</a>
+        <a href="#experts" class="nav-link"><span class="nav-method method-GET">GET</span>Makerble Experts</a>
         <a href="#explore-metrics" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Metrics</a>
         <a href="#impact-store"    class="nav-link"><span class="nav-method method-GET">GET</span>ImpactStore</a>
         <a href="#framework-sets"  class="nav-link"><span class="nav-method method-POST">POST</span>Framework Sets</a>
@@ -3776,6 +3777,23 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The Idea's fields as above plus its <code>text</code>, without formatting" },
             { code: "404", cls: "response-4xx", desc: "Not approved and shared with everyone" }
           ], "To keep an Idea, save it to a collection in Makerble with Save idea on Explore Ideas.")}
+        </div>
+      </section>
+
+      <!-- Makerble Experts -->
+      <section class="section" id="experts">
+        <div class="section-eyebrow">Learning</div>
+        <h2 class="section-title">Makerble Experts</h2>
+        <div class="section-desc">
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. Read an Expert's profile, the same as the Expert profile page shows it. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/experts/{id}", "Read a Makerble Expert's profile", true, [
+            { name: "id", in: "path", type: "string", required: true, desc: "The Expert's id, alone (<code>12</code>) or with the organisation's name from the profile page URL (<code>12-ellison-associates</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The profile: <code>name</code>, <code>level</code>, <code>headline</code>, <code>bio</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>reviewed_on</code>, <code>website</code>, <code>typical_project_size</code>, <code>profile_url</code>, <code>services</code> (each with its description in the Expert's own words), <code>certified_people</code> (<code>name</code>, <code>certified_until</code>), <code>ideas</code> (the newest six) and <code>toolkits</code>" },
+            { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" }
+          ], "To get in touch, use Request an Introduction on the Expert's profile page in Makerble.")}
         </div>
       </section>
 

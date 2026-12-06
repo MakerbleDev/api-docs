@@ -15838,6 +15838,63 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /experts/{id}:
+    get:
+      tags: [Explore]
+      summary: Read a Makerble Expert's profile
+      operationId: getExpert
+      description: |
+        The public profile of a Makerble Expert listed in the Makerble® ImpactStore™, the same as the Expert profile page
+        shows: the organisation, its level (Certified Implementer while one of its people holds a current certification,
+        otherwise Makerble Expert), its services in its own words, its newest Ideas and the Toolkits it knows. A Paused
+        Expert has `taking_introductions: false`. A Removed or Declined Expert, or one not yet listed, is a 404. The id may
+        carry the organisation's name, as on the profile page (`12-ellison-associates`).
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "12"
+      responses:
+        "200":
+          description: The Expert's profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpertProfile'
+              example:
+                id: 12
+                name: Ellison Associates
+                level: Certified Implementer
+                headline: Theory of Change for youth charities
+                bio: We help small teams measure what matters.
+                logo_url: null
+                how_they_work: Remotely, and in person in Bath and Bristol
+                taking_introductions: true
+                reviewed_on: "2026-11-03"
+                website: https://ellison.example
+                typical_project_size: £5k to £15k
+                profile_url: https://makerble.com/explore/experts/12-ellison-associates
+                services:
+                  - key: staff_training
+                    name: Staff training
+                    description: Half-day sessions for frontline staff.
+                certified_people:
+                  - name: Rachel Ellison
+                    certified_until: "2027-10-31"
+                ideas:
+                  - id: 77
+                    title: Start with the change you want to see
+                    yours: false
+                toolkits:
+                  - id: 5
+                    name: Youth Employability
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /explore/metrics:
     get:
       tags: [Explore]
@@ -29453,6 +29510,95 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExploreFacetGroup'
+
+    ExpertProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          description: The Expert's organisation
+        level:
+          type: string
+          enum: [Certified Implementer, Makerble Expert]
+        headline:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+          description: About the Expert, up to 600 characters
+        logo_url:
+          type: string
+          nullable: true
+        how_they_work:
+          type: string
+          nullable: true
+          description: Remotely, in person in named places, or both
+        taking_introductions:
+          type: boolean
+          description: False while the Expert is Paused
+        reviewed_on:
+          type: string
+          format: date
+          nullable: true
+          description: When the Makerble team reviewed and listed the Expert
+        website:
+          type: string
+          nullable: true
+        typical_project_size:
+          type: string
+          nullable: true
+        profile_url:
+          type: string
+          description: The Expert profile page
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              name:
+                type: string
+              description:
+                type: string
+                nullable: true
+                description: The service in the Expert's own words
+        certified_people:
+          type: array
+          description: The organisation's people whose Certified Implementer certification is current
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              certified_until:
+                type: string
+                format: date
+        ideas:
+          type: array
+          description: The organisation's newest Ideas listed on Explore Ideas (up to 6)
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              yours:
+                type: boolean
+        toolkits:
+          type: array
+          description: Toolkits listed in the ImpactStore that the Expert knows
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
 
     ExploreIdeaPreview:
       allOf:
