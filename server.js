@@ -3945,6 +3945,30 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
             { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
           ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/expert_listing/profile", "Read your editable Expert profile", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>headline</code>, <code>bio</code>, <code>services</code>, <code>service_descriptions</code>, <code>toolkit_ids</code>, <code>regions</code>, <code>works_remotely</code>, <code>website</code> and <code>typical_project_size</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/expert_listing/profile", "Edit your Expert profile", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "headline", in: "body", type: "string", required: false, desc: "Up to 120 characters" },
+            { name: "bio", in: "body", type: "string", required: false, desc: "Up to 600 characters" },
+            { name: "services", in: "body", type: "array", required: false, desc: "Service keys you offer; at least one" },
+            { name: "service_descriptions", in: "body", type: "object", required: false, desc: "A short description (up to 140 characters) for each service you offer, keyed by service" },
+            { name: "toolkit_ids", in: "body", type: "array", required: false, desc: "Listed Toolkits you implement" },
+            { name: "regions", in: "body", type: "array", required: false, desc: "Regions you work in" },
+            { name: "works_remotely", in: "body", type: "boolean", required: false, desc: "Whether you work remotely" },
+            { name: "website", in: "body", type: "string", required: false, desc: "An http(s) address" },
+            { name: "typical_project_size", in: "body", type: "string", required: false, desc: "Your typical project size" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The profile, as saved. Only the fields you send change" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: what to fix (for example, no services chosen or a headline that is too long); nothing is saved" }
+          ])}
         </div>
       </section>
 
