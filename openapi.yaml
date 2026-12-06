@@ -18670,9 +18670,12 @@ paths:
       tags: [Checklists]
       summary: List an Organisation's Checklists
       description: |
-        The Checklists of an Organisation (Charity). Visible to the Organisation's editors and
-        reporters, and to managers (editors) of its Projects. With `project_id`, only the Checklists
-        added to that Project, as the Checklist panel on its profile page shows them.
+        The Checklists of an Organisation (Charity) that you can see, the same ones the Checklist
+        tabs on Today › Focus show you. The Organisation's editors and reporters, and managers
+        (editors) of its Projects, see all of them. A reporter or observer of a Project sees only
+        the Checklists added to their Projects. With `project_id`, only the Checklists added to that
+        Project, as the Checklist panel on its profile page shows them. Forbidden (403) when you can
+        see none of the Organisation's Checklists.
       operationId: listChecklists
       security: [{tokenAuth: []}]
       parameters:

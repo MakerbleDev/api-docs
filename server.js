@@ -4149,8 +4149,8 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Checklists with <code>actions_count</code>" },
-            { code: "403", cls: "response-4xx", desc: "No role in the Organisation that can see Checklists" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of the Checklists you can see, with <code>actions_count</code>: all of them for the Organisation's editors and reporters and its Project managers, and only those added to your Projects for a Project reporter or observer (the same ones as the Checklist tabs on Today › Focus)" },
+            { code: "403", cls: "response-4xx", desc: "You can see none of the Organisation's Checklists" },
             { code: "404", cls: "response-4xx", desc: "Unknown Organisation, or a <code>project_id</code> that isn't the Organisation's" }
           ])}
           ${endpointCard("GET", "/checklists/action_types", "List the actions a Checklist can contain", true, [], [
