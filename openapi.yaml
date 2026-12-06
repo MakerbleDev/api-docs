@@ -5018,6 +5018,231 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /projects/{id}/remove_indicators:
+    post:
+      tags: [Projects]
+      summary: Take Metrics off a Project
+      description: |
+        Takes Metrics (Indicators) off a Project, as **Remove Metric** on the Project's Set Targets page does,
+        and narrows each Outcome on the Project's Impact Framework to the Metrics it still has. An Outcome left
+        with no Metrics comes off the Project too, as on **Edit Project Metrics**.
+
+        Results already recorded are kept: they no longer show on the Project, and putting the Metric back
+        shows them again. To see how many results a Metric has on the Project first, call
+        `GET /library/metric/{id}/usage?project_id=...` and read `in_project.records_count`.
+
+        Requires rights to edit the Project's targets (Project Managers and Organisation Admins; a Project's
+        Changemakers can't). All or nothing: a Metric that isn't on the Project returns 404 and nothing is removed.
+      operationId: removeProjectIndicators
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [indicator_ids]
+              properties:
+                indicator_ids:
+                  type: array
+                  items:
+                    type: integer
+                  description: The Metrics to take off the Project
+            example:
+              indicator_ids: [812, 813]
+      responses:
+        "200":
+          description: The Metrics were taken off
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  removed:
+                    type: array
+                    items:
+                      type: string
+                    description: The names of the Metrics taken off
+                  outcomes_removed:
+                    type: array
+                    items:
+                      type: string
+                    description: The titles of Outcomes taken off because none of their Metrics were left
+              example:
+                removed: [Attended a job fair, Updated CV]
+                outcomes_removed: []
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can't edit this Project's metrics
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /projects/{id}/split_outcome:
+    post:
+      tags: [Projects]
+      summary: Split an Outcome on a Project
+      description: |
+        Splits an Outcome that is too big for a Project into smaller Outcomes. Each part becomes a new Outcome
+        of the Project's Organisation, holding the same Metrics (Indicators), not copies of them. The new
+        Outcomes are added to the Project and the big one comes off it.
+
+        The big Outcome itself isn't changed, so other Projects and Impact Frameworks that use it are unaffected.
+        Results already recorded, and the targets set on each Metric, carry over to the new Outcomes.
+
+        Every Metric the Outcome has on the Project must go in exactly one part. Take any you don't want off
+        first with `POST /projects/{id}/remove_indicators`. Give 2 to 10 parts. A part's `stage` defaults to the
+        big Outcome's stage. A title the Organisation already uses for an Outcome is refused.
+
+        Requires rights to edit the Project's metrics (Project Managers and Organisation Admins).
+      operationId: splitProjectOutcome
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome_id, parts]
+              properties:
+                outcome_id:
+                  type: integer
+                  description: The Outcome to split. It must be on the Project.
+                parts:
+                  type: array
+                  minItems: 2
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [title, indicator_ids]
+                    properties:
+                      title:
+                        type: string
+                      description:
+                        type: string
+                      stage:
+                        type: string
+                        enum: [Short-term outcomes, Medium-term outcomes, Long-term outcomes]
+                      indicator_ids:
+                        type: array
+                        items:
+                          type: integer
+            example:
+              outcome_id: 301
+              parts:
+                - title: Improved wellbeing
+                  indicator_ids: [812, 813, 814]
+                - title: Steps towards work
+                  stage: Medium-term outcomes
+                  indicator_ids: [815, 816]
+      responses:
+        "201":
+          description: The new Outcomes, now on the Project
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+              example:
+                data:
+                  - { id: 1201, title: Improved wellbeing }
+                  - { id: 1202, title: Steps towards work }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can't edit this Project's metrics
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /projects/{id}/move_entry:
+    post:
+      tags: [Projects]
+      summary: Move an Outcome or Activity tracker to another stage of a Project's Impact Framework
+      description: |
+        Moves an Outcome, or an Activity tracker (Change), to another stage of the Project's Impact Framework,
+        as moving it on **Edit Project Metrics** does. Outcomes go in Short-term, Medium-term or Long-term
+        outcomes; Activity trackers go in Activity outputs or Participation outputs. Results don't change.
+
+        Send `outcome_id` or `activity_tracker_id`. Requires rights to edit the Project's metrics.
+      operationId: moveProjectFrameworkEntry
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FrameworkEntryMove'
+            example:
+              outcome_id: 301
+              stage: Long-term outcomes
+      responses:
+        "200":
+          $ref: '#/components/responses/FrameworkEntryMoved'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can't edit this Project's metrics
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /impact_frameworks/{id}/move_entry:
+    post:
+      tags: [Library]
+      summary: Move an Outcome or Activity tracker to another stage of an Impact Framework
+      description: |
+        Moves an Outcome, or an Activity tracker (Change), to another stage of an Impact Framework (Template),
+        as moving it on **Edit Theory of Change** does. Outcomes go in Short-term, Medium-term or Long-term
+        outcomes; Activity trackers go in Activity outputs or Participation outputs. The stage is added to the
+        framework if it doesn't have it yet.
+
+        Send `outcome_id` or `activity_tracker_id`. Only the framework's creator can change it. A framework you
+        can't see returns 404.
+      operationId: moveImpactFrameworkEntry
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FrameworkEntryMove'
+            example:
+              activity_tracker_id: 55
+              stage: Participation outputs
+      responses:
+        "200":
+          $ref: '#/components/responses/FrameworkEntryMoved'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can't edit this Impact Framework
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /projects/add_colleague.json:
     post:
       tags: [Projects]
@@ -16535,6 +16760,9 @@ paths:
           Toolkits that include it and that you may see. `contained_in_count` counts them all.
         - `in_use` is true when any of these is above zero.
 
+        - `in_project`, with `project_id`: how many of those records are in that one Project, and when it was
+          last used there. Use it before taking a Metric off a Project to see what would no longer show.
+
         Counts only: no records are returned. An item you may not see returns `404`.
       security: [{tokenAuth: []}]
       parameters:
@@ -16546,6 +16774,12 @@ paths:
           example: metric
           description: The item's type, as in **Search the library**
         - $ref: '#/components/parameters/ResourceId'
+        - name: project_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: A Project you can see, to count the item's records in that Project only
       responses:
         "200":
           description: Where the item is used
@@ -26347,6 +26581,26 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: "You do not have permission to create ratio sets."
+    FrameworkEntryMoved:
+      description: The entry was moved
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              moved:
+                type: boolean
+              before:
+                type: string
+                nullable: true
+                description: The stage it was in
+              after:
+                type: string
+                description: The stage it is in now
+          example:
+            moved: true
+            before: Short-term outcomes
+            after: Long-term outcomes
     Unauthorized:
       description: Missing or invalid authentication credentials
       content:
@@ -30660,6 +30914,19 @@ components:
           type: string
           enum: [your organisation, public library, Makerble]
 
+    FrameworkEntryMove:
+      type: object
+      required: [stage]
+      properties:
+        outcome_id:
+          type: integer
+          description: The Outcome to move. Send this or activity_tracker_id.
+        activity_tracker_id:
+          type: integer
+          description: The Activity tracker (Change) to move. Send this or outcome_id.
+        stage:
+          type: string
+          enum: [Activity outputs, Participation outputs, Short-term outcomes, Medium-term outcomes, Long-term outcomes]
     LibraryUsage:
       type: object
       properties:
@@ -30700,6 +30967,20 @@ components:
               name:
                 type: string
                 nullable: true
+        in_project:
+          type: object
+          description: Only with `project_id`, for a Project you can see and an item whose uses are stories
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            records_count:
+              type: integer
+            last_used_at:
+              type: string
+              format: date-time
+              nullable: true
         contained_in_count:
           type: integer
         in_use:
