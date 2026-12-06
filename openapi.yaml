@@ -1646,8 +1646,12 @@ paths:
         (a project, a colleague) are ignored when the filter is applied.
 
         `organisation_id` is required only when you belong to more than one organisation. By default only you
-        can use the filter (`shared: false`) and only you can edit it (`who_can_edit: individuals`,
-        `editor_ids: [your id]`). Everyone in `editor_ids` must be in the filter's organisation.
+        can use the filter (`visibility: only_me`) and only you can edit it (`who_can_edit: individuals`,
+        `editor_ids: [your id]`). Everyone in `editor_ids` must be in the filter's organisation. Share it with
+        colleagues (`visibility: colleagues`) or with specific teams (`visibility: specific_teams` and `team_ids`).
+
+        A saved filter for contacts can also remember a Custom Table (`custom_list_view_id`), making it a saved view:
+        opening it on Manage Contacts applies the filters and shows that table's columns.
       operationId: createSavedFilter
       security: [{tokenAuth: []}]
       requestBody:
@@ -1659,15 +1663,28 @@ paths:
                 - $ref: '#/components/schemas/SavedFilterInput'
                 - type: object
                   required: [name, type]
-            example:
-              name: Open cases in Leeds
-              type: cases
-              criteria:
-                project_ids: ["42"]
-                close_cases: false
-              shared: true
-              who_can_edit: individuals
-              editor_ids: [7, 12]
+            examples:
+              cases:
+                summary: Open cases, shared with colleagues
+                value:
+                  name: Open cases in Leeds
+                  type: cases
+                  criteria:
+                    project_ids: ["42"]
+                    close_cases: false
+                  shared: true
+                  who_can_edit: individuals
+                  editor_ids: [7, 12]
+              savedView:
+                summary: A saved view of contacts in a Custom Table, shared with two teams
+                value:
+                  name: Enrolled this month
+                  type: contacts
+                  criteria:
+                    project_ids: ["42"]
+                  custom_list_view_id: 15
+                  visibility: specific_teams
+                  team_ids: [3, 8]
       responses:
         "201":
           description: The Saved Filter
@@ -26225,6 +26242,26 @@ components:
         shared:
           type: boolean
           description: Whether the owner shared it with colleagues
+        visibility:
+          type: string
+          enum: [only_me, colleagues, specific_teams]
+          description: Who else can see it. `specific_teams` means the members and leaders of `team_ids`, plus Organisation Admins.
+        team_ids:
+          type: array
+          items:
+            type: integer
+          description: The teams it is shared with when `visibility` is `specific_teams`; empty otherwise
+        custom_list_view_id:
+          type: integer
+          nullable: true
+          description: |
+            For a saved filter for contacts (a saved view), the Custom Table it shows its contacts in, or null. The
+            table may since have been deleted, or be hidden from you: then `custom_list_view_name` is null and Manage
+            Contacts opens the view with the default columns.
+        custom_list_view_name:
+          type: string
+          nullable: true
+          description: The name of the Custom Table, when you can see it
         project_ids:
           type: array
           items:
@@ -26272,7 +26309,24 @@ components:
             them is refused (422), since it would delete conditions you can't see.
         shared:
           type: boolean
-          description: true to let colleagues use it; false (the default) for only you. Any other value is refused (422).
+          description: true to let colleagues use it; false (the default) for only you. Any other value is refused (422). Prefer `visibility`, which wins when both are given.
+        visibility:
+          type: string
+          enum: [only_me, colleagues, specific_teams]
+          description: |
+            Who else can see it. Defaults to `only_me`. With `specific_teams`, give `team_ids`: Organisation Admins may
+            choose any of the organisation's teams, everyone else only teams they lead or belong to (422 otherwise).
+        team_ids:
+          type: array
+          items:
+            type: integer
+          description: The teams that see it, when `visibility` is `specific_teams`. At least one.
+        custom_list_view_id:
+          type: integer
+          nullable: true
+          description: |
+            For a saved filter for contacts only: a Custom Table (GET /custom_tables) in the filter's organisation that
+            you can see, so the saved filter becomes a saved view that also chooses the columns. null for none.
         who_can_edit:
           type: string
           enum: [individuals, organisation_admins]
