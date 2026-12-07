@@ -1499,7 +1499,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A <strong>Saved Filter</strong> is a filter on Contacts, Events or Cases that someone saved, either for themselves or shared with colleagues. Any of them can be added to a Project's toolbar (its Workflow) as a <strong>shortcut</strong>: clicking it opens the chosen view, such as Contacts &rsaquo; Overview, Events &rsaquo; Calendar or one of your Custom tables, with the filter applied.</p>
           <p>A Saved Filter can be added only to a Project named in its criteria (<code>project_ids</code>), by an Organisation Admin or an Editor of that Project. Colleagues who can't see the Saved Filter don't see its shortcut. To add one: list the filters, get one for its <code>shortcut_views</code> and <code>shortcut_projects</code>, then post a shortcut with one of each.</p>
-          <p>A Saved Filter can be shared with colleagues or with <strong>specific teams</strong>. A Saved Filter for Contacts can also remember a Custom Table (<code>custom_list_view_id</code>): that makes it a <strong>saved view</strong>, which opens on Manage Contacts with its filters applied and that table's columns. Colleagues who can't see the table get the default columns.</p>
+          <p>A Saved Filter can be shared with colleagues or with <strong>specific teams</strong>. A Saved Filter for Contacts can also be a <strong>preset view</strong> on one or more Custom Tables (<code>custom_list_view_ids</code>): it is listed under each of them in the Table menu on Manage Contacts, and opens there with its filters applied and that table's columns. Colleagues who can't see a table get the default columns. Saving never removes a table you can't see. <code>custom_list_view_id</code> is the older single-table form.</p>
           <p>You can also save, change and delete Saved Filters, as the Save the filter button and the edit popup on those pages do. A filter's <code>criteria</code> are the page's filter settings, in the shape its filters send them; read an existing filter's <code>criteria</code> to see the shape. Items it names that are later deleted are ignored when the filter is applied. <code>can_edit</code> tells you whether you can change or delete it: its owner always can, and so can the people in <code>editor_ids</code>, or, when <code>who_can_edit</code> is <code>organisation_admins</code>, the Organisation Admins of its Organisation.</p>
         </div>
         <div class="endpoint-list">
@@ -1509,7 +1509,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own, colleagues' shared ones, the ones shared with your teams and the ones you can edit, by name, each with <code>type</code>, <code>visibility</code>, <code>team_ids</code>, <code>custom_list_view_id</code> and <code>custom_list_view_name</code> (null when you can't see the table), <code>project_ids</code>, <code>can_add_shortcut</code>, <code>can_edit</code>, <code>who_can_edit</code> and <code>editor_ids</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own, colleagues' shared ones, the ones shared with your teams and the ones you can edit, by name, each with <code>type</code>, <code>visibility</code>, <code>team_ids</code>, <code>custom_list_view_ids</code>, <code>custom_list_view_id</code> and <code>custom_list_view_name</code> (its first table; the name is null when you can't see it), <code>project_ids</code>, <code>can_add_shortcut</code>, <code>can_edit</code>, <code>who_can_edit</code> and <code>editor_ids</code>" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>type</code>" }
           ])}
           ${endpointCard("GET", "/saved_filters/{id}", "Get a Saved Filter", true, [
@@ -1525,7 +1525,8 @@ function buildDocsPage() {
             { name: "criteria", in: "body", type: "object", required: false, desc: "The filter settings, e.g. for Cases <code>{ \"project_ids\": [\"42\"], \"close_cases\": false }</code>" },
             { name: "visibility", in: "body", type: "string", required: false, desc: "Who else can see it: <code>only_me</code> (default), <code>colleagues</code> or <code>specific_teams</code>" },
             { name: "team_ids", in: "body", type: "array", required: false, desc: "With <code>specific_teams</code>, at least one team. Organisation Admins may choose any of the Organisation's teams, everyone else only teams they belong to." },
-            { name: "custom_list_view_id", in: "body", type: "integer", required: false, desc: "Contacts only: a Custom Table you can see. The Saved Filter becomes a saved view that opens in that table on Manage Contacts. <code>null</code> for none." },
+            { name: "custom_list_view_ids", in: "body", type: "array", required: false, desc: "Contacts only: the Custom Tables, each one you can see, it is a preset view on. It is listed under each in the Table menu on Manage Contacts. Replaces the tables you can see; tables a colleague linked that you can't see are kept." },
+            { name: "custom_list_view_id", in: "body", type: "integer", required: false, desc: "Older form of <code>custom_list_view_ids</code>: a single Custom Table, or <code>null</code> for none. <code>custom_list_view_ids</code> wins when both are sent." },
             { name: "shared", in: "body", type: "boolean", required: false, desc: "Older form of <code>visibility</code>: <code>true</code> is colleagues, <code>false</code> only you. <code>visibility</code> wins when both are sent." },
             { name: "who_can_edit", in: "body", type: "string", required: false, desc: "<code>individuals</code> (default) or <code>organisation_admins</code>" },
             { name: "editor_ids", in: "body", type: "array", required: false, desc: "Users in the filter's Organisation who can edit it, when <code>who_can_edit</code> is <code>individuals</code>. Defaults to you." }
@@ -2341,7 +2342,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code> and <code>can_edit</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
           ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
@@ -2354,7 +2355,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/custom_tables/{id}", "Get a Custom Table", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code> and <code>columns</code>" },
+            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
           ])}
@@ -2376,7 +2377,8 @@ function buildDocsPage() {
             { name: "custom_table[owner]", in: "body", type: "string", required: false, desc: "<code>User</code> (default, only you) or <code>Charity</code> (shared with colleagues)" },
             { name: "custom_table[visibility]", in: "body", type: "string", required: false, desc: "For a shared table: <code>charity_colleagues</code> (everyone; editors only), <code>individual_list</code> or <code>specific_teams</code>" },
             { name: "custom_table[individual_list]", in: "body", type: "array", required: false, desc: "User IDs of the colleagues who see it, for <code>individual_list</code>" },
-            { name: "custom_table[team_ids]", in: "body", type: "array", required: false, desc: "Team IDs who see it, for <code>specific_teams</code> (at least one; Teams you belong to unless you are an Organisation editor)" }
+            { name: "custom_table[team_ids]", in: "body", type: "array", required: false, desc: "Team IDs who see it, for <code>specific_teams</code> (at least one; Teams you belong to unless you are an Organisation editor)" },
+            { name: "custom_table[saved_filter_ids]", in: "body", type: "array", required: false, desc: "Saved Contacts filters you can edit, to offer as preset views in the table's Table menu" }
           ], [
             { code: "201", cls: "response-2xx", desc: "The Custom Table" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
@@ -2385,7 +2387,7 @@ function buildDocsPage() {
           ], "Creates the table as <b>Manage Contacts › Custom tables › Create a table</b> does. It shows on Manage Contacts straight away.")}
           ${endpointCard("PATCH", "/custom_tables/{id}", "Change a Custom Table", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" },
-            { name: "custom_table", in: "body", type: "object", required: true, desc: "Any of <code>name</code>, <code>columns</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>" }
+            { name: "custom_table", in: "body", type: "object", required: true, desc: "Any of <code>name</code>, <code>columns</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>saved_filter_ids</code> (saved Contacts filters you can edit, to offer as preset views; filters you can't edit keep their link, and <code>[]</code> removes every one you can edit)" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The Custom Table" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },

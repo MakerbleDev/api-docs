@@ -1655,8 +1655,9 @@ paths:
         `editor_ids: [your id]`). Everyone in `editor_ids` must be in the filter's organisation. Share it with
         colleagues (`visibility: colleagues`) or with specific teams (`visibility: specific_teams` and `team_ids`).
 
-        A saved filter for contacts can also remember a Custom Table (`custom_list_view_id`), making it a saved view:
-        opening it on Manage Contacts applies the filters and shows that table's columns.
+        A saved filter for contacts can also be a preset view on one or more Custom Tables (`custom_list_view_ids`):
+        it is listed under each of them in the Table menu on Manage Contacts, and opening it there applies the
+        filters and shows that table's columns. `custom_list_view_id` is the older single-table form.
       operationId: createSavedFilter
       security: [{tokenAuth: []}]
       requestBody:
@@ -1687,7 +1688,7 @@ paths:
                   type: contacts
                   criteria:
                     project_ids: ["42"]
-                  custom_list_view_id: 15
+                  custom_list_view_ids: [15, 21]
                   visibility: specific_teams
                   team_ids: [3, 8]
       responses:
@@ -27027,13 +27028,19 @@ components:
           items:
             type: integer
           description: The teams it is shared with when `visibility` is `specific_teams`; empty otherwise
+        custom_list_view_ids:
+          type: array
+          items:
+            type: integer
+          description: |
+            For a saved filter for contacts, the Custom Tables it is a preset view on, in the order they were added.
+            It is listed under each in the Table menu on Manage Contacts. A table hidden from you is still listed here.
         custom_list_view_id:
           type: integer
           nullable: true
           description: |
-            For a saved filter for contacts (a saved view), the Custom Table it shows its contacts in, or null. The
-            table may since have been deleted, or be hidden from you: then `custom_list_view_name` is null and Manage
-            Contacts opens the view with the default columns.
+            The first of `custom_list_view_ids`, or null. The table may be hidden from you: then
+            `custom_list_view_name` is null and Manage Contacts opens the view with the default columns.
         custom_list_view_name:
           type: string
           nullable: true
@@ -27097,12 +27104,20 @@ components:
           items:
             type: integer
           description: The teams that see it, when `visibility` is `specific_teams`. At least one.
+        custom_list_view_ids:
+          type: array
+          items:
+            type: integer
+          description: |
+            For a saved filter for contacts only: the Custom Tables (GET /custom_tables) in the filter's organisation
+            it is a preset view on. Each must be a table you can see (otherwise 422). Replaces the tables you can see;
+            tables a colleague linked that you can't see are always kept. `[]` removes every table you can see.
         custom_list_view_id:
           type: integer
           nullable: true
           description: |
-            For a saved filter for contacts only: a Custom Table (GET /custom_tables) in the filter's organisation that
-            you can see, so the saved filter becomes a saved view that also chooses the columns. null for none.
+            Older form of `custom_list_view_ids`: a single Custom Table you can see, or null for none.
+            `custom_list_view_ids` wins when both are sent.
         who_can_edit:
           type: string
           enum: [individuals, organisation_admins]
@@ -31231,6 +31246,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomTableColumn'
+        saved_filter_ids:
+          type: array
+          description: >-
+            The saved filters for contacts (GET /saved_filters) that this table offers as preset filtered views in its
+            Table menu on Manage Contacts, among those you can see
+          items:
+            type: integer
         created_at:
           type: string
           format: date-time
@@ -31273,6 +31295,14 @@ components:
         team_ids:
           type: array
           description: The Teams who see the table when visibility is specific_teams (at least one)
+          items:
+            type: integer
+        saved_filter_ids:
+          type: array
+          description: >-
+            The saved filters for contacts to offer as preset filtered views of this table, chosen from those you can
+            edit (your own, those naming you as an editor, and, for an Organisation Admin, those edited by Organisation
+            Admins). Filters you can't edit keep their link. An empty array removes every filter you can edit.
           items:
             type: integer
         columns:
