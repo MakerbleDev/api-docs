@@ -1716,6 +1716,9 @@ paths:
         of its app the shortcut can open (e.g. Contacts › Overview, or one of your Custom tables), and
         `shortcut_projects`, the projects you can add it to. `shortcut_projects` is empty when
         `can_add_shortcut` is false.
+
+        `skipped_conditions` names the filter's conditions on contact fields you don't have permission
+        to see (Field Visibility). They are not applied when you run the filter. Their values are never returned.
       operationId: getSavedFilter
       security: [{tokenAuth: []}]
       responses:
@@ -27134,7 +27137,16 @@ components:
               additionalProperties: true
               description: |
                 The filter settings, in the shape the page's filters send them. Conditions on contact fields you
-                don't have permission to see are left out.
+                don't have permission to see are left out; skipped_conditions names them.
+            skipped_conditions:
+              type: array
+              description: |
+                The names of the filter's conditions on contact fields you don't have permission to see
+                (Field Visibility). They are not applied when you run the filter, so its results may include
+                contacts those conditions would have excluded. Empty when every condition applies.
+              items:
+                type: string
+              example: [Reason for attendance]
             shortcut_views:
               type: array
               description: The views a shortcut to this filter can open
@@ -36789,7 +36801,7 @@ components:
         source:
           type: string
           enum: [signpostings, internal_referrals, cases_created, cases_closed, cases_open, time_spent]
-          description: What it counts
+          description: What it counts, when it counts one thing. Sent without conditions, source, count_mode and settings make the tracker one condition.
         count_mode:
           type: string
           enum: [items, contacts]
@@ -36826,8 +36838,29 @@ components:
               items:
                 type: string
                 enum: [editor, reporter, observer]
+        conditions:
+          type: array
+          description: |
+            To count more than one thing: two or more conditions from the same group, each source at most once,
+            e.g. Signpostings made and Internal referrals. Replaces every condition.
+          items:
+            $ref: '#/components/schemas/WorkflowTrackerCondition'
         contact_criteria:
           $ref: '#/components/schemas/WorkflowTrackerContactCriteria'
+
+    WorkflowTrackerCondition:
+      type: object
+      description: One thing a Workflow Tracker counts
+      properties:
+        source:
+          type: string
+          enum: [signpostings, internal_referrals, cases_created, cases_closed, cases_open, time_spent]
+        count_mode:
+          type: string
+          enum: [items, contacts]
+        settings:
+          type: object
+          description: The settings described for the tracker's settings, for this condition's source
 
     WorkflowTrackerContactCriteria:
       type: object
@@ -36858,12 +36891,35 @@ components:
         user_id:
           type: integer
           nullable: true
+        conditions:
+          type: array
+          description: |
+            What it counts: one or more conditions from the same group, e.g. Signpostings made and Internal
+            referrals. When every condition counts each Contact once, a Contact who meets several counts once;
+            otherwise each condition's count is added up. Empty for a tracker saved before it could have several;
+            source, count_mode and settings then describe its one condition.
+          items:
+            $ref: '#/components/schemas/WorkflowTrackerCondition'
+          example:
+            - source: signpostings
+              count_mode: items
+              settings: {}
+            - source: internal_referrals
+              count_mode: items
+              settings:
+                destinations: any
+        count_label:
+          type: string
+          description: What its number counts, in words
+          example: "Each contact, once, across Signpostings made and Internal referrals"
         source:
           type: string
           enum: [signpostings, internal_referrals, cases_created, cases_closed, cases_open, time_spent]
+          description: The first condition's source
         count_mode:
           type: string
           enum: [items, contacts]
+          description: The first condition's count
         result_kind:
           type: string
           enum: [additive, snapshot]
@@ -36952,6 +37008,10 @@ components:
               happened_at:
                 type: string
                 format: date-time
+              source_name:
+                type: string
+                nullable: true
+                description: The condition it was counted for, e.g. Internal referrals, on a tracker that counts several; null otherwise
               user_name:
                 type: string
                 nullable: true
@@ -37076,6 +37136,10 @@ components:
                 type: string
                 format: date-time
                 description: For time_spent, the Update's date, when the Task was done, or when the Event started
+              source_name:
+                type: string
+                nullable: true
+                description: The condition it was counted for, e.g. Internal referrals, on a tracker that counts several; null otherwise
               user_id:
                 type: integer
                 nullable: true

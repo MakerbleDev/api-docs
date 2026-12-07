@@ -1515,7 +1515,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/saved_filters/{id}", "Get a Saved Filter", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Saved Filter, with its <code>criteria</code>, <code>shortcut_views</code> (each <code>key</code>, <code>label</code>, <code>group</code>) and <code>shortcut_projects</code> (each <code>id</code>, <code>name</code>; empty when <code>can_add_shortcut</code> is false)" },
+            { code: "200", cls: "response-2xx", desc: "The Saved Filter, with its <code>criteria</code>, <code>skipped_conditions</code> (the names of conditions on contact fields you don't have permission to see, which aren't applied for you), <code>shortcut_views</code> (each <code>key</code>, <code>label</code>, <code>group</code>) and <code>shortcut_projects</code> (each <code>id</code>, <code>name</code>; empty when <code>can_add_shortcut</code> is false)" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" }
           ])}
           ${endpointCard("POST", "/saved_filters", "Create a Saved Filter", true, [
@@ -4735,7 +4735,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Workflow Trackers" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Workflow Trackers, each with its <code>conditions</code> and a <code>count_label</code> saying what it counts" },
             { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" }
           ])}
           ${endpointCard("GET", "/workflow_trackers/{id}", "Get a Workflow Tracker", true, [
@@ -4745,22 +4745,22 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or another Organisation's" }
           ])}
           ${endpointCard("POST", "/workflow_trackers/preview", "Preview a Workflow Tracker", true, [], [
-            { code: "200", cls: "response-2xx", desc: "<code>results: {period, year_to_date, all_time}</code> on the Project, and the latest <code>records</code> counted that the user may see, with <code>hidden_count</code> for the rest" },
+            { code: "200", cls: "response-2xx", desc: "<code>results: {period, year_to_date, all_time}</code> on the Project, and the latest <code>records</code> counted that the user may see, each with the <code>source_name</code> of the condition it was counted for when there are several, with <code>hidden_count</code> for the rest" },
             { code: "404", cls: "response-4xx", desc: "The Project isn't the Organisation's" },
             { code: "422", cls: "response-4xx", desc: "Unknown source or count_mode, or bad settings" }
-          ], "Body: <code>charity_id</code>, <code>project_id</code>, <code>workflow_tracker: {source, count_mode, settings, contact_criteria}</code>. The Period ends at the Project's next deadline, or today when it has none ahead.")}
+          ], "Body: <code>charity_id</code>, <code>project_id</code>, <code>workflow_tracker: {source, count_mode, settings, contact_criteria}</code>, or <code>conditions</code> in place of <code>source</code>, <code>count_mode</code> and <code>settings</code>. The Period ends at the Project's next deadline, or today when it has none ahead.")}
           ${endpointCard("POST", "/workflow_trackers", "Create a Workflow Tracker", true, [], [
             { code: "201", cls: "response-2xx", desc: "Workflow Tracker created" },
             { code: "403", cls: "response-4xx", desc: "Not an editor or reporter of the Organisation" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Body: <code>workflow_tracker: {charity_id, name, description, source, count_mode, settings, contact_criteria}</code>. <code>contact_criteria</code> (optional): Contact Filters criteria a Contact must meet for their items to count, e.g. <code>{age_to: {year: \"17\"}}</code>; <code>{}</code> counts every Contact. For <code>internal_referrals</code>, <code>settings</code> choose which Projects count as a referral: <code>{destinations: \"any\"}</code>, <code>{destinations: \"only\", project_ids: [...]}</code> or <code>{destinations: \"except\", project_ids: [...]}</code> (the default, with none listed). For the Cases sources, <code>settings: {case_form_id: ...}</code> counts only the Cases created with that Case Form; leave it out for any. For <code>time_spent</code>, <code>settings: {kinds: [...], user_ids: [...], roles: [...]}</code>: <code>kinds</code> are any of <code>updates_and_tasks</code>, <code>event_staff</code> (Event Workers and Event Managers) and <code>event_guests</code> (default the first two); <code>user_ids</code> and <code>roles</code> (<code>editor</code>: Organisation Admins and Project Managers, <code>reporter</code>: Changemakers, <code>observer</code>: Observers) count only those colleagues' time, and leave Event guests' time as it is. <code>count_mode</code> is always <code>items</code>.")}
+          ], "Body: <code>workflow_tracker: {charity_id, name, description, source, count_mode, settings, contact_criteria}</code>. To count more than one thing, send <code>conditions: [{source, count_mode, settings}, ...]</code> instead of <code>source</code>, <code>count_mode</code> and <code>settings</code>: two or more from the same group, each source once, e.g. <code>signpostings</code> and <code>internal_referrals</code>. When every condition counts <code>contacts</code>, a Contact who meets several counts once; otherwise the counts are added up. <code>contact_criteria</code> (optional): Contact Filters criteria a Contact must meet for their items to count, e.g. <code>{age_to: {year: \"17\"}}</code>; <code>{}</code> counts every Contact. For <code>internal_referrals</code>, <code>settings</code> choose which Projects count as a referral: <code>{destinations: \"any\"}</code>, <code>{destinations: \"only\", project_ids: [...]}</code> or <code>{destinations: \"except\", project_ids: [...]}</code> (the default, with none listed). For the Cases sources, <code>settings: {case_form_id: ...}</code> counts only the Cases created with that Case Form; leave it out for any. For <code>time_spent</code>, <code>settings: {kinds: [...], user_ids: [...], roles: [...]}</code>: <code>kinds</code> are any of <code>updates_and_tasks</code>, <code>event_staff</code> (Event Workers and Event Managers) and <code>event_guests</code> (default the first two); <code>user_ids</code> and <code>roles</code> (<code>editor</code>: Organisation Admins and Project Managers, <code>reporter</code>: Changemakers, <code>observer</code>: Observers) count only those colleagues' time, and leave Event guests' time as it is. <code>count_mode</code> is always <code>items</code>.")}
           ${endpointCard("PATCH", "/workflow_trackers/{id}", "Update a Workflow Tracker", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Workflow Tracker ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Workflow Tracker updated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation editor or the reporter who created it" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Only the fields sent change. Changes apply everywhere the tracker is used.")}
+          ], "Only the fields sent change; sending <code>conditions</code> replaces them all. Changes apply everywhere the tracker is used.")}
           ${endpointCard("DELETE", "/workflow_trackers/{id}", "Delete a Workflow Tracker", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Workflow Tracker ID" }
           ], [
@@ -4812,7 +4812,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page of items" },
             { name: "per_page", type: "integer", required: false, desc: "Items per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>{number, target, result_kind, as_of, starts_on, ends_on, page, page_size, page_count, total_count, hidden_count, data: [{contact_id, contact_name, detail, project_id, happened_at}]}</code>, newest first. For <code>time_spent</code>, <code>number</code> is hours and each item also has <code>user_id</code>, <code>user_name</code>, <code>hours</code> and the <code>story_id</code>, <code>task_id</code> or <code>event_id</code> it was logged on. Items you may not see are counted in <code>hidden_count</code>, never listed" },
+            { code: "200", cls: "response-2xx", desc: "<code>{number, target, result_kind, as_of, starts_on, ends_on, page, page_size, page_count, total_count, hidden_count, data: [{contact_id, contact_name, detail, project_id, happened_at, source_name}]}</code>, newest first; <code>source_name</code> is the condition an item was counted for, on a tracker that counts several. For <code>time_spent</code>, <code>number</code> is hours and each item also has <code>user_id</code>, <code>user_name</code>, <code>hours</code> and the <code>story_id</code>, <code>task_id</code> or <code>event_id</code> it was logged on. Items you may not see are counted in <code>hidden_count</code>, never listed" },
             { code: "403", cls: "response-4xx", desc: "Can't see the Project's Results Canvas" },
             { code: "404", cls: "response-4xx", desc: "The tracker isn't on the Project" },
             { code: "422", cls: "response-4xx", desc: "Unknown timeframe or bad date" }
