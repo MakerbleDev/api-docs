@@ -915,6 +915,7 @@ function buildDocsPage() {
         <a href="#introduction"    class="nav-link active">Introduction</a>
         <a href="#authentication"  class="nav-link">Authentication</a>
         <a href="#pagination"      class="nav-link">Pagination</a>
+        <a href="#rate-limits"     class="nav-link">Rate limits</a>
         <a href="#terminology"     class="nav-link">Terminology</a>
         <a href="#mock-server"     class="nav-link">Mock server</a>
       </div>
@@ -931,12 +932,15 @@ function buildDocsPage() {
         <a href="#teams"           class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Teams</a>
         <a href="#contacts"        class="nav-link"><span class="nav-method method-POST">POST</span>Contacts</a>
         <a href="#contact-forms"   class="nav-link"><span class="nav-method method-GET">GET</span>Contact Bio Forms</a>
+        <a href="#custom-tables"   class="nav-link"><span class="nav-method method-POST">POST</span>Custom Tables</a>
         <a href="#cases"           class="nav-link"><span class="nav-method method-POST">POST</span>Cases</a>
+        <a href="#audio-notes"     class="nav-link"><span class="nav-method method-POST">POST</span>Audio Notes</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Surveys &amp; stories</div>
         <a href="#surveys"         class="nav-link"><span class="nav-method method-GET">GET</span>Surveys</a>
         <a href="#stories"         class="nav-link"><span class="nav-method method-POST">POST</span>Stories</a>
+        <a href="#labels"          class="nav-link"><span class="nav-method method-GET">GET</span>Labels</a>
         <a href="#story-metrics"   class="nav-link"><span class="nav-method method-GET">GET</span>Story Metrics</a>
         <a href="#media-gallery"   class="nav-link"><span class="nav-method method-GET">GET</span>Media Gallery</a>
       </div>
@@ -950,23 +954,40 @@ function buildDocsPage() {
         <a href="#outcomes"        class="nav-link"><span class="nav-method method-GET">GET</span>Outcomes</a>
         <a href="#library"         class="nav-link"><span class="nav-method method-GET">GET</span>Library</a>
         <a href="#explore-surveys" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Surveys</a>
+        <a href="#report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Report Templates</a>
+        <a href="#reporting-cycles" class="nav-link"><span class="nav-method method-GET">GET</span>Reporting Cycles</a>
+        <a href="#requirement-sets" class="nav-link"><span class="nav-method method-GET">GET</span>Requirement Sets</a>
+        <a href="#report-answers" class="nav-link"><span class="nav-method method-GET">GET</span>Report answers</a>
+        <a href="#explore-report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Report Templates</a>
+        <a href="#explore-forms" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Forms</a>
+        <a href="#explore-dropdowns" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Dropdowns</a>
+        <a href="#explore-checklist-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Checklist Templates</a>
+        <a href="#explore-impact-frameworks" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Impact Frameworks</a>
+        <a href="#explore-ideas" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Ideas</a>
+        <a href="#experts" class="nav-link"><span class="nav-method method-GET">GET</span>Makerble Experts</a>
+        <a href="#explore-metrics" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Metrics</a>
         <a href="#impact-store"    class="nav-link"><span class="nav-method method-GET">GET</span>ImpactStore</a>
         <a href="#framework-sets"  class="nav-link"><span class="nav-method method-POST">POST</span>Framework Sets</a>
+        <a href="#financial-values" class="nav-link"><span class="nav-method method-POST">POST</span>Financial Values</a>
         <a href="#suggested-merges" class="nav-link"><span class="nav-method method-POST">POST</span>Suggested Merges</a>
         <a href="#duplicate-contacts" class="nav-link"><span class="nav-method method-GET">GET</span>Duplicate Contacts</a>
         <a href="#field-visibility" class="nav-link"><span class="nav-method method-GET">GET</span>Field Visibility</a>
         <a href="#checklists"      class="nav-link"><span class="nav-method method-POST">POST</span>Checklists</a>
+        <a href="#checklist-templates" class="nav-link"><span class="nav-method method-POST">POST</span>Checklist Templates</a>
         <a href="#add-metric-to"   class="nav-link"><span class="nav-method method-POST">POST</span>Add Metric To</a>
         <a href="#cohort-trackers" class="nav-link"><span class="nav-method method-POST">POST</span>Cohort Trackers</a>
         <a href="#workflow-trackers" class="nav-link"><span class="nav-method method-POST">POST</span>Workflow Trackers</a>
         <a href="#automations" class="nav-link"><span class="nav-method method-POST">POST</span>Automations</a>
         <a href="#formula-trackers" class="nav-link"><span class="nav-method method-POST">POST</span>Formula Trackers</a>
         <a href="#filtered-metrics" class="nav-link"><span class="nav-method method-POST">POST</span>Filtered Metrics</a>
+        <a href="#maps" class="nav-link"><span class="nav-method method-PUT">PUT</span>Maps</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Events</div>
         <a href="#events"          class="nav-link"><span class="nav-method method-GET">GET</span>Events</a>
         <a href="#event-formats"   class="nav-link"><span class="nav-method method-GET">GET</span>Event Formats</a>
+        <a href="#event-catalogues" class="nav-link"><span class="nav-method method-GET">GET</span>Event Catalogues</a>
+        <a href="#contacts-portal" class="nav-link"><span class="nav-method method-POST">POST</span>Contacts' Portal</a>
         <a href="#staff-capacity" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Staff Capacity</a>
         <a href="#staff-matching" class="nav-link"><span class="nav-method method-GET">GET</span>Staff Matching</a>
         <a href="#staff-unavailability" class="nav-link"><span class="nav-method method-POST">POST</span>Staff Unavailability</a>
@@ -983,22 +1004,32 @@ function buildDocsPage() {
         <a href="#ai-assistant-link" class="nav-link"><span class="nav-method method-POST">POST</span>AI assistant link</a>
         <a href="#seats"           class="nav-link"><span class="nav-method method-GET">GET</span>Seats</a>
         <a href="#usage"           class="nav-link"><span class="nav-method method-GET">GET</span>Usage</a>
+        <a href="#onboarding"      class="nav-link"><span class="nav-method method-POST">POST</span>Onboarding</a>
         <a href="#setup-guide"     class="nav-link"><span class="nav-method method-GET">GET</span>Setup guide</a>
         <a href="#announcements"   class="nav-link"><span class="nav-method method-POST">POST</span>Announcements</a>
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
+        <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
         <a href="#training-materials" class="nav-link"><span class="nav-method method-POST">POST</span>Training Materials</a>
+        <a href="#training-tours" class="nav-link"><span class="nav-method method-GET">GET</span>Training Tours</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Reference data</div>
         <a href="#age-bands"       class="nav-link"><span class="nav-method method-GET">GET</span>Age Bands</a>
         <a href="#focus"           class="nav-link"><span class="nav-method method-GET">GET</span>Focus</a>
         <a href="#snapshot"        class="nav-link"><span class="nav-method method-GET">GET</span>Snapshot</a>
+        <a href="#impact-celebrations" class="nav-link"><span class="nav-method method-GET">GET</span>Impact Celebrations</a>
         <a href="#start-page"      class="nav-link"><span class="nav-method method-GET">GET</span>Start page</a>
+        <a href="#my-apps-menu"    class="nav-link"><span class="nav-method method-GET">GET</span>My Apps menu</a>
         <a href="#ratio-sets"      class="nav-link"><span class="nav-method method-GET">GET</span>Ratio Sets</a>
         <a href="#case-forms"      class="nav-link"><span class="nav-method method-GET">GET</span>Case Forms</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Service</div>
+        <a href="#health"          class="nav-link"><span class="nav-method method-GET">GET</span>Health</a>
       </div>
     </nav>
 
@@ -1100,6 +1131,53 @@ function buildDocsPage() {
             </div>
           </div>
         </div>
+
+        <h3 id="oauth" style="margin-top:36px">Connecting an app with OAuth 2.0</h3>
+        <div class="section-desc">
+          <p>Apps published for other people to use, such as marketplace connectors, connect with OAuth 2.0 instead of asking for a password. The user signs in to Makerble, chooses which of their organisations the app may use, and selects <strong>Allow</strong>. The app then calls the API as that user, limited to that organisation.</p>
+          <ol>
+            <li><strong>Get a client ID and secret.</strong> Makerble registers client applications: email <a href="mailto:api-key-request@makerble.com">api-key-request@makerble.com</a> with your app's name and its exact redirect URI (https only).</li>
+            <li><strong>Send the user to</strong> <code>https://makerble.com/oauth/authorize?response_type=code&amp;client_id=…&amp;redirect_uri=…&amp;scope=api&amp;state=…</code>. After the consent screen, Makerble redirects to your redirect URI with <code>?code=…&amp;state=…</code>, or <code>?error=access_denied</code> if the user cancels.</li>
+            <li><strong>Exchange the code</strong> at <code>POST https://makerble.com/oauth/token</code>. It works once and expires after 10 minutes.</li>
+            <li><strong>Call the API</strong> with <code>Authorization: Bearer &lt;access_token&gt;</code> instead of the <code>X-User-*</code> headers.</li>
+            <li><strong>Refresh</strong> when the access token expires (after 1 hour). Refresh tokens don't expire, but each refresh returns a new one: always store the latest.</li>
+          </ol>
+        </div>
+
+        <table class="info-table" style="margin-top:20px">
+          <thead><tr><th>Situation</th><th>Response</th></tr></thead>
+          <tbody>
+            <tr><td>Token expired or revoked, or the user is no longer in the connected organisation</td><td><code>401 {"error":"invalid_token"}</code></td></tr>
+            <tr><td>Endpoint not yet available to connected apps</td><td><code>403 {"error":"not_available_to_connected_apps"}</code></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-info" style="margin-top:20px">
+          <span class="callout-icon">ℹ</span>
+          <span>A connected app sees only the organisation the user chose, with that user's permissions there. It can call the same endpoints as an Organisation API key, and gets <code>403</code> with <code>not_available_to_connected_apps</code> from any other. Users and Organisation Admins can disconnect an app at any time from <strong>Settings → Connected Apps</strong>, and it stops working straight away.</span>
+        </div>
+
+        <div class="endpoint-list">
+          ${endpointCard("POST", "/oauth/token", "Exchange a code, or refresh a token (OAuth 2.0)", false, [
+            { name: "grant_type", in: "body", required: true, desc: "<code>authorization_code</code> or <code>refresh_token</code>" },
+            { name: "code", in: "body", desc: "For <code>authorization_code</code>: the code from the redirect" },
+            { name: "redirect_uri", in: "body", desc: "For <code>authorization_code</code>: the same redirect URI used on <code>/oauth/authorize</code>" },
+            { name: "refresh_token", in: "body", desc: "For <code>refresh_token</code>: the latest refresh token" },
+            { name: "client_id", in: "body", required: true, desc: "Your app's client ID" },
+            { name: "client_secret", in: "body", required: true, desc: "Your app's client secret (or send both with HTTP Basic auth)" },
+          ], [
+            { code: 200, cls: "response-2xx", desc: "<code>access_token</code>, <code>token_type: Bearer</code>, <code>expires_in: 3600</code>, <code>refresh_token</code>, <code>scope: api</code>" },
+            { code: 400, cls: "response-4xx", desc: "<code>invalid_grant</code>: the code or refresh token is invalid, expired or already used" },
+            { code: 401, cls: "response-4xx", desc: "<code>invalid_client</code>: unknown client or wrong secret" },
+          ], "<p>Sent to <code>https://makerble.com/oauth/token</code>, not under <code>/api/v2</code>. Body is form-urlencoded.</p>")}
+          ${endpointCard("POST", "/oauth/revoke", "Revoke a token (OAuth 2.0)", false, [
+            { name: "token", in: "body", required: true, desc: "An access or refresh token. Revoking either stops both working" },
+            { name: "client_id", in: "body", required: true, desc: "Your app's client ID" },
+            { name: "client_secret", in: "body", required: true, desc: "Your app's client secret" },
+          ], [
+            { code: 200, cls: "response-2xx", desc: "Revoked, or already invalid" },
+          ], "<p>Sent to <code>https://makerble.com/oauth/revoke</code>, not under <code>/api/v2</code>. Use it when the user disconnects from inside your app.</p>")}
+        </div>
       </section>
 
       <!-- Pagination -->
@@ -1120,6 +1198,35 @@ function buildDocsPage() {
         <div class="callout callout-tip" style="margin-top:20px">
           <span class="callout-icon">✓</span>
           <span>All paginated responses wrap results in: <code>{ page, page_size, page_count, total_count, data: [] }</code></span>
+        </div>
+      </section>
+
+      <!-- Rate limits -->
+      <section class="section" id="rate-limits">
+        <div class="section-eyebrow">Reference</div>
+        <h2 class="section-title">Rate limits</h2>
+        <div class="section-desc">
+          <p>To keep the API fast for every organisation, calls are limited per clock minute. A call over a limit gets <code>429 Too Many Requests</code> with a <code>Retry-After</code> header in seconds, and a message saying when the limit resets.</p>
+        </div>
+        <table class="info-table" style="margin-top:20px">
+          <thead><tr><th>Who</th><th>Limit</th><th><code>scope</code> in a 429</th></tr></thead>
+          <tbody>
+            <tr><td>Each API key, connected app token, or person's email and token</td><td>120 requests a minute</td><td>api_key</td></tr>
+            <tr><td>All of one Organisation's API keys and connected apps together</td><td>300 requests a minute</td><td>organisation</td></tr>
+          </tbody>
+        </table>
+        <table class="info-table" style="margin-top:20px">
+          <thead><tr><th>Response header</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>X-RateLimit-Limit</td><td>Requests allowed per minute for this key or token</td></tr>
+            <tr><td>X-RateLimit-Remaining</td><td>Requests left this minute</td></tr>
+            <tr><td>X-RateLimit-Reset</td><td>When the minute resets, as a Unix timestamp</td></tr>
+            <tr><td>Retry-After</td><td>On a 429 only: seconds to wait before trying again</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-tip" style="margin-top:20px">
+          <span class="callout-icon">✓</span>
+          <span>To stay within the limits, space requests out (one every half second keeps a key under its limit), wait <code>Retry-After</code> seconds after a 429, and fetch lists a page at a time with <code>per_page</code> up to 200 and <code>last_synced_datetime</code> rather than one record at a time: 5,000 Survey Responses take 25 calls to <code>GET /stories?per_page=200</code>, but 5,000 calls to <code>GET /stories/{id}</code>.</span>
         </div>
       </section>
 
@@ -1187,21 +1294,42 @@ function buildDocsPage() {
           ${endpointCard("GET", "/charities/{id}", "Get a single Organisation", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Organisation ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Charity record with id, name, timestamps, <code>default_project_story_privacy</code>: the Story Privacy Level each new project in the Organisation starts with, and <code>participant_pass_sign_in_enabled</code>" },
+            { code: "200", cls: "response-2xx", desc: "Charity record with id, name, timestamps, <code>default_project_story_privacy</code>: the Story Privacy Level each new project in the Organisation starts with, <code>participant_pass_sign_in_enabled</code>, and <code>region</code> and <code>industry</code> (<code>{id, name}</code> or null): the Region and Industry its localised Financial Values use" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
           ])}
           ${endpointCard("PATCH", "/charities/{id}", "Change an Organisation's settings", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
             { name: "default_project_story_privacy", in: "body", type: "string", required: false, desc: "<strong>Default story level privacy setting on each project</strong>: the Story Privacy Level each new project starts with. One of <code>only_project_colleagues</code> (Project colleagues only), <code>only_charity_colleagues</code> (Organisation colleagues only), <code>charity_plus_network</code> (Network &amp; organisation colleagues only) or <code>everyone</code>. Existing projects keep their own level." },
-            { name: "participant_pass_sign_in_enabled", in: "body", type: "boolean", required: false, desc: "<strong>Enable contacts to sign in using a participant pass</strong>. When false, a Contact's profile hides the Participating As tab unless the Contact is already linked to a user." }
+            { name: "participant_pass_sign_in_enabled", in: "body", type: "boolean", required: false, desc: "<strong>Enable contacts to sign in using a participant pass</strong>. When false, a Contact's profile hides the Participating As tab unless the Contact is already linked to a user." },
+            { name: "region_factor_option_id", in: "body", type: "integer|null", required: false, desc: "The Organisation's <strong>Region</strong>, an id from <code>GET /factor_options?dimension=region</code>. Localised Financial Values use it for every project that doesn't set its own. <code>null</code> clears it." },
+            { name: "industry_factor_option_id", in: "body", type: "integer|null", required: false, desc: "The Organisation's <strong>Industry</strong>, an id from <code>GET /factor_options?dimension=industry</code>. <code>null</code> clears it." }
           ], [
             { code: "200", cls: "response-2xx", desc: "The Organisation, with the setting changed" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one of your Organisations" },
-            { code: "422", cls: "response-4xx", desc: "<code>default_project_story_privacy</code> isn't one of the four levels, or <code>participant_pass_sign_in_enabled</code> isn't true or false" }
+            { code: "422", cls: "response-4xx", desc: "<code>default_project_story_privacy</code> isn't one of the four levels, <code>participant_pass_sign_in_enabled</code> isn't true or false, or a Region or Industry id isn't one of that table's" }
           ], "Only an Organisation Admin can change these settings, the same people who can use Charity Preferences. Only the settings sent are changed.")}
+          ${endpointCard("GET", "/organisations/{organisation_id}/supplementary_details", "Get an Organisation's Supplementary Details", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Every field, plus <code>verification_status</code>, <code>editable</code> and <code>missing_fields</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ], "The details Twilio needs before the Organisation can send SMS messages, as on its Supplementary details page.")}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/supplementary_details", "Update an Organisation's Supplementary Details", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "country_id", in: "body", type: "integer", required: false, desc: "Sets the Organisation's country when it has none" },
+            { name: "website_url, business_type, …", in: "body", type: "string", required: false, desc: "Any of the fields GET returns; send only those to change" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The details after the change" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Invalid answers, or Twilio is checking or has approved the details" }
+          ], "Once nothing is missing, saving sends the details to Twilio to check.")}
         </div>
       </section>
 
@@ -1272,7 +1400,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/projects/{id}/preferences", "Get a Project's Project Preferences", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy and the Mailchimp list" },
+            { code: "200", cls: "response-2xx", desc: "The Project Preferences: Contact Forms and statuses (Waiting List, Enrolled, Alumni, Declined) with their forms and baseline Surveys, editorial control, Events, Cases, Timesheets, default Story privacy, the Mailchimp list, and the Region and Industry for localised Financial Values: the project's own <code>region_factor_option_id</code> and <code>industry_factor_option_id</code> (null to use the organisation's), and <code>region</code> and <code>industry</code> in effect, <code>{id, name, source}</code> with source <code>project</code> or <code>organisation</code>, and <code>state_permissions</code>: who can give Contacts each status, <code>[{beneficiary_state_id, name, restricted, team_ids, project_ids}]</code>, where <code>restricted: false</code> means Any colleague" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin (e.g. a Changemaker)" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" }
@@ -1286,7 +1414,7 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not a Manager of the Project or an Organisation Admin" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an Organisation you don't work in" },
             { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>" }
-          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's.")}
+          ], "Saves what the <b>Project Preferences</b> page saves, with the same permissions. Only the settings you send change. Forms, Case Forms, Event Formats and Surveys must be the Project's Organisation's. To choose who can give Contacts a status (\"Who can give contacts the Enrolled status in this workspace?\"), send <code>state_permissions: [{beneficiary_state_id, restricted: true, team_ids, project_ids}]</code> for each status to change: then only Organisation Admins, the leaders and members of those Teams, and the Managers and Reporters of those workspaces can give it. A restricted status needs at least one Team or workspace (422 otherwise); <code>restricted: false</code> returns it to Any colleague.")}
           ${endpointCard("GET", "/projects/{id}/targets", "Get a Project's targets", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Project ID" }
           ], [
@@ -1311,8 +1439,10 @@ function buildDocsPage() {
           ${endpointCard("POST", "/projects/add_colleague.json", "Add users to a Project", true, [], [
             { code: "200", cls: "response-2xx", desc: "Users added successfully" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
-            { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Grant one or more users a role on a Project. A user can hold Editor, Reporter, and Observer simultaneously. Pass user IDs in <code>role_data[].editor_ids</code>, <code>reporter_ids</code>, or <code>observer_ids</code>.")}
+            { code: "403", cls: "response-4xx", desc: "Not a Project Manager of one of the Projects or an Organisation Admin of its Organisation (e.g. a Changemaker)" },
+            { code: "404", cls: "response-4xx", desc: "A Project wasn't found" },
+            { code: "422", cls: "response-4xx", desc: "A user can't be added: not a colleague in the Project's Organisation" }
+          ], "Adds users to Projects' teams, as the Project's <b>Add Users</b> page does: as Project Managers (<code>role_data[].editor_ids</code>), Changemakers (<code>reporter_ids</code>) or Analysts (<code>observer_ids</code>). A user can hold more than one role. You must be a Project Manager of every listed Project or an Organisation Admin of its Organisation, and the users must already be colleagues in that Organisation unless its preference lets Project Managers add users from outside it. It's all or nothing: on any error nobody is added.")}
           ${endpointCard("POST", "/projects/bulk_status_change", "Close or reopen many Projects at once", true, [
             { name: "status_action", type: "string", required: true, desc: "<code>close</code> or <code>reopen</code>" },
             { name: "project_ids", type: "integer[]", required: true, desc: "The Projects to change, at most 200" },
@@ -1343,10 +1473,22 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Trackers per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date and project_ids" },
+            { code: "200", cls: "response-2xx", desc: "Paginated trackers, plus start_date, end_date, project_ids and <code>label_results</code>: each Label that evidences the Projects' Outcomes, with its <code>story_count</code> in the timeframe and <code>target</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "422", cls: "response-4xx", desc: "Invalid project_ids, date, tracker_types, group_by, per_page or template_id" }
           ], "Returns the figures on each Project's Results Canvas (the Results panel on a Project page), one entry per tracker, for the Projects you can view. Activity and Engagement trackers (Changes) give <code>times_recorded</code> and <code>contacts</code>; Achievement trackers (Binary Indicators) give <code>times_recorded</code> and <code>contacts_achieved</code>; Choice trackers (Scale Indicators) give <code>answers</code> with a count and contacts per Sub Ratio; Numerical trackers (Value Indicators) give <code>total</code> and <code>average_per_contact</code>. <code>times_recorded</code> counts records, not people; <code>contacts</code> counts distinct Contacts tagged. <code>anonymous_count</code> is what was recorded with no Contact tagged. <code>target</code>, <code>target_deadline</code> and <code>percent_of_target</code> appear when the Project has a target.")}
+          ${endpointCard("GET", "/distance_travelled", "Get distance travelled on Choice trackers", true, [
+            { name: "project_ids", type: "integer[]", required: false, desc: "Projects to include, as <code>project_ids[]=619</code> or a JSON array string. Defaults to every Project you can view" },
+            { name: "tracker_ids", type: "integer[]", required: false, desc: "Choice trackers (Indicator IDs) to include, as an array or comma-separated list. Defaults to every Choice tracker with a success direction on the Projects" },
+            { name: "start_date", type: "string", required: false, desc: "First Story date to include, YYYY-MM-DD. Omit both dates for all time" },
+            { name: "end_date", type: "string", required: false, desc: "Last Story date to include, YYYY-MM-DD" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Trackers per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated Choice trackers, plus start_date, end_date and project_ids (and skipped_trackers when you chose trackers with no success direction)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "Invalid project_ids, tracker_ids, date or per_page" }
+          ], "For each Choice tracker (Scale Indicator) with a success direction, how many Contacts <code>improved</code>, stayed the same (<code>no_change</code>) or <code>worsened</code> between their first and latest answer: the figures in a Progress Board's Success Direction Summary. Contacts with only one answer in the period aren't judged; they are counted in <code>not_judged</code>, and each <code>percent</code> is of <code>judged_contacts</code> only. <code>answers</code> is a before/after table of first and latest answers. Answers with no Contact tagged are left out.")}
         </div>
       </section>
 
@@ -1357,6 +1499,8 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A <strong>Saved Filter</strong> is a filter on Contacts, Events or Cases that someone saved, either for themselves or shared with colleagues. Any of them can be added to a Project's toolbar (its Workflow) as a <strong>shortcut</strong>: clicking it opens the chosen view, such as Contacts &rsaquo; Overview, Events &rsaquo; Calendar or one of your Custom tables, with the filter applied.</p>
           <p>A Saved Filter can be added only to a Project named in its criteria (<code>project_ids</code>), by an Organisation Admin or an Editor of that Project. Colleagues who can't see the Saved Filter don't see its shortcut. To add one: list the filters, get one for its <code>shortcut_views</code> and <code>shortcut_projects</code>, then post a shortcut with one of each.</p>
+          <p>A Saved Filter can be shared with colleagues or with <strong>specific teams</strong>. A Saved Filter for Contacts can also be a <strong>preset view</strong> on one or more Custom Tables (<code>custom_list_view_ids</code>): it is listed under each of them in the Table menu on Manage Contacts, and opens there with its filters applied and that table's columns. Colleagues who can't see a table get the default columns. Saving never removes a table you can't see. <code>custom_list_view_id</code> is the older single-table form.</p>
+          <p>You can also save, change and delete Saved Filters, as the Save the filter button and the edit popup on those pages do. A filter's <code>criteria</code> are the page's filter settings, in the shape its filters send them; read an existing filter's <code>criteria</code> to see the shape. Items it names that are later deleted are ignored when the filter is applied. <code>can_edit</code> tells you whether you can change or delete it: its owner always can, and so can the people in <code>editor_ids</code>, or, when <code>who_can_edit</code> is <code>organisation_admins</code>, the Organisation Admins of its Organisation.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/saved_filters", "List Saved Filters", true, [
@@ -1365,13 +1509,44 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own and colleagues' shared ones, by name, each with <code>type</code>, <code>project_ids</code> and <code>can_add_shortcut</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated Saved Filters you can see, your own, colleagues' shared ones, the ones shared with your teams and the ones you can edit, by name, each with <code>type</code>, <code>visibility</code>, <code>team_ids</code>, <code>custom_list_view_ids</code>, <code>custom_list_view_id</code> and <code>custom_list_view_name</code> (its first table; the name is null when you can't see it), <code>project_ids</code>, <code>can_add_shortcut</code>, <code>can_edit</code>, <code>who_can_edit</code> and <code>editor_ids</code>" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>type</code>" }
           ])}
           ${endpointCard("GET", "/saved_filters/{id}", "Get a Saved Filter", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Saved Filter, with <code>shortcut_views</code> (each <code>key</code>, <code>label</code>, <code>group</code>) and <code>shortcut_projects</code> (each <code>id</code>, <code>name</code>; empty when <code>can_add_shortcut</code> is false)" },
+            { code: "200", cls: "response-2xx", desc: "The Saved Filter, with its <code>criteria</code>, <code>skipped_conditions</code> (the names of conditions on contact fields you don't have permission to see, which aren't applied for you), <code>shortcut_views</code> (each <code>key</code>, <code>label</code>, <code>group</code>) and <code>shortcut_projects</code> (each <code>id</code>, <code>name</code>; empty when <code>can_add_shortcut</code> is false)" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" }
+          ])}
+          ${endpointCard("POST", "/saved_filters", "Create a Saved Filter", true, [
+            { name: "name", in: "body", type: "string", required: true, desc: "What people see in the Saved Filters list" },
+            { name: "type", in: "body", type: "string", required: true, desc: "<code>contacts</code>, <code>events</code> or <code>cases</code>. Can't be changed later." },
+            { name: "organisation_id", in: "body", type: "integer", required: false, desc: "Required only if you belong to more than one Organisation. Can't be changed later." },
+            { name: "criteria", in: "body", type: "object", required: false, desc: "The filter settings, e.g. for Cases <code>{ \"project_ids\": [\"42\"], \"close_cases\": false }</code>" },
+            { name: "visibility", in: "body", type: "string", required: false, desc: "Who else can see it: <code>only_me</code> (default), <code>colleagues</code> or <code>specific_teams</code>" },
+            { name: "team_ids", in: "body", type: "array", required: false, desc: "With <code>specific_teams</code>, at least one team. Organisation Admins may choose any of the Organisation's teams, everyone else only teams they belong to." },
+            { name: "custom_list_view_ids", in: "body", type: "array", required: false, desc: "Contacts only: the Custom Tables, each one you can see, it is a preset view on. It is listed under each in the Table menu on Manage Contacts. Replaces the tables you can see; tables a colleague linked that you can't see are kept." },
+            { name: "custom_list_view_id", in: "body", type: "integer", required: false, desc: "Older form of <code>custom_list_view_ids</code>: a single Custom Table, or <code>null</code> for none. <code>custom_list_view_ids</code> wins when both are sent." },
+            { name: "shared", in: "body", type: "boolean", required: false, desc: "Older form of <code>visibility</code>: <code>true</code> is colleagues, <code>false</code> only you. <code>visibility</code> wins when both are sent." },
+            { name: "who_can_edit", in: "body", type: "string", required: false, desc: "<code>individuals</code> (default) or <code>organisation_admins</code>" },
+            { name: "editor_ids", in: "body", type: "array", required: false, desc: "Users in the filter's Organisation who can edit it, when <code>who_can_edit</code> is <code>individuals</code>. Defaults to you." }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Saved Filter, as Get a Saved Filter returns it" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem: no name, an unknown <code>type</code>, an Organisation you aren't in, no editors, editors from outside the Organisation, no teams for <code>specific_teams</code>, a team you can't choose or from another Organisation, or a Custom Table you can't see" }
+          ], "Saves the criteria as a Saved Filter, as the Save the filter button on the Contacts, Events and Manage Cases pages does.")}
+          ${endpointCard("PATCH", "/saved_filters/{id}", "Update a Saved Filter", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Saved Filter, as Get a Saved Filter returns it" },
+            { code: "403", cls: "response-4xx", desc: "You can see the filter but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem, including a change of <code>type</code> or <code>organisation_id</code>, or of the <code>criteria</code> of a filter with conditions on contact fields you don't have permission to see" }
+          ], "Body: any of the Create fields. Only the fields you send change; sending <code>criteria</code> replaces them all. A filter with conditions on contact fields you can't see keeps its criteria, since replacing them would delete those conditions.")}
+          ${endpointCard("DELETE", "/saved_filters/{id}", "Delete a Saved Filter", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted, with any shortcuts to it on Project toolbars" },
+            { code: "403", cls: "response-4xx", desc: "You can see the filter but not edit it" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" }
           ])}
           ${endpointCard("POST", "/saved_filters/{id}/shortcuts", "Add a Saved Filter to a Project's toolbar", true, [
@@ -1431,7 +1606,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/toolkits/{id}", "Get a Toolkit", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Toolkit ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Toolkit: <code>toolkit_number</code>, <code>thumbnail_image_url</code>, <code>cover_image_url</code>, <code>cover_image_alt</code>, <code>darken_thumbnail_image</code>, <code>darken_cover_image</code> and its page <code>url</code>" },
+            { code: "200", cls: "response-2xx", desc: "The Toolkit: <code>toolkit_number</code>, <code>thumbnail_image_url</code>, <code>cover_image_url</code>, <code>cover_image_alt</code>, <code>darken_thumbnail_image</code>, <code>darken_cover_image</code>, its page <code>url</code>, and its <code>checklist_templates</code> and <code>story_labels</code> (each <code>{id, name}</code>)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or a Toolkit you can't see" }
           ])}
@@ -1459,6 +1634,28 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or a Toolkit you can't see" },
             { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>, e.g. an unknown <code>kind</code> or a file that isn't an image" }
           ], "As <b>Replace</b> does on Site Overview › Manage Toolkits.")}
+          ${endpointCard("POST", "/toolkits/{id}/items", "Add a Checklist Template or story Label to a Toolkit", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Toolkit ID" },
+            { name: "item_type", type: "string", required: true, desc: "<code>checklist_template</code> or <code>story_label</code>" },
+            { name: "item_id", type: "integer", required: true, desc: "The Checklist Template's or story Label's ID" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>{item_type, item_id, name}</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the Toolkit but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "Not found: the Toolkit, or an item that isn't one of your organisations'" },
+            { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>, e.g. an unknown <code>item_type</code>" }
+          ], "As <b>Available Fields</b> does on the Create/Edit Collection page. A Checklist Template's steps can then count the Toolkit's own Surveys, Contact Forms and story Labels as done, so they arrive already set up when the Toolkit is installed. Adding an item the Toolkit already has changes nothing.")}
+          ${endpointCard("DELETE", "/toolkits/{id}/items", "Take a Checklist Template or story Label out of a Toolkit", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Toolkit ID" },
+            { name: "item_type", type: "string", required: true, desc: "<code>checklist_template</code> or <code>story_label</code>" },
+            { name: "item_id", type: "integer", required: true, desc: "The Checklist Template's or story Label's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Taken out; the item itself stays" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the Toolkit but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or the Toolkit doesn't have that item" },
+            { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code>, e.g. an unknown <code>item_type</code>" }
+          ])}
         </div>
       </section>
 
@@ -1639,6 +1836,15 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Paginated list of Users" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ])}
+          ${endpointCard("GET", "/users/notification_settings", "Get your notification settings", true, [], [
+            { code: "200", cls: "response-2xx", desc: "data: each setting's key, its label on the Notifications tab of User Settings, and enabled" }
+          ])}
+          ${endpointCard("PATCH", "/users/notification_settings", "Change your notification settings", true, [
+            { name: "settings", in: "body", type: "object", required: true, desc: "Setting keys and true or false, e.g. <code>{\"event_guest_cancelled\": false}</code>. Only those sent change" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "All your notification settings, after the change" },
+            { code: "422", cls: "response-4xx", desc: "An unknown setting, or a value that isn't true or false. Nothing changes" }
+          ])}
           ${endpointCard("GET", "/users/{id}", "Get a single User", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "User ID" }
           ], [
@@ -1771,11 +1977,20 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "Full Contact profile with all custom fields, and <code>weekly_availability</code>" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
-          ], "Opening a Contact this way is recorded in its <strong>Access Log</strong>, the audit trail of who has viewed it, under your name and marked as via the API (or via MCP when the Makerble MCP server sends <code>X-Makerble-Client: makerble-mcp</code>). Views less than 30 minutes apart are counted together. Use <code>GET /beneficiaries</code> when you only need to find or scan Contacts. Fields hidden from you by <strong>Field Visibility</strong> come back with <code>restricted: true</code> and a null value (custom fields), or null and named in <code>restricted_fields</code> (<code>dob</code>, <code>mobile</code>, <code>email</code>, <code>address</code>). <code>weekly_availability</code> is the Contact's <strong>Weekly availability</strong>: the most recently saved answer to a Weekly availability field on their Contact Forms, as <code>times</code> (<code>[{day, from, to}]</code>, in the organisation's timezone) with <code>source_form_id</code>, <code>source_field_id</code> and <code>answered_at</code>, or null. When Field Visibility hides that field from you, <code>times</code> is null and <code>restricted</code> is true.")}
+          ], "Opening a Contact this way is recorded in its <strong>Access Log</strong>, the audit trail of who has viewed it, under your name and marked as via the API (or via MCP when the Makerble MCP server sends <code>X-Makerble-Client: makerble-mcp</code>). Views less than 30 minutes apart are counted together. Use <code>GET /beneficiaries</code> when you only need to find or scan Contacts. Fields hidden from you by <strong>Field Visibility</strong> come back with <code>restricted: true</code> and a null value (custom fields), or null and named in <code>restricted_fields</code> (<code>dob</code>, <code>mobile</code>, <code>email</code>, <code>address</code>). <code>weekly_availability</code> is the Contact's <strong>Weekly availability</strong>: the most recently saved answer to a Weekly availability field on their Contact Forms, as <code>times</code> (<code>[{day, from, to}]</code>, in the organisation's timezone) with <code>source_form_id</code>, <code>source_field_id</code> and <code>answered_at</code>, or null. When Field Visibility hides that field from you, <code>times</code> is null and <code>restricted</code> is true. Each custom field also has <code>field_class</code> and <code>field_id</code>, which name the field itself: send them to <code>PATCH /beneficiaries/{beneficiary_id}/bio_fields</code> to change its answer (<code>id</code> is the field's place on a form).")}
           ${endpointCard("POST", "/beneficiaries", "Create a Contact", true, [], [
             { code: "200", cls: "response-2xx", desc: "Contact created" },
             { code: "422", cls: "response-4xx", desc: "Validation failed (name and owner_id are required), a field hidden from you by Field Visibility was sent, or a Weekly availability answer can't be read" }
           ], "Required fields: <code>beneficiary.name</code>, <code>beneficiary.owner_id</code> (User ID of the record owner). Submit custom field values as <code>custom_fields: {\"field_id\": \"value\"}</code>. A Weekly availability field takes a list of days and times: <code>[{\"day\": \"monday\", \"from\": \"15:30\", \"to\": \"18:00\"}]</code>, times HH:MM in 15-minute steps with <code>to</code> after <code>from</code>; overlapping times on a day are joined. Setting a field hidden from you by Field Visibility is refused with 422 and an <code>errors</code> list naming it.")}
+          ${endpointCard("PATCH", "/beneficiaries/{beneficiary_id}/bio_fields", "Change a Contact's Bio answers", true, [
+            { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" },
+            { name: "fields", in: "body", type: "array", required: true, desc: "1 to 50 of <code>{field_class, field_id, value}</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Saved. <code>data</code> lists each field with what it now shows" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit the Contact, or Field Visibility hides a field from you" },
+            { code: "404", cls: "response-4xx", desc: "The Contact or a field wasn't found" },
+            { code: "422", cls: "response-4xx", desc: "A field isn't on the Contact's forms or can't be changed here, a mandatory field was left empty, or a Dropdown answer isn't one of its choices" }
+          ], "Changes a Contact's answers to Bio fields, as a cell of <strong>Bio per Contact</strong> or a <strong>Custom Table</strong> does in Edit mode. <code>field_class</code> is <code>CustomField</code> (a text, number, date, time or telephone field, by id, with a string value), <code>RatioSet</code> (a Dropdown, by id, with an array of answer ids; <code>[]</code> clears it) or <code>BeneficiaryColumn</code> (<code>date_of_birth</code> or <code>address</code>). Dates may be <code>YYYY-MM-DD</code> and times <code>HH:MM</code>. A blank string clears an answer. Take <code>field_class</code> and <code>field_id</code> from the Contact's <code>custom_fields</code> in <code>GET /beneficiaries/{id}</code>. Every field is checked before anything is saved, so one refused field leaves the Contact unchanged. File, signature, weekly availability and extended table fields are changed on the Contact's Edit Bio page.")}
           ${endpointCard("GET", "/beneficiaries/{beneficiary_id}/summary", "Get the AI summary of a Contact (SummaryMaker)", true, [
             { name: "beneficiary_id", in: "path", type: "integer", required: true, desc: "Contact ID" }
           ], [
@@ -1816,7 +2031,7 @@ function buildDocsPage() {
           ], [
             { code: "201", cls: "response-2xx", desc: "<code>data</code>: one entry per Contact with <code>id</code>, <code>project_id</code>, <code>beneficiary_id</code>, <code>beneficiary_state_id</code> and <code>already_in_project</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
-            { code: "403", cls: "response-4xx", desc: "You may not move these Contacts between Projects" },
+            { code: "403", cls: "response-4xx", desc: "You may not move these Contacts between Projects, or may not give the status: a Project's preferences can restrict a status to chosen Teams and workspaces (<code>state_permissions</code>)" },
             { code: "404", cls: "response-4xx", desc: "Project not found, or in an organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "Contacts not found in the Project's organisation (<code>beneficiary_ids_not_found</code>), a status not switched on for the Project, a closed Project, no ids, or more than 200" }
           ], "The same as <strong>Assign Contacts to projects</strong> on the Contacts page: each Contact added gets an activity timeline entry and the Project's team is notified. Contacts already in the Project are left as they are (<code>already_in_project: true</code>). Nothing is added if any Contact is refused. Use it before generating survey links with <code>beneficiary_ids</code> for Contacts who aren't in the Survey Campaign's Project yet. Requires an Organisation Editor, Reporter or Observer, or a user who may edit the Contact.")}
@@ -1831,6 +2046,7 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Up to 50 Contacts, moved straight away: <code>id</code>, <code>status</code>, <code>total_count</code>, <code>processed_count</code>, <code>changed_count</code>, <code>skip_counts</code> and <code>summary</code>" },
             { code: "202", cls: "response-2xx", desc: "More than 50 Contacts: the move runs in the background. Poll <code>GET /beneficiaries/bulk_project_moves/{id}</code> with the <code>id</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You may not give one of the chosen statuses, or may give no status in a Project you would remove Contacts from (<code>state_permissions</code> in the Project's preferences). Nobody is moved" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "No changes, a closed Project, a status not switched on for the Project, more than 500 <code>beneficiary_ids</code>, or no <code>charity_id</code> when you belong to several organisations" }
           ], "<strong>Move through projects</strong> for the Contacts selected on the Manage Contacts page: add them to Projects, change their status (Enrolled, Waiting List, Alumni, Declined) or remove them. Each change appears in the Contact's History, as when one Contact is moved. Contacts you only have Headline Only Access to (<code>skip_counts.headline_only</code>), or may not move between Projects (<code>skip_counts.not_allowed</code>), are skipped. A Contact already in the chosen status is left as they are. Not available to connected apps (OAuth tokens) yet.")}
@@ -1841,6 +2057,42 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or started by someone else" }
           ], "Only the user who started the move can see it.")}
+          ${endpointCard("POST", "/beneficiaries/bulk_checklists", "Start a Checklist for many Contacts at once", true, [
+            { name: "checklist_id", in: "body", type: "integer", required: true, desc: "The Checklist to start" },
+            { name: "project_id", in: "body", type: "integer", required: true, desc: "The Project it is started through: one that lets colleagues add it by hand" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "beneficiary_ids", in: "body", type: "integer[]", required: false, desc: "The Contacts, at most 500. Leave out to choose them with <code>filter_data</code>" },
+            { name: "filter_data", in: "body", type: "object", required: false, desc: "Manage Contacts filters choosing the Contacts" },
+            { name: "excluded_ids", in: "body", type: "integer[]", required: false, desc: "Contacts matching the filters to leave out" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Up to 50 Contacts, started straight away: <code>id</code>, <code>status</code>, <code>changed_count</code>, <code>skip_counts</code> and <code>summary</code>" },
+            { code: "202", cls: "response-2xx", desc: "More than 50 Contacts: started in the background. Poll <code>GET /beneficiaries/bulk_actions/{id}</code> with the <code>id</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "A Checklist or Project you can't start it through, more than 500 <code>beneficiary_ids</code>, or no <code>charity_id</code> when you belong to several organisations" }
+          ], "<strong>Add to › A Checklist</strong> for the Contacts selected on the Manage Contacts page. Each Contact is started as Add a Checklist on their profile does, and steps their records already prove done are ticked off. Contacts outside the Project are skipped (<code>skip_counts.not_in_project</code>), as are those you only have Headline Only Access to (<code>skip_counts.headline_only</code>). Contacts who already have the Checklist keep their progress. Organisation Editors and Reporters may use any open Project; others only Projects they are an Editor or Reporter of.")}
+          ${endpointCard("POST", "/beneficiaries/bulk_relationships", "Link many Contacts to one Contact with the same relationship", true, [
+            { name: "relationship_category_id", in: "body", type: "integer", required: true, desc: "One of the organisation's Relationship Categories (<code>GET /relationship_categories</code>)" },
+            { name: "related_contact_id", in: "body", type: "integer", required: true, desc: "The Contact everyone is linked to" },
+            { name: "related_contact_is", in: "body", type: "string", required: true, desc: "<code>parent</code> or <code>child</code>: which side of the category the related Contact takes. The selected Contacts take the other" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "beneficiary_ids", in: "body", type: "integer[]", required: false, desc: "The Contacts, at most 500. Leave out to choose them with <code>filter_data</code>" },
+            { name: "filter_data", in: "body", type: "object", required: false, desc: "Manage Contacts filters choosing the Contacts" },
+            { name: "excluded_ids", in: "body", type: "integer[]", required: false, desc: "Contacts matching the filters to leave out" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Up to 50 Contacts, linked straight away: <code>id</code>, <code>status</code>, <code>changed_count</code>, <code>skip_counts</code> and <code>summary</code>" },
+            { code: "202", cls: "response-2xx", desc: "More than 50 Contacts: linked in the background. Poll <code>GET /beneficiaries/bulk_actions/{id}</code> with the <code>id</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "Another organisation's category or Contact, an unknown side, more than 500 <code>beneficiary_ids</code>, or no <code>charity_id</code> when you belong to several organisations" }
+          ], "<strong>Add to › A relationship</strong> for the Contacts selected on the Manage Contacts page, e.g. making Oakfield School the School of every selected pupil. Each relationship is added as Add a Relationship on a Contact's profile does and appears on both Contacts' History. Skipped Contacts are counted in <code>skip_counts</code>: <code>already_linked</code> (they already have that relationship with that Contact), <code>same_contact</code>, <code>headline_only</code> and <code>not_allowed</code>.")}
+          ${endpointCard("GET", "/beneficiaries/bulk_actions/{id}", "Get the progress of a bulk action on Contacts", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The <code>id</code> returned by a bulk change, e.g. <code>POST /events/{id}/guests</code> with <code>filter_data</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>action_name</code> (e.g. add_to_event, move_through_projects), <code>status</code> (pending, running, completed, failed or undone), <code>processed_count</code> of <code>total_count</code>, <code>changed_count</code>, <code>skip_counts</code>, and <code>summary</code> once finished" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or started by someone else" }
+          ], "Works for any change to many Contacts at once. Only the user who started it can see it.")}
           ${endpointCard("POST", "/beneficiaries/bulk_groups", "Add many Contacts to Groups, or take them out of Groups", true, [
             { name: "add_ids", in: "body", type: "integer[]", required: false, desc: "Groups to add every Contact to, from <code>GET /groups</code>" },
             { name: "remove_ids", in: "body", type: "integer[]", required: false, desc: "Groups to take every Contact out of. Give at least one of <code>add_ids</code> and <code>remove_ids</code>, and never the same Group in both" },
@@ -1970,21 +2222,34 @@ function buildDocsPage() {
             { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" },
             { name: "last_synced_datetime", in: "query", type: "string", required: false, desc: "Only categories changed since then" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each category's <code>id</code>, <code>parent_title</code> and <code>child_title</code> (e.g. School and Pupil), in the paginated envelope" },
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each category's <code>id</code>, <code>parent_title</code> and <code>child_title</code> (e.g. School and Pupil), and <code>counts_as_household</code>, in the paginated envelope" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" }
           ], "The kinds of relationship Contacts can have with each other in the organisation. Any member of the organisation can list them.")}
           ${endpointCard("POST", "/relationship_categories", "Create a Relationship Category", true, [
             { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
             { name: "parent_title", in: "body", type: "string", required: true, desc: "The first side, e.g. Parent" },
-            { name: "child_title", in: "body", type: "string", required: true, desc: "The second side, e.g. Child" }
+            { name: "child_title", in: "body", type: "string", required: true, desc: "The second side, e.g. Child" },
+            { name: "counts_as_household", in: "body", type: "boolean", required: false, desc: "Whether Contacts linked by it count as one household. Default false" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "The category made: <code>id</code>, <code>parent_title</code>, <code>child_title</code>" },
+            { code: "201", cls: "response-2xx", desc: "The category made: <code>id</code>, <code>parent_title</code>, <code>child_title</code>, <code>counts_as_household</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "You aren't an organisation editor (Organisation Admin)" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "A title is missing, or the pair already exists in any case: <code>existing_id</code> is the one already there, to reuse" }
           ], "<strong>New Relationship Type</strong> on the organisation's Relationship Types page, e.g. Parent &amp; Child or Client &amp; Emergency Contact. A fixed Signup Page needs one to connect the people it signs up. List them first and reuse one that fits.")}
+          ${endpointCard("PATCH", "/relationship_categories/{id}", "Update a Relationship Category", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Relationship Category" },
+            { name: "parent_title", in: "body", type: "string", required: false, desc: "The new first side" },
+            { name: "child_title", in: "body", type: "string", required: false, desc: "The new second side" },
+            { name: "counts_as_household", in: "body", type: "boolean", required: false, desc: "Whether Contacts linked by it count as one household" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The category as changed: <code>id</code>, <code>parent_title</code>, <code>child_title</code>, <code>counts_as_household</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an organisation editor (Organisation Admin)" },
+            { code: "404", cls: "response-4xx", desc: "A category in an organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "A title is blank, or the new pair already exists" }
+          ], "<strong>Edit</strong> on the organisation's Relationship Types page. Tick <strong>Counts as a household</strong> for family relationships such as Parent &amp; Child: Contacts linked by them, directly or through other Contacts, are then counted as one household. Households are recalculated in the background within a few minutes.")}
           ${endpointCard("GET", "/audiences", "List the organisation's audiences", true, [
             { name: "charity_id", in: "query", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
             { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
@@ -2062,6 +2327,85 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Custom Tables -->
+      <section class="section" id="custom-tables">
+        <div class="section-eyebrow">Core resource</div>
+        <h2 class="section-title">Custom Tables</h2>
+        <div class="section-desc">
+          <p>A Custom Table is a saved column layout for the Contacts list on <strong>Manage Contacts</strong>: one row per Contact, with the columns an Organisation chooses (basic Contact fields, Bio Form questions, survey answers, progress trackers and relationships). A table belongs to its creator (<code>owner: User</code>, only they see it) or is shared with colleagues (<code>owner: Charity</code>): with everyone (<code>visibility: charity_colleagues</code>, Organisation editors only), with chosen colleagues (<code>individual_list</code>) or with chosen Teams (<code>specific_teams</code> and <code>team_ids</code>). A Team table is seen by the Teams' members and leaders, its creator and Organisation editors. Organisation editors may share with any of the Organisation's Teams; anyone else only with Teams they lead or belong to. Its creator, or an Organisation editor for a shared table, can change it. A table you can't see returns 404; one you can see but not change returns 403.</p>
+          <p><strong>Workflow:</strong> call <code>GET /custom_tables/available_columns</code> for the Organisation, pick columns from it, send them unchanged (in order) in <code>columns</code> on <code>POST /custom_tables</code>, then read values with <code>GET /custom_tables/{id}/rows</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/custom_tables", "List Custom Tables", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's tables" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" }
+          ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
+          ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "Organisation ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: groups, each with a <code>group</code> name and its <code>columns</code> (<code>class_name</code>, <code>field_name</code>, <code>field_id</code>, <code>display_name</code>)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your Organisations" }
+          ], "The columns the <b>Create a table</b> form offers, grouped the same way. Fields hidden from you by Field Visibility are left out.")}
+          ${endpointCard("GET", "/custom_tables/{id}", "Get a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ])}
+          ${endpointCard("GET", "/custom_tables/{id}/rows", "Read a page of a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" },
+            { name: "project_ids", type: "string", required: false, desc: "Comma-separated Project IDs: only Contacts in any of them" },
+            { name: "album_ids", type: "string", required: false, desc: "Comma-separated Album IDs you can see: only Contacts in their Projects" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Contacts per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>headers</code> (one per column) and <code>data</code>: a row per Contact with <code>contact_id</code>, <code>contact_name</code> and <code>values</code> in heading order, in the usual pagination envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Table or Album not found, or not visible to you" }
+          ], "The values Manage Contacts shows for the table, for the Contacts you can see, ordered by Contact ID. Bio Form extended table fields aren't included.")}
+          ${endpointCard("POST", "/custom_tables", "Create a Custom Table", true, [
+            { name: "custom_table[charity_id]", in: "body", type: "integer", required: true, desc: "Organisation ID" },
+            { name: "custom_table[name]", in: "body", type: "string", required: true, desc: "The table's title" },
+            { name: "custom_table[columns]", in: "body", type: "array", required: false, desc: "Columns from <code>available_columns</code>, in order; <code>display_name</code> is the heading" },
+            { name: "custom_table[owner]", in: "body", type: "string", required: false, desc: "<code>User</code> (default, only you) or <code>Charity</code> (shared with colleagues)" },
+            { name: "custom_table[visibility]", in: "body", type: "string", required: false, desc: "For a shared table: <code>charity_colleagues</code> (everyone; editors only), <code>individual_list</code> or <code>specific_teams</code>" },
+            { name: "custom_table[individual_list]", in: "body", type: "array", required: false, desc: "User IDs of the colleagues who see it, for <code>individual_list</code>" },
+            { name: "custom_table[team_ids]", in: "body", type: "array", required: false, desc: "Team IDs who see it, for <code>specific_teams</code> (at least one; Teams you belong to unless you are an Organisation editor)" },
+            { name: "custom_table[saved_filter_ids]", in: "body", type: "array", required: false, desc: "Saved Contacts filters you can edit, to offer as preset views in the table's Table menu" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Custom Table" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your Organisations" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: e.g. a column the Organisation doesn't offer, one hidden from you, sharing with everyone when you aren't an Organisation editor, or a Team you may not choose" }
+          ], "Creates the table as <b>Manage Contacts › Custom tables › Create a table</b> does. It shows on Manage Contacts straight away.")}
+          ${endpointCard("PATCH", "/custom_tables/{id}", "Change a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" },
+            { name: "custom_table", in: "body", type: "object", required: true, desc: "Any of <code>name</code>, <code>columns</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>saved_filter_ids</code> (saved Contacts filters you can edit, to offer as preset views; filters you can't edit keep their link, and <code>[]</code> removes every one you can edit)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the table but may not change it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Only what you send changes. <code>columns</code> replaces all the columns; a column the table already has is kept even if it could no longer be added.")}
+          ${endpointCard("DELETE", "/custom_tables/{id}", "Delete a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You can see the table but may not delete it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Deletes the table only; Contacts and their data are untouched.")}
+        </div>
+      </section>
+
       <!-- Cases -->
       <section class="section" id="cases">
         <div class="section-eyebrow">Core resource</div>
@@ -2097,6 +2441,55 @@ function buildDocsPage() {
           ${endpointCard("GET", "/projects_beneficiaries_cases", "List Project–Contact–Case associations", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" }
           ], [{ code: "200", cls: "response-2xx", desc: "Join table records" }])}
+        </div>
+      </section>
+
+      <!-- Audio Notes -->
+      <section class="section" id="audio-notes">
+        <div class="section-eyebrow">Core resource</div>
+        <h2 class="section-title">Audio Notes</h2>
+        <div class="section-desc">
+          <p>AI AudioNotes (CaseNotes in the API) are audio recordings of a conversation with one Contact (<code>note_type: case_note</code>) or of an Event session (<code>note_type: session_note</code>). Makerble transcribes and summarises each one, then writes a draft survey response from the summary for a colleague to check and save. These endpoints return the same Audio Notes the user sees on the <strong>Audio Notes</strong> page: every one in the Organisations they are an admin of and the Projects they are a Project Editor of, plus the ones they recorded themselves.</p>
+          <p><code>source</code> is <code>product</code> for a recording made in Makerble and <code>manual</code> for an attached audio file. <code>platform</code> is <code>desktop_web</code>, <code>mobile_web</code> or <code>api</code>, and null for notes made before it was recorded.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/case_notes", "List Audio Notes", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only Audio Notes in this Organisation" },
+            { name: "project_id", type: "integer", required: false, desc: "Only Audio Notes in this Project" },
+            { name: "beneficiary_id", type: "integer", required: false, desc: "Only CaseNotes about this Contact" },
+            { name: "event_id", type: "integer", required: false, desc: "Only SessionNotes about this Event" },
+            { name: "note_type", type: "string", required: false, desc: "<code>case_note</code> or <code>session_note</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [{ code: "200", cls: "response-2xx", desc: "Paginated list of Audio Notes, newest first" }])}
+          ${endpointCard("GET", "/case_notes/{id}", "Get an Audio Note", true, [
+            { name: "id", type: "integer", required: true, in: "path", desc: "Audio Note (CaseNote) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Audio Note with its <code>transcript</code> and <code>summary</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one the user may see" }
+          ])}
+          ${endpointCard("POST", "/case_notes", "Attach an audio file as a new Audio Note", true, [
+            { name: "charity_id", type: "integer", required: true, in: "form", desc: "An Organisation with AI AudioNotes turned on" },
+            { name: "project_id", type: "integer", required: true, in: "form", desc: "One of its running Projects the user is a member of" },
+            { name: "note_type", type: "string", required: true, in: "form", desc: "<code>case_note</code> or <code>session_note</code>" },
+            { name: "beneficiary_id", type: "integer", required: false, in: "form", desc: "Required for a <code>case_note</code>: a Contact in the Project the user may see" },
+            { name: "event_id", type: "integer", required: false, in: "form", desc: "Optional for a <code>session_note</code>: an Event in the Project the user manages or works on" },
+            { name: "audio_file", type: "file", required: true, in: "form", desc: "MP3, M4A, MP4, WAV, WEBM, OGG, OGA, AAC or FLAC, up to 200 MB" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "Created and queued for transcription" },
+            { code: "422", cls: "response-4xx", desc: "A choice is missing or not allowed, or the file is not supported audio" },
+            { code: "503", cls: "response-5xx", desc: "The file could not be stored; nothing was created" }
+          ], "Send as <code>multipart/form-data</code>, then poll <code>GET /case_notes/{id}</code> until <code>status</code> is <code>completed</code>.")}
+          ${endpointCard("DELETE", "/case_notes/{id}/recording", "Delete an Audio Note's recording", true, [
+            { name: "id", type: "integer", required: true, in: "path", desc: "Audio Note (CaseNote) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Audio Note, with <code>has_recording: false</code>" },
+            { code: "403", cls: "response-4xx", desc: "Only the Organisation's admins may delete a recording" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one the user may see" },
+            { code: "422", cls: "response-4xx", desc: "Still being transcribed" },
+            { code: "503", cls: "response-5xx", desc: "Could not be removed from storage; nothing changed" }
+          ], "Keeps the note, its transcript, summary and survey response. Cannot be undone.")}
         </div>
       </section>
 
@@ -2145,7 +2538,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/project_story_categories", "List Survey Campaigns", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" }
-          ], [{ code: "200", cls: "response-2xx", desc: "Surveys deployed to specific Projects" }])}
+          ], [{ code: "200", cls: "response-2xx", desc: "Surveys deployed to specific Projects, with their display settings (including hide_unanswered_questions and allow_respondent_finish_later)" }])}
           ${endpointCard("PATCH", "/project_story_categories/{id}", "Change a Survey Campaign's settings", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" },
             { name: "force_interval", in: "body", type: "boolean", required: true, desc: "\"Force colleagues to select an interval\": when true and the campaign has Waves, every story, survey invitation, shared link and automation for it must name an interval" }
@@ -2211,9 +2604,12 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/stories", "List all Stories", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" },
-            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_sync_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
-          ], [{ code: "200", cls: "response-2xx", desc: "Paginated list of Stories with custom fields and beneficiary IDs" }])}
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Stories with custom fields and beneficiary IDs" },
+            { code: "422", cls: "response-4xx", desc: "per_page is above 200" }
+          ])}
           ${endpointCard("GET", "/stories/{id}", "Get a single Story", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Story ID" }
           ], [
@@ -2234,17 +2630,146 @@ function buildDocsPage() {
           <br/><br/>Send <code>story.project_id</code>, <code>story.story_category_id</code> and <code>story.text</code>, plus optional <code>story.event_id</code>, <code>beneficiaries</code> (Contact IDs), <code>story_privacy</code> and <code>custom_fields</code>.
           <br/><br/>Allowed for the Project's editors, reporters and observers, the organisation's editors and reporters, and the workers and managers of <code>story.event_id</code> when that Event belongs to the Project. Anyone else gets <code>403</code>, as does a <code>story.charity_id</code> that isn't the Project's organisation.`)}
           ${endpointCard("GET", "/stories/story_category_response", "Get Stories with full survey response detail", true, [
-            { name: "story_category_id", type: "integer", required: false, desc: "Filter by Survey" },
-            { name: "project_ids[]", type: "integer", required: false, desc: "Filter by Project ID (repeat for multiple)" },
+            { name: "story_category_ids", type: "string", required: false, desc: "Filter by one or more Surveys. Accepts a JSON array, repeated story_category_ids[] params, a comma-separated list or a single ID. Only Surveys you can access are returned. story_category_id is accepted as an alias" },
+            { name: "project_ids", type: "string", required: false, desc: "Filter by one or more Project IDs. Same formats as story_category_ids" },
             { name: "start_date", type: "string", required: false, desc: "YYYY-MM-DD — stories on or after this date" },
             { name: "end_date", type: "string", required: false, desc: "YYYY-MM-DD — stories on or before this date" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Stories enriched with named Indicators, Changes, and Custom Field values — ideal for reporting" },
             { code: "403", cls: "response-4xx", desc: "<code>not_available_to_connected_apps</code>: called with an Organisation API key or a connected app" }
           ], `Not yet available with an Organisation <a href="#api-keys">API key</a> or a connected app: they get <code>403</code> with <code>not_available_to_connected_apps</code>. Call it with a person's <code>X-User-Email</code> and <code>X-User-Token</code>, or, with an API key, read the same answers from <code>GET /stories</code> (each Story's <code>story_indicator_beneficiaries</code>, <code>story_change_beneficiaries</code> and <code>custom_fields</code>, filtered on <code>story_category_id</code> and <code>project_id</code>) and look up question names with <code>GET /indicators</code> and <code>GET /scale_indicator_choices</code>.`)}
+          ${endpointCard("GET", "/stories/search", "Search Stories by keyword, Label or Outcome", true, [
+            { name: "query", in: "query", type: "string", required: false, desc: "Keywords or a phrase; word forms match" },
+            { name: "label_ids[]", in: "query", type: "integer[]", required: false, desc: "Only Stories carrying any of these Labels" },
+            { name: "outcome_id", in: "query", type: "integer", required: false, desc: "Only Stories carrying a Label linked to this Outcome" },
+            { name: "project_ids[]", in: "query", type: "integer[]", required: false, desc: "Only these projects; by default every project you can see" },
+            { name: "story_category_id", in: "query", type: "integer", required: false, desc: "Only Stories of this Survey" },
+            { name: "start_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "end_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 25" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each match's <code>story_id</code>, <code>story_category</code>, <code>project</code>, <code>created_at</code>, <code>labels</code> and <code>snippet</code>, in the paginated envelope, plus <code>total_count_capped</code> and <code>ignored_label_ids</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "None of query, label_ids or outcome_id, a date not in YYYY-MM-DD, or per_page over 25" }
+          ], "Give at least one of <code>query</code>, <code>label_ids</code> or <code>outcome_id</code>. Searches Story text and written Survey answers; snippets are up to 300 characters with Contacts' names replaced by <code>[name]</code>. With a query, results are ordered by relevance; without one, newest first. <code>total_count</code> stops at 1000.")}
+          ${endpointCard("GET", "/stories/search_labels", "List the Labels used on Stories, with counts", true, [
+            { name: "project_ids[]", in: "query", type: "integer[]", required: false, desc: "Only these projects; by default every project you can see" },
+            { name: "start_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "end_date", in: "query", type: "string", required: false, desc: "YYYY-MM-DD" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Label's <code>id</code>, <code>name</code>, <code>stories_in_scope</code> and linked <code>outcomes</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" }
+          ], "Only Labels that Stories in those projects and dates carry. Use the ids with <code>GET /stories/search</code>.")}
           ${endpointCard("GET", "/stories/{id}/attachments", "Get attachments for a Story", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Story ID" }
           ], [{ code: "200", cls: "response-2xx", desc: "Paginated media attachments" }])}
+        </div>
+      </section>
+
+      <section class="section" id="labels">
+        <div class="section-eyebrow">Surveys &amp; Stories</div>
+        <h2 class="section-title">Labels</h2>
+        <div class="section-desc">
+          <p>Labels (Story Labels) let an organisation code Stories and survey responses by theme, e.g. Housing or Improved confidence. You can list, create and edit the Labels of the organisations you belong to, and add them only to Stories you can see. Another organisation's Label, or a Story you can't see, returns 404.</p>
+          <p><code>privacy</code> is who may open the Label's page: <code>only_charity_colleagues</code> (default) or <code>everyone</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/labels", "List your organisations' Labels", true, [
+            { name: "charity_id", in: "query", type: "integer", required: false, desc: "Only this organisation's Labels" },
+            { name: "search", in: "query", type: "string", required: false, desc: "Part of the name, case-insensitive" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" },
+            { name: "last_synced_datetime", in: "query", type: "string", required: false, desc: "Only Labels changed since then" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Label's <code>id</code>, <code>name</code>, <code>color</code>, <code>charity_id</code>, <code>user_id</code> and <code>privacy</code>, by name, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "<code>per_page</code> over 200" }
+          ], "The Labels the Label popup on a Story offers.")}
+          ${endpointCard("POST", "/labels", "Create a Label", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation that owns the Label" },
+            { name: "name", in: "body", type: "string", required: true, desc: "The theme, at most 255 characters" },
+            { name: "color", in: "body", type: "string", required: false, desc: "Hex colour such as <code>#36ac9a</code>. Default <code>#3595d5</code>" },
+            { name: "privacy", in: "body", type: "string", required: false, desc: "<code>only_charity_colleagues</code> or <code>everyone</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Label" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: a blank or long name, a bad colour or privacy" }
+          ])}
+          ${endpointCard("PATCH", "/labels/{id}", "Change a Label", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "name", in: "body", type: "string", required: false, desc: "New name" },
+            { name: "color", in: "body", type: "string", required: false, desc: "New hex colour" },
+            { name: "privacy", in: "body", type: "string", required: false, desc: "<code>only_charity_colleagues</code> or <code>everyone</code>" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "Move it to another of your organisations" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Label" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Moving it to an organisation you aren't in" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" },
+            { code: "422", cls: "response-4xx", desc: "Invalid values" }
+          ], "Only the fields you send change.")}
+          ${endpointCard("GET", "/labels/{id}/stories", "List a Label's Stories", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Story's <code>id</code>, <code>actual_created_at</code>, <code>created_at</code> and <code>labelled_at</code>, newest first, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
+          ], "The Stories and survey responses with this Label that you can see: ids and dates only. Fetch one with <code>GET /stories/{id}</code>.")}
+          ${endpointCard("GET", "/labels/{label_id}/outcomes", "List the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Outcome's <code>id</code>, <code>title</code>, <code>project_count</code> and <code>editable</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" }
+          ], "Stories with the Label show under these Outcomes on the Results Canvas. <code>editable</code> is false for an Outcome you can't edit.")}
+          ${endpointCard("PUT", "/labels/{label_id}/outcomes", "Set the Outcomes a Label evidences", true, [
+            { name: "label_id", in: "path", type: "integer", required: true, desc: "The Label" },
+            { name: "outcome_ids", in: "body", type: "integer[]", required: true, desc: "Every Outcome the Label should evidence" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Outcomes" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' Labels" },
+            { code: "422", cls: "response-4xx", desc: "An Outcome you can't edit" }
+          ], "Replaces the links you may change; links to Outcomes you can't edit are kept.")}
+          ${endpointCard("GET", "/outcomes/{outcome_id}/labels", "List the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: your organisations' Labels, plus <code>editable</code> and <code>other_label_count</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" }
+          ])}
+          ${endpointCard("PUT", "/outcomes/{outcome_id}/labels", "Set the Labels that evidence an Outcome", true, [
+            { name: "outcome_id", in: "path", type: "integer", required: true, desc: "The Outcome" },
+            { name: "label_ids", in: "body", type: "integer[]", required: true, desc: "Every one of your Labels that should evidence it" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The linked Labels" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "An Outcome you can't edit" },
+            { code: "404", cls: "response-4xx", desc: "An Outcome you can't see" },
+            { code: "422", cls: "response-4xx", desc: "A Label that isn't your organisations'" }
+          ], "Other organisations' Labels on the Outcome are kept.")}
+          ${endpointCard("POST", "/stories/{story_id}/labels", "Add a Label to a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story or survey response" },
+            { name: "label_id", in: "body", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>story_id</code>, <code>label</code> and <code>label_ids</code> (your organisations' Labels now on the Story)" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A Story you can't see, or a Label that isn't your organisations'" },
+            { code: "422", cls: "response-4xx", desc: "No <code>label_id</code>" }
+          ], "Adding a Label the Story already has changes nothing.")}
+          ${endpointCard("DELETE", "/stories/{story_id}/labels", "Take a Label off a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story or survey response" },
+            { name: "label_id", in: "body", type: "integer", required: true, desc: "The Label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>story_id</code>, <code>label</code> and <code>label_ids</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A Story you can't see, or a Label that isn't your organisations'" },
+            { code: "422", cls: "response-4xx", desc: "No <code>label_id</code>" }
+          ])}
         </div>
       </section>
 
@@ -2525,18 +3050,64 @@ function buildDocsPage() {
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
             { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code> and any <code>by_interval</code> wording; a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
+            { code: "200", cls: "response-2xx", desc: "The item: a Survey's questions in order with the Metric, List or Field behind each, its <code>intervals</code>, any <code>by_interval</code> wording and its <code>outcomes</code> with how many other Metrics each adds to Projects using it (<code>other_metric_count</code>, <code>warning</code>); a Metric's type, default question, Unit, List and Outcomes; a List's choices; a form's fields; a framework's stages; a toolkit's contents" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
           ${endpointCard("GET", "/library/{item_type}/{id}/usage", "See where a library item is used", true, [
             { name: "item_type", in: "path", type: "string", required: true, desc: "The item's type, as returned by Search the library" },
-            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" }
+            { name: "id", in: "path", type: "integer", required: true, desc: "The item's id" },
+            { name: "project_id", in: "query", type: "integer", required: false, desc: "Also count the records in this one Project, e.g. the results a Metric has there before you take it off" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. Counts only" },
+            { code: "200", cls: "response-2xx", desc: "<code>projects</code> you can see and <code>other_projects_count</code>, <code>records_count</code> and <code>last_used_at</code>, <code>contained_in</code> (the Surveys, Forms, Outcomes, Frameworks, Metrics or Toolkits including it), <code>contained_in_count</code> and <code>in_use</code>. With <code>project_id</code>, also <code>in_project</code>: <code>id</code>, <code>name</code>, <code>records_count</code> and <code>last_used_at</code> in that Project. Counts only" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
             { code: "422", cls: "response-4xx", desc: "Unknown <code>item_type</code>" }
           ])}
+          ${endpointCard("POST", "/projects/{id}/remove_indicators", "Take Metrics off a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "indicator_ids", in: "body", type: "array", required: true, desc: "The Metrics (Indicators) to take off the Project" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>removed</code>: the Metrics' names; <code>outcomes_removed</code>: the Outcomes taken off because they add no Metric now" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics, e.g. as a Project Reporter" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or a Metric isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "No <code>indicator_ids</code>" }
+          ], "The same as Remove Metric on the Project's Set Targets page, for tidying its Impact Framework. Each Outcome on the Project that adds a removed Metric is narrowed to the Metrics it still adds, and one left with none is taken off. Recorded results are kept: putting a Metric back shows them again. Check a Metric's results there first with See where a library item is used and <code>project_id</code>.")}
+          ${endpointCard("POST", "/projects/{id}/split_outcome", "Split an Outcome on a Project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: true, desc: "The Outcome to split, on the Project" },
+            { name: "parts", in: "body", type: "array", required: true, desc: "2 to 10 new Outcomes, each <code>{title, description, stage, indicator_ids}</code>. Every Metric the Outcome adds on the Project goes in exactly one part; <code>stage</code> is an outcome stage and defaults to the Outcome's" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>data</code>: the new Outcomes' <code>id</code> and <code>title</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's metrics" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the Outcome isn't on it" },
+            { code: "422", cls: "response-4xx", desc: "The parts can't be made, e.g. a Metric in no part or a title the organisation already has; nothing changes" }
+          ], "Swaps an oversized or catch-all Outcome for smaller new Outcomes linked to the same Metrics (not copies), on this Project only, so its past results and targets keep counting. The new Outcomes are made in your organisation's library; the big Outcome itself is left as it is.")}
+          ${endpointCard("POST", "/projects/{id}/move_entry", "Move an entry to another stage of a Project's Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "An outcome stage for an Outcome (<code>Short-term outcomes</code>, <code>Medium-term outcomes</code>, <code>Long-term outcomes</code>), an output stage for an Activity tracker (<code>Activity outputs</code>, <code>Participation outputs</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, and <code>before</code> and <code>after</code>: the old and new stage names" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Project's Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "The Project isn't in your organisations, or the entry isn't in its framework" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "As moving it on Edit Theory of Change. Results don't change.")}
+          ${endpointCard("POST", "/impact_frameworks/{id}/move_entry", "Move an entry to another stage of an Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template) id" },
+            { name: "outcome_id", in: "body", type: "integer", required: false, desc: "The Outcome to move" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "Or the Activity tracker (Change) to move" },
+            { name: "stage", in: "body", type: "string", required: true, desc: "As for a Project's Impact Framework" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>moved</code>, <code>before</code> and <code>after</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can't edit this Impact Framework" },
+            { code: "404", cls: "response-4xx", desc: "Not found, not visible to you, or the entry isn't in it" },
+            { code: "422", cls: "response-4xx", desc: "The wrong kind of stage, or it is already there" }
+          ], "An Impact Framework used by Projects is shared: check See where a library item is used first.")}
           ${endpointCard("POST", "/lists", "Create a List", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Agree - Disagree</code>" },
@@ -2631,7 +3202,7 @@ function buildDocsPage() {
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: show it to every organisation and approve its new Metrics and Lists" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code> and questions in order (each with any <code>by_interval</code> wording), plus <code>approved</code>" },
+            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the Survey as Get a library item shows it, with its <code>intervals</code>, questions in order (each with any <code>by_interval</code> wording) and <code>outcomes</code> (each Outcome's <code>other_metric_count</code> and <code>warning</code>), plus <code>approved</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You may not create Surveys, as in the Makerble app" },
             { code: "404", cls: "response-4xx", desc: "The organisation, or an id in a question, isn't one you can use; the error names the question" },
@@ -2646,7 +3217,7 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "404", cls: "response-4xx", desc: "The Survey, or a Project, isn't one you can use; the error names it. Nothing is added" },
             { code: "422", cls: "response-4xx", desc: "No <code>project_ids</code>, or a Project is closed or its Project Category doesn't allow other Surveys. Nothing is added" }
-          ], "The same as Add survey to project(s) on a Survey's page.")}
+          ], "The same as Add survey to project(s) on a Survey's page. When the Survey has Shared Intervals in a Project's organisation, shared waves are turned on automatically for that Project's survey campaign.")}
           ${endpointCard("PATCH", "/surveys/{id}", "Change a Survey", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
             { name: "name", in: "body", type: "string", required: false, desc: "A new name; one your organisation already uses for another Survey is 422" },
@@ -2663,7 +3234,7 @@ function buildDocsPage() {
             { name: "changes", in: "body", type: "array", required: true, desc: "In order, each applied to the questions as the changes before it left them. Each has an <code>action</code>: <code>add</code> (<code>question</code>, optional <code>number</code>), <code>remove</code> (<code>number</code>), <code>replace</code> (<code>number</code>, <code>question</code>) or <code>move</code> (<code>number</code>, <code>to</code>). A <code>question</code> is as in Create a Survey with its questions" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order" },
+            { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order and <code>outcomes</code> saying how many other Metrics each Outcome adds to Projects using it" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You can see it but may not change it, e.g. another organisation's public item" },
             { code: "404", cls: "response-4xx", desc: "Not one you can see" },
@@ -2699,18 +3270,20 @@ function buildDocsPage() {
           ${endpointCard("POST", "/impact_frameworks", "Create an Impact Framework with its entries", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Youth employment</code>" },
-            { name: "entries", in: "body", type: "array", required: true, desc: "In order. Each has a <code>stage</code> and exactly one of <code>activity_tracker_id</code> or <code>new_activity_tracker</code> {name, category} (Activity or Participation outputs), or <code>outcome_id</code> or <code>new_outcome</code> {title} (Short-, Medium- or Long-term outcomes). An Outcome entry can add <code>new_metrics</code>. At most 50 entries and new Metrics together" },
+            { name: "entries", in: "body", type: "array", required: true, desc: "In order. Each has a <code>stage</code> and exactly one of <code>activity_tracker_id</code> or <code>new_activity_tracker</code> {name, category} (Activity or Participation outputs), or <code>outcome_id</code> or <code>new_outcome</code> {title} (Short-, Medium- or Long-term outcomes). An Outcome entry can add <code>new_metrics</code>, and <code>indicator_ids</code> of existing Metrics: only those of a reused Outcome's Metrics are taken, or they are linked to a new Outcome without being copied. Any stage can also take <code>cohort_tracker_id</code>, <code>workflow_tracker_id</code> or <code>formula_tracker_id</code> (your organisation's own), or <code>new_cohort_tracker</code>, <code>new_workflow_tracker</code> or <code>new_formula_tracker</code> with the fields of its create endpoint. A new formula can use another entry by number, <code>{kind: \"tracker\", entry: 2}</code>; a formula that uses itself is refused. At most 50 entries, new Metrics and filtered versions together" },
+            { name: "project_id", in: "body", type: "integer", required: false, desc: "With <code>filtered_versions</code>: one of the organisation's projects whose metrics you can edit. The framework is added to it" },
+            { name: "filtered_versions", in: "body", type: "array", required: false, desc: "Filtered versions made on that project, each with <code>display_name</code>, <code>response_criteria</code> and <code>contact_criteria</code>, and the metric it filters: <code>entry</code> (an Activity tracker entry, or with <code>new_metric</code> the nth new Metric of an Outcome entry), or <code>parent_type</code> and <code>parent_id</code>" },
             { name: "description / color / causes / department", in: "body", type: "string", required: false, desc: "Shown with the framework and used by the Explore filters" },
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: share it in the public library and approve its new items" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the framework as Get a library item shows it, by stage, plus <code>approved</code>" },
+            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the framework as Get a library item shows it, by stage (each with its <code>outcomes</code>, <code>activity_trackers</code>, <code>metrics</code>, <code>cohort_trackers</code>, <code>workflow_trackers</code> and <code>formula_trackers</code>), plus <code>approved</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You may not create Impact Frameworks, trackers, Outcomes or Metrics, as in the Makerble app" },
             { code: "404", cls: "response-4xx", desc: "The organisation, or an id in an entry, isn't one you can use; the error names the entry" },
             { code: "409", cls: "response-4xx", desc: "Nothing created: <code>duplicates</code> lists items you can reuse instead of the new ones, each with its <code>entry</code>" },
-            { code: "422", cls: "response-4xx", desc: "Invalid input (e.g. an Outcome in an Activity stage); nothing is created and the error names the entry" }
-          ], "An Impact Framework (Template). Reuse trackers and Outcomes by id, and define only what's missing.")}
+            { code: "422", cls: "response-4xx", desc: "Invalid input (e.g. an Outcome in an Activity stage, a formula that uses itself, or a criteria key no Contact filter reads); nothing is created and the error names the entry or filtered version" }
+          ], "An Impact Framework (Template). Reuse trackers and Outcomes by id, and define only what's missing. Criteria use the Contacts page's Filters keys: <code>{\"attendance_rate\": {\"change_id\": \"412\", \"from\": \"80\", \"to\": \"100\"}}</code> for attending 80% of sessions or more, <code>{\"changes_hash\": {\"412\": {\"min\": \"10\"}}}</code> for at least 10.")}
           ${endpointCard("POST", "/impact_frameworks/{id}/copy", "Copy an Impact Framework", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template) to copy: your own, one of an organisation you belong to, the Theory of Change of a project you edit, or an approved ImpactStore framework" }
           ], [
@@ -2751,6 +3324,55 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A project or album you can't see, or an Impact Framework its canvas doesn't offer you" },
             { code: "422", cls: "response-4xx", desc: "Neither project_id nor album_id was given" }
           ], "The list behind the Results Canvas's \"metrics aren't shown\" popup. Add a metric with Add a metric to a destination (destination <code>projects</code>).")}
+          ${endpointCard("GET", "/impact_frameworks/{id}/measurement_plan", "Get an Impact Framework's Measurement Plan", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template): one you can view" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Rows per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> {id, name, project_id (null for a framework), can_edit} and the paged rows in <code>data</code>, in the framework's order. Each row has <code>metric</code> {type, id, name}, <code>stage</code> {id, name}, <code>outcome</code> {id, title} (null except for an Indicator), <code>kind</code> (<code>count</code>, <code>achievement</code>, <code>scale</code>, <code>quantity</code>, <code>indicator</code> or <code>tracker</code>), <code>description</code> (why it is measured), <code>frequency</code>, <code>custom_frequency</code>, <code>methods</code> (each with <code>type</code> <code>survey</code>, <code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code> or <code>integration</code>, and <code>survey</code> {id, name} for a Survey) <code>assignees</code> (always empty on a framework) and <code>requirements</code>, the funder Requirements the metric answers, each with <code>id</code>, <code>reference</code>, <code>wording</code>, <code>label</code> (e.g. \"Comic Relief KPI 3\") and <code>requirement_set</code> {id, name, recipient}; empty when there are none, and read-only here (change them with the Requirement Sets endpoints)" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "No Impact Framework with that id that you can view" }
+          ], "What the framework page's Measurement plan view shows: for each metric, why it is measured, how it is collected and how often. A metric can sit on many frameworks, so the plan belongs to the framework, not the metric. For a project's Theory of Change, use Get a project's Measurement Plan.")}
+          ${endpointCard("PATCH", "/impact_frameworks/{id}/measurement_plan", "Change a metric on an Impact Framework's Measurement Plan", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template)" },
+            { name: "metric_type", in: "body", type: "string", required: true, desc: "<code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", in: "body", type: "integer", required: true, desc: "The metric's id, as in the plan's <code>metric.id</code>" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Why the framework measures the metric (at most 2,000 characters). Empty clears it" },
+            { name: "frequency", in: "body", type: "string", required: false, desc: "<code>every_occasion</code>, <code>start_and_end</code>, <code>start</code>, <code>end</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>yearly</code> or <code>custom</code>. Empty clears it" },
+            { name: "custom_frequency", in: "body", type: "string", required: false, desc: "The frequency in your own words; required when <code>frequency</code> is <code>custom</code>" },
+            { name: "methods", in: "body", type: "object", required: false, desc: "Replaces how the metric is collected: <code>survey_ids</code> (Surveys that already ask about the metric and are yours, your organisation's or already chosen) and <code>types</code> (<code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code>, <code>integration</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> and <code>data</code>: the metric's row as it now stands" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can read the plan but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "No Impact Framework with that id that you can view, or no metric with that <code>metric_type</code> and <code>metric_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Invalid input, e.g. a Survey that doesn't ask about the metric, a tracker with a Survey, or <code>assignee_user_ids</code> (colleagues are assigned on each project's plan). Nothing is saved" }
+          ], "Give only the parts to change; the others stay as they are. All of them are saved, or none. To add the metric to a Survey first, use <a href=\"#add-metric-to\">Add metric to</a>. You need to be the framework's creator or an Organisation Editor of its organisation.")}
+          ${endpointCard("GET", "/projects/{project_id}/measurement_plan", "Get a project's Measurement Plan", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The project: one you are on, or in the organisation of" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Rows per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The same as Get an Impact Framework's Measurement Plan, with <code>impact_framework.project_id</code> set and each row's <code>assignees</code> {id, name}: who measures the metric" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "A project you aren't on and whose organisation you aren't in" }
+          ], "The Measurement Plan of the project's Theory of Change, the Impact Framework that holds the project's own metrics. It is what the project's Results Canvas shows in its Measurement plan view.")}
+          ${endpointCard("PATCH", "/projects/{project_id}/measurement_plan", "Change a metric on a project's Measurement Plan", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The project" },
+            { name: "metric_type", in: "body", type: "string", required: true, desc: "<code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", in: "body", type: "integer", required: true, desc: "The metric's id, as in the plan's <code>metric.id</code>" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Why the project measures the metric (at most 2,000 characters). Empty clears it" },
+            { name: "frequency", in: "body", type: "string", required: false, desc: "<code>every_occasion</code>, <code>start_and_end</code>, <code>start</code>, <code>end</code>, <code>weekly</code>, <code>monthly</code>, <code>quarterly</code>, <code>yearly</code> or <code>custom</code>. Empty clears it" },
+            { name: "custom_frequency", in: "body", type: "string", required: false, desc: "The frequency in your own words; required when <code>frequency</code> is <code>custom</code>" },
+            { name: "methods", in: "body", type: "object", required: false, desc: "Replaces how the metric is collected: <code>survey_ids</code> (Surveys that already ask about the metric and are yours, your organisation's, the project's or already chosen) and <code>types</code> (<code>timeline</code>, <code>event_register</code>, <code>spreadsheet</code>, <code>integration</code>)" },
+            { name: "assignee_user_ids", in: "body", type: "array", required: false, desc: "Replaces who measures the metric, from the project's editors and reporters" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>impact_framework</code> and <code>data</code>: the metric's row as it now stands" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You can read the plan but not edit it" },
+            { code: "404", cls: "response-4xx", desc: "A project you can't see, or no metric with that <code>metric_type</code> and <code>metric_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Invalid input, e.g. a Survey that doesn't ask about the metric, a tracker with a Survey, or someone who isn't one of the project's editors or reporters. Nothing is saved" }
+          ], "Give only the parts to change; the others stay as they are. All of them are saved, or none. A reporter assigned or unassigned here is assigned or unassigned on the project's Assign Metrics page too, so an unassigned reporter can no longer record that metric. You need to be a Project Editor of the project or an Organisation Editor of its organisation.")}
         </div>
       </section>
 
@@ -2806,6 +3428,586 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The Survey's fields as above plus <code>sections</code>, each with its <code>title</code> (null before the first section header) and its <code>questions</code> in order" },
             { code: "404", cls: "response-4xx", desc: "Not listed on Explore Surveys (unpublished, unapproved or without a description)" }
           ], "To use a Survey, add it to a project in Makerble with Add to a project on Explore Surveys.")}
+        </div>
+      </section>
+
+      <!-- Explore Report Templates -->
+      <section class="section" id="explore-report-templates">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Explore Report Templates</h2>
+        <div class="section-desc">
+          <p>Explore Report Templates lists the Report Templates in the Makerble&reg; ImpactStore&trade;: funder reports, trustee updates, contract monitoring returns and other reports, each set out as the questions to answer. The API gives the same search, filters, counts and sort as the Explore Report Templates page. Every caller sees the same Report Templates; only <code>yours</code> and <code>in_your_library</code> depend on your organisations.</p>
+          <p>Filters take option keys, as arrays (<code>theme[]=community</code>) or comma-separated (<code>theme=community,governance</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/report_templates", "Explore Report Templates", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Report Template's name or description, or who it's for or its theme" },
+            { name: "recipient", type: "string", required: false, desc: "Who it's for: <code>funder</code>, <code>trustees</code>, <code>local_authority</code> (Commissioner or contract), <code>corporate_partner</code>, <code>internal</code>" },
+            { name: "theme", type: "string", required: false, desc: "<code>children_and_young_people</code>, <code>community</code>, <code>employment</code>, <code>governance</code>, <code>health_and_wellbeing</code>, <code>volunteering</code>" },
+            { name: "output", type: "string", required: false, desc: "Answer formats any of its questions ask for: <code>narrative</code>, <code>number</code>, <code>chart</code>, <code>table</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (in the most organisations' libraries first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Report Templates per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Report Templates updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Report Templates with <code>id</code>, <code>slug</code>, <code>name</code>, <code>description</code>, <code>recipient</code>, <code>theme</code>, <code>question_count</code>, <code>answer_formats</code>, <code>shared_by</code>, <code>libraries_count</code> (organisations with it in their library), <code>yours</code> and <code>in_your_library</code>, plus <code>facets</code>: each filter's options with how many Report Templates each would return given the other filters" }
+          ])}
+          ${endpointCard("GET", "/explore/report_templates/{id}", "Preview an Explore Report Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report Template's id from Explore Report Templates" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Report Template's fields as above plus <code>questions</code>, each with its <code>title</code> and the <code>answer_formats</code> it asks for, in order" },
+            { code: "404", cls: "response-4xx", desc: "Not in the ImpactStore" }
+          ], "To use a Report Template, add it to your organisation's library in Makerble with Add to your library on Explore Report Templates.")}
+        </div>
+      </section>
+
+      <!-- Report Templates (CP-9390) -->
+      <section class="section" id="report-templates">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Report Templates</h2>
+        <div class="section-desc">
+          <p>A Report Template is the list of questions a report has to answer, for Makerble&reg; ReportMaker&trade;. Each question says what kind of answer it needs in <code>expected_output_types</code>: any of <code>narrative</code>, <code>number</code>, <code>chart</code>, <code>table</code> and <code>makerble_data</code>.</p>
+          <p><code>output_settings</code> holds each output's settings: <code>word_limit</code> for a Narrative the recipient limits (e.g. "max 250 words"), and for a Table, <code>table</code> with <code>columns</code> (each a <code>heading</code> and a <code>type</code> of <code>text</code> or <code>number</code>), <code>row_mode</code> (<code>reporter_adds</code> or <code>fixed</code>) and, for fixed rows, <code>fixed_row_labels</code>. With fixed rows the first column holds the labels.</p>
+          <p><code>makerble_data</code> is a <strong>Makerble data block</strong>: figures each Report fills from its own data (its timeframe, projects and albums, and Exclusive Focus) instead of someone typing them in. Its settings are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code> or <code>sessions_and_attendance</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "made_for_single_report", type: "boolean", required: false, desc: "true for only the templates ReportMaker made for a single report, false to leave them out (as Manage Report Templates does by default)" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Report Templates per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Report Templates updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The organisation's own and library Report Templates, each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>description</code>, <code>recipient_type</code>, <code>theme</code>, <code>created_for_report_id</code> (the Report it was made for, when made for a single report), <code>updated_at</code> and <code>questions</code> (<code>id</code>, <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>position</code>, <code>expected_output_types</code>, <code>output_settings</code>)" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't see Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
+          ])}
+          ${endpointCard("GET", "/report_templates/{id}", "Get a Report Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report Template" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Report Template as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/report_templates", "Create a Report Template", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. the funder and the report name" },
+            { name: "description", in: "body", type: "string", required: false, desc: "Who the report is for and when it's used" },
+            { name: "recipient_type", in: "body", type: "string", required: false, desc: "<code>funder</code>, <code>trustees</code>, <code>local_authority</code>, <code>corporate_partner</code> or <code>internal</code>" },
+            { name: "theme", in: "body", type: "string", required: false, desc: "<code>children_and_young_people</code>, <code>community</code>, <code>employment</code>, <code>governance</code>, <code>health_and_wellbeing</code> or <code>volunteering</code>" },
+            { name: "questions", in: "body", type: "array", required: false, desc: "In order, each with <code>question_title</code>, <code>guidance_notes</code>, <code>nuance</code>, <code>expected_output_types</code> and <code>output_settings</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new Report Template, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't create Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the question, e.g. <code>Question 1: Table needs at least one column</code>" }
+          ])}
+          ${endpointCard("PATCH", "/report_templates/{id}", "Change a Report Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report Template" },
+            { name: "questions", in: "body", type: "array", required: false, desc: "Give an existing question's <code>id</code> to change it; questions without one are added; <code>{id, _destroy: true}</code> removes one" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Report Template, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin, or it is approved for the ImpactStore" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are.")}
+          ${endpointCard("GET", "/report_data_presets", "List the Makerble data block presets", true, [], [
+            { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Reporting Cycles (CP-8227) -->
+      <section class="section" id="reporting-cycles">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Reporting Cycles</h2>
+        <div class="section-desc">
+          <p>A Reporting Cycle is a series of reports owed to one recipient, e.g. quarterly to Comic Relief. Each <strong>Deadline</strong> is one report owed: which Report Template it answers, which projects and albums it covers (its Work to include), which timeframe, and when it is due.</p>
+          <p>Every id must belong to the organisation: <code>editor_ids</code> and <code>reporter_ids</code> are its users, <code>project_ids</code> its projects you can view, <code>album_ids</code> its albums, and <code>report_template_id</code> a Report Template it can use. Dates are <code>YYYY-MM-DD</code>, and a Deadline's <code>timeframe_from</code> must be on or before its <code>timeframe_to</code>. Deleting a cycle is only on its page.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/reporting_cycles", "List Reporting Cycles", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this organisation's cycles; leave out for every organisation you belong to" },
+            { name: "q", type: "string", required: false, desc: "Words in the name or the recipient" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Cycles per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only cycles updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The cycles you can see (all of an organisation for an Organisation Admin, otherwise those you are an Editor or Reporter of), each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>recipient</code>, <code>editor_ids</code>, <code>reporter_ids</code>, <code>deadline_count</code>, <code>next_deadline</code> and <code>updated_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "No such organisation" }
+          ])}
+          ${endpointCard("GET", "/reporting_cycles/{id}", "Get a Reporting Cycle", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Reporting Cycle" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "In <code>data</code>: <code>name</code>, <code>recipient</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editors</code>, <code>reporters</code> and <code>deadlines</code> in due order, each with <code>report_template</code>, <code>timeframe_from</code>, <code>timeframe_to</code>, <code>submission_deadline</code>, <code>projects</code>, <code>albums</code>, <code>exclusive_focus_filter_data</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editors</code> and <code>reporters</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/reporting_cycles", "Create a Reporting Cycle", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. <code>Comic Relief 2027</code>" },
+            { name: "recipient", in: "body", type: "string", required: false, desc: "Who the reports go to" },
+            { name: "reporting_guidance", in: "body", type: "string", required: false, desc: "What every report should cover" },
+            { name: "nuance", in: "body", type: "string", required: false, desc: "What the people writing the reports should bear in mind" },
+            { name: "editor_ids", in: "body", type: "array", required: false, desc: "Colleagues who may change the cycle" },
+            { name: "reporter_ids", in: "body", type: "array", required: false, desc: "Colleagues who contribute to its reports" },
+            { name: "deadlines", in: "body", type: "array", required: false, desc: "Each with <code>name</code>, <code>report_template_id</code>, <code>timeframe_from</code>, <code>timeframe_to</code>, <code>submission_deadline</code>, <code>project_ids</code>, <code>album_ids</code>, <code>exclusive_focus_filter_data</code>, <code>reporting_guidance</code>, <code>nuance</code>, <code>editor_ids</code> and <code>reporter_ids</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new Reporting Cycle, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't an Organisation Admin of" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the Deadline, e.g. <code>Deadline \"Q1\": Timeframe from must be on or before timeframe to</code>" }
+          ])}
+          ${endpointCard("PATCH", "/reporting_cycles/{id}", "Change a Reporting Cycle", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Reporting Cycle" },
+            { name: "deadlines", in: "body", type: "array", required: false, desc: "Give an existing Deadline's <code>id</code> to change it; Deadlines without one are added; <code>{id, _destroy: true}</code> removes one; Deadlines not listed are kept" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Reporting Cycle, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or an Editor of the cycle" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are. <code>editor_ids</code> and <code>reporter_ids</code>, when given, replace the list.")}
+        </div>
+      </section>
+
+      <!-- Requirement Sets (CP-9404) -->
+      <section class="section" id="requirement-sets">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Requirement Sets</h2>
+        <div class="section-desc">
+          <p>A Requirement Set holds a funder's reporting requirements for a programme: one recipient (e.g. Comic Relief) and one or more albums and/or projects. Each Requirement is one thing the funder asks for, e.g. "KPI 3: number of young people completing the programme", linked to the metrics (trackers) that answer it. A Requirement with no metrics is <strong>Not covered</strong>.</p>
+          <p>A metric is <code>{type, id}</code> with type <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FormulaTracker</code> or <code>FilteredMetric</code>. <code>answer_shape</code> is one of <code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code> or <code>quote</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/requirement_sets", "List an organisation's Requirement Sets", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "recipient", type: "string", required: false, desc: "Only sets for this recipient, whatever its case and spacing" },
+            { name: "project_id", type: "integer", required: false, desc: "Only sets covering this project, directly or through an album" },
+            { name: "album_id", type: "integer", required: false, desc: "Only sets covering this album" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Sets per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only sets updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each set's <code>id</code>, <code>name</code>, <code>recipient</code>, <code>source_name</code>, <code>source_url</code>, <code>reporting_cycle_id</code>, <code>project_ids</code>, <code>album_ids</code>, <code>requirements_count</code>, <code>covered_count</code> and <code>requirements</code> (<code>id</code>, <code>reference</code>, <code>wording</code>, <code>answer_shape</code>, <code>answer_format</code>, <code>answer_preset</code>, <code>recommended_source</code>, <code>word_limit</code>, <code>covered</code>, <code>metrics</code>)" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't see Report Templates in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
+          ])}
+          ${endpointCard("GET", "/requirement_sets/{id}", "Get a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The set as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("POST", "/requirement_sets", "Create a Requirement Set", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "name", in: "body", type: "string", required: true, desc: "e.g. Comic Relief 2027 grant" },
+            { name: "recipient", in: "body", type: "string", required: true, desc: "Who the requirements are for" },
+            { name: "source_name", in: "body", type: "string", required: false, desc: "The document they came from" },
+            { name: "source_url", in: "body", type: "string", required: false, desc: "Link to the original (http or https)" },
+            { name: "project_ids", in: "body", type: "array", required: false, desc: "Projects covered; with <code>album_ids</code>, at least one" },
+            { name: "album_ids", in: "body", type: "array", required: false, desc: "Albums covered" },
+            { name: "requirements", in: "body", type: "array", required: false, desc: "In order, each with <code>reference</code>, <code>wording</code>, <code>answer_shape</code>, <code>answer_format</code>, <code>answer_preset</code>, <code>recommended_source</code>, <code>word_limit</code> and <code>metrics</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new set, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you can't create sets in" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> naming the requirement, e.g. <code>KPI 2: Answer shape is not included in the list</code>" }
+          ])}
+          ${endpointCard("PATCH", "/requirement_sets/{id}", "Change a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" },
+            { name: "requirements", in: "body", type: "array", required: false, desc: "The full list in order: give an existing requirement's <code>id</code> to keep it; any left out are removed" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed set, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
+          ], "Fields left out stay as they are. Giving <code>project_ids</code> or <code>album_ids</code> replaces the whole scope.")}
+          ${endpointCard("DELETE", "/requirement_sets/{id}", "Delete a Requirement Set", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Requirement Set" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted, with its requirements and links" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("GET", "/reports/{report_id}/requirements", "Get the reporting requirements for a Report", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>recipient</code>, <code>match</code> (<code>exact</code>, <code>narrowest</code>, <code>candidates</code> or <code>none</code>), <code>conflicting</code> (two or more sets qualify equally; none is picked) and <code>requirement_sets</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or a Report you can't see" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Report answers (CP-9390) -->
+      <section class="section" id="report-answers">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Report answers</h2>
+        <div class="section-desc">
+          <p>A Report's answers (Report Contents), one per question of its Report Template, as Write the Content shows them. A Table answer is <code>table_rows</code>: one array of cells per row, in the order of the template's columns.</p>
+          <p>A question with a Makerble data block also has <code>data_status</code> (<code>empty</code>, <code>queued</code>, <code>filling</code>, <code>filled</code> or <code>failed</code>), <code>data_block</code> (its figures, frozen as they were taken until it is refreshed: <code>columns</code>, <code>rows</code>, <code>notes</code>, <code>missing_metrics</code> and, for a chart, <code>chart</code>; or <code>error</code>), <code>data_taken_at</code>, <code>data_scope</code>, <code>data_scope_changed</code>, <code>data_settings</code> (this Report's own metrics) and <code>written_against_data_at</code>. A figure about fewer than 5 Contacts is <code>"&lt;5"</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/reports/{report_id}/contents", "List a Report's answers", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Answers per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code> and <code>updated_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see" }
+          ])}
+          ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}", "Get a Report's answer to one question", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The answer as above, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" }
+          ])}
+          ${endpointCard("PATCH", "/reports/{report_id}/contents/{question_id}", "Write a Report's answer to one question", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" },
+            { name: "narrative_content", in: "body", type: "string", required: false, desc: "HTML, as the rich text editor saves it" },
+            { name: "number_content", in: "body", type: "number", required: false, desc: "The figure" },
+            { name: "table_rows", in: "body", type: "array", required: false, desc: "Replaces the whole table. Cells beyond the columns and empty rows are dropped; a Number column's cells must be numbers; with fixed rows the first cell of each row is the template's label" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The saved answer, in <code>data</code>. A Narrative over its word limit is saved, with <code>words_over_limit</code> saying by how much" },
+            { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. <code>Row 1: Target must be a number</code>" }
+          ])}
+          ${endpointCard("POST", "/reports/{report_id}/contents/{question_id}/refresh_data", "Fill or refresh a Makerble data block", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template with a Makerble data block" },
+            { name: "metrics", in: "body", type: "array", required: false, desc: "This Report's own metrics, e.g. <code>[\"Change:12\"]</code>, when its template's aren't the organisation's (<code>data_block.missing_metrics</code>). The template is unchanged" }
+          ], [
+            { code: "202", cls: "response-2xx", desc: "The fill is queued: the answer, in <code>data</code>, with <code>data_status</code> <code>queued</code>. Read it again until it is <code>filled</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "A question with no Makerble data block, or <code>metrics</code> that name none" }
+          ], "Fill from data / Refresh from data on Write the Content. The figures are taken in the background and stay frozen until refreshed again.")}
+        </div>
+      </section>
+
+      <!-- Explore Forms -->
+      <section class="section" id="explore-forms">
+        <div class="section-eyebrow">Forms and surveys</div>
+        <h2 class="section-title">Explore Forms</h2>
+        <div class="section-desc">
+          <p>Explore Forms lists the forms published to the Makerble&reg; ImpactStore&trade; and approved by Makerble: Contact Forms (bio forms), Case Forms, Custom Forms for Contacts, Event Forms and Project Forms. The API gives the same search, filters, counts and sort as the Explore Forms page. Every caller sees the same forms; only <code>yours</code> depends on your organisations.</p>
+          <p>Each form's <code>id</code> is a key naming its type and number, such as <code>contact-4</code> or <code>case-5</code>. Filters take option keys, as arrays (<code>type[]=case_form</code>) or comma-separated (<code>type=case_form,event_form</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/forms", "Explore Forms", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the form's name, or a Contact Form's description" },
+            { name: "type", type: "string", required: false, desc: "Type of form: <code>contact_form</code>, <code>case_form</code>, <code>custom_contact_form</code>, <code>event_form</code>, <code>project_form</code>" },
+            { name: "theme", type: "string", required: false, desc: "<code>referral_and_intake</code>, <code>equality_monitoring</code>, <code>safeguarding</code>, <code>events</code>, <code>project_information</code>" },
+            { name: "fields", type: "string", required: false, desc: "Number of fields: <code>up_to_10</code>, <code>11_to_25</code>, <code>over_25</code>" },
+            { name: "includes", type: "string", required: false, desc: "<code>consent</code> (a consent question), <code>standard_dropdowns</code> (Dropdowns from the ImpactStore), <code>address</code> (an address or postcode field)" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Referral</code>, <code>Equality monitoring</code>, <code>Safeguarding</code>, <code>Registration</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (used by the most organisations first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Forms per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only forms updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Forms with <code>id</code>, <code>name</code>, <code>type</code>, <code>field_count</code>, <code>uses_standard_dropdowns</code>, <code>themes</code>, <code>shared_by</code>, <code>used_by_count</code>, <code>yours</code> and <code>public_url</code> (Contact Forms and Case Forms), plus <code>facets</code>: each filter's options with how many forms each would return given the other filters" }
+          ])}
+          ${endpointCard("GET", "/explore/forms/{id}", "Preview an Explore Form", true, [
+            { name: "id", in: "path", type: "string", required: true, desc: "The form's key from Explore Forms, e.g. <code>case-5</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The form's fields as above plus the name of every field it asks, in order, as <code>fields</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not listed on Explore Forms (not published or not approved), or no such form" }
+          ], "To use a form, add it to your organisation in Makerble with Add to organisation on Explore Forms.")}
+        </div>
+      </section>
+
+      <!-- Explore Dropdowns -->
+      <section class="section" id="explore-dropdowns">
+        <div class="section-eyebrow">Forms and surveys</div>
+        <h2 class="section-title">Explore Dropdowns</h2>
+        <div class="section-desc">
+          <p>Explore Dropdowns lists the Dropdowns (answer-choice lists, Ratio Sets) shared to the Makerble&reg; ImpactStore&trade; and approved: standard scales and category lists that make results compare cleanly across organisations. The API gives the same search, filters, counts and sort as the Explore Dropdowns page. Every caller sees the same Dropdowns; only <code>yours</code> depends on your organisations.</p>
+          <p>Filters take option keys, as arrays (<code>theme[]=scales</code>) or comma-separated (<code>choices=up_to_10,11_to_100</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/dropdowns", "Explore Dropdowns", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Dropdown's title or any of its answer choices" },
+            { name: "designed_for", type: "string", required: false, desc: "<code>surveys_and_trackers</code>, <code>forms</code> (bio, event and project forms)" },
+            { name: "choices", type: "string", required: false, desc: "Number of answer choices: <code>up_to_10</code>, <code>11_to_100</code>, <code>over_100</code>" },
+            { name: "theme", type: "string", required: false, desc: "<code>scales</code>, <code>demographics</code>" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Scales</code>, <code>Demographics</code>, <code>Equality monitoring</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (used in the most surveys, trackers and forms first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Dropdowns per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Dropdowns updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Dropdowns with <code>id</code>, <code>title</code>, <code>choice_count</code>, <code>designed_for</code>, <code>themes</code>, <code>shared_by</code>, <code>used_in_count</code> (surveys, trackers and forms using it) and <code>yours</code>, plus <code>facets</code>: each filter's options with how many Dropdowns each would return given the other filters" }
+          ])}
+          ${endpointCard("GET", "/explore/dropdowns/{id}", "Preview an Explore Dropdown", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Dropdown's id from Explore Dropdowns" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Dropdown's fields as above plus every one of its answer <code>choices</code>, in order" },
+            { code: "404", cls: "response-4xx", desc: "Not listed on Explore Dropdowns (not shared or not approved)" }
+          ], "To use a Dropdown, copy it into your organisation in Makerble with Add to organisation on Explore Dropdowns.")}
+        </div>
+      </section>
+
+      <!-- Explore Checklist Templates -->
+      <section class="section" id="explore-checklist-templates">
+        <div class="section-eyebrow">Contacts</div>
+        <h2 class="section-title">Explore Checklist Templates</h2>
+        <div class="section-desc">
+          <p>Explore Checklist Templates lists the Checklist Templates shared to the Makerble&reg; ImpactStore&trade; and approved. A Checklist Template is a ready-made Checklist (participant journey) without an organisation's own content: each step carries a hint for what counts as done, such as "a baseline wellbeing survey", which is matched to your own Surveys, forms and statuses when you use it. The API gives the same search, filters, counts and sort as the Explore Checklist Templates page. Every caller sees the same templates; only <code>yours</code> depends on your organisations.</p>
+          <p>Filters take option keys, as arrays (<code>shape[]=with_stages</code>) or comma-separated (<code>journey_part=referral,enrolment</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/checklist_templates", "Explore Checklist Templates", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the template's name, description, or its steps' titles and hints" },
+            { name: "designed_for", type: "string", required: false, desc: "<code>young_people</code>, <code>adults</code>, <code>families</code>, <code>volunteers</code>, <code>everyone</code>" },
+            { name: "journey_part", type: "string", required: false, desc: "Part of the journey: <code>referral</code>, <code>enrolment</code>, <code>safeguarding</code>, <code>exit_and_alumni</code>" },
+            { name: "shape", type: "string", required: false, desc: "<code>with_stages</code>, <code>without_stages</code>" },
+            { name: "shared_by", type: "string", required: false, desc: "<code>makerble</code>, <code>others</code>" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Referral</code>, <code>Safeguarding</code>, <code>Enrolment</code>, <code>Volunteers</code>, <code>Bursary</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>used</code> (used by the most organisations first, default), <code>new</code>, <code>az</code> or <code>steps</code> (fewest steps first)" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Templates per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only templates updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Templates with <code>id</code>, <code>name</code>, <code>description</code>, <code>steps_count</code>, <code>stages_count</code>, <code>designed_for</code>, <code>journey_part</code>, <code>shared_by</code>, <code>used_by</code> (organisations), <code>published_at</code> and <code>yours</code>, plus <code>facets</code>" }
+          ])}
+          ${endpointCard("GET", "/explore/checklist_templates/{id}", "Preview an Explore Checklist Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The template's id from Explore Checklist Templates" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The template's fields as above plus its <code>stages</code> (name, icon) and <code>steps</code> (title, action type and the <code>hint</code> for what counts as done)" },
+            { code: "404", cls: "response-4xx", desc: "Not listed on Explore Checklist Templates (not shared or not approved)" }
+          ], "To use a template, get its suggested mapping with <code>GET /checklist_templates/{id}/mapping</code>, then create the Checklist with <code>POST /checklist_templates/{id}/use</code>.")}
+        </div>
+      </section>
+
+      <!-- Explore Impact Frameworks -->
+      <section class="section" id="explore-impact-frameworks">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Explore Impact Frameworks</h2>
+        <div class="section-desc">
+          <p>Explore Impact Frameworks lists the public, approved Impact Frameworks (Templates) in the Makerble&reg; ImpactStore&trade;: sets of outcomes and progress trackers across the stages of change. The API gives the same search, filters, counts and sort as the Explore Impact Frameworks page. Every caller sees the same Impact Frameworks; only <code>yours</code> depends on your organisations.</p>
+          <p>Filters take option keys, as arrays (<code>theme[]=inclusion</code>) or comma-separated (<code>size=up_to_5,6_to_10</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/impact_frameworks", "Explore Impact Frameworks", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Impact Framework's name or description" },
+            { name: "theme", type: "string", required: false, desc: "<code>mental_health_and_wellbeing</code>, <code>children_and_young_people</code>, <code>employment_and_skills</code>, <code>community_and_culture</code>, <code>health</code>, <code>organisational</code>, <code>global_goals</code>, <code>inclusion</code>, <code>education_and_training</code>, <code>leadership</code>" },
+            { name: "set", type: "string", required: false, desc: "Part of a Framework Set: a platform-wide Framework Set's id (listed in <code>facets</code>), or <code>none</code>" },
+            { name: "size", type: "string", required: false, desc: "Number of outcomes: <code>up_to_5</code>, <code>6_to_10</code>, <code>over_10</code>" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>SDGs</code>, <code>Inclusion</code>, <code>Employment</code>, <code>Wellbeing</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (on the most organisations' projects first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Impact Frameworks per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Impact Frameworks updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Impact Frameworks with <code>id</code>, <code>name</code>, <code>description</code>, <code>themes</code>, <code>framework_sets</code> (each with <code>id</code>, <code>name</code> and <code>short_code</code>), <code>outcome_count</code>, <code>progress_tracker_count</code>, <code>shared_by</code>, <code>libraries_count</code> (organisations using it on a project) and <code>yours</code>, plus <code>facets</code>" }
+          ])}
+          ${endpointCard("GET", "/explore/impact_frameworks/{id}", "Preview an Explore Impact Framework", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework's id from Explore Impact Frameworks" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Impact Framework's fields as above plus <code>stages</code>, each stage of change with its <code>title</code> (Activities, Engagement, Ability, Behaviour or Effect) and its outcomes and progress trackers as <code>items</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not public and approved" }
+          ], "To use an Impact Framework, add it to projects in Makerble with Add to projects on Explore Impact Frameworks.")}
+        </div>
+      </section>
+
+      <!-- Explore Ideas -->
+      <section class="section" id="explore-ideas">
+        <div class="section-eyebrow">Learning</div>
+        <h2 class="section-title">Explore Ideas</h2>
+        <div class="section-desc">
+          <p>Explore Ideas lists the approved Ideas (Tips) shared with everyone in the Makerble&reg; ImpactStore&trade;: what other organisations tried, how it went and what they would change. The API gives the same search, filters, counts and sort as the Explore Ideas page. <code>shared_by</code>, <code>person</code> and <code>yours</code> depend on you: your colleagues, the people you follow and you.</p>
+          <p>Filters take option keys, as arrays (<code>theme[]=leadership</code>) or comma-separated (<code>shared_by=colleagues,following</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/ideas", "Explore Ideas", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Idea's title or text" },
+            { name: "shared_by", type: "string", required: false, desc: "<code>anyone</code>, <code>colleagues</code>, <code>following</code>, <code>me</code>" },
+            { name: "theme", type: "string", required: false, desc: "<code>mental_health_and_wellbeing</code>, <code>children_and_young_people</code>, <code>employment_and_skills</code>, <code>community_and_culture</code>, <code>health</code>, <code>organisational</code>, <code>global_goals</code>, <code>inclusion</code>, <code>education_and_training</code>, <code>leadership</code>" },
+            { name: "audience", type: "string", required: false, desc: "<code>public_impact</code>, <code>personal</code>, <code>professional</code>" },
+            { name: "person", type: "string", required: false, desc: "User ids of colleagues or people you follow; any other id is ignored" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Community</code>, <code>Young people</code>, <code>Training</code>, <code>Leadership</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (saved to the most collections first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Ideas per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Ideas updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Ideas with <code>id</code>, <code>title</code>, <code>themes</code>, <code>reading_minutes</code>, <code>shared_by</code>, <code>saved_count</code> (collections it is saved to) and <code>yours</code>, plus <code>facets</code>" }
+          ])}
+          ${endpointCard("GET", "/explore/ideas/{id}", "Read an Explore Idea", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Idea's id from Explore Ideas" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Idea's fields as above plus its <code>text</code>, without formatting" },
+            { code: "404", cls: "response-4xx", desc: "Not approved and shared with everyone" }
+          ], "To keep an Idea, save it to a collection in Makerble with Save idea on Explore Ideas.")}
+        </div>
+      </section>
+
+      <!-- Makerble Experts -->
+      <section class="section" id="experts">
+        <div class="section-eyebrow">Learning</div>
+        <h2 class="section-title">Makerble Experts</h2>
+        <div class="section-desc">
+          <p>Makerble Experts are consultancies and freelancers the Makerble team has reviewed and listed in the Makerble&reg; ImpactStore&trade; to help organisations with impact measurement, evaluation and setting up Makerble. List them with the same search, filters, counts and sort as the Explore Experts page, read an Expert's profile, the same as the Expert profile page shows it, request an introduction, and list your organisation's introductions as My Introductions does. An Expert is a Certified Implementer while one of its people holds a current Makerble implementation certification, and a Makerble Expert otherwise. There are no ratings and no paid placement.</p>
+          <p>Filters take option keys, as arrays (<code>service[]=integrations</code>) or comma-separated (<code>service=integrations,staff_training</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/experts", "Explore Experts", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the Expert's name, headline or bio" },
+            { name: "service", type: "string", required: false, desc: "<code>theory_of_change</code>, <code>choosing_measures</code>, <code>survey_design</code>, <code>setup_and_migration</code>, <code>integrations</code>, <code>independent_evaluation</code>, <code>interviews</code>, <code>analysis_and_reporting</code>, <code>staff_training</code>" },
+            { name: "level", type: "string", required: false, desc: "<code>certified</code> (Makerble Certified Implementer) or <code>expert</code> (Makerble Expert)" },
+            { name: "toolkit", type: "string", required: false, desc: "Ids of Toolkits the Expert knows" },
+            { name: "works", type: "string", required: false, desc: "<code>remotely</code>, or an <code>in_person_&lt;region&gt;</code> key from the facets" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Evaluation</code>, <code>Makerble setup</code>, <code>Theory of Change</code>, <code>IT and integrations</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>match</code> (Experts who know a Toolkit your organisation uses first, then the most recently active; default), <code>active</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Experts per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Experts updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Experts with <code>id</code>, <code>name</code>, <code>level</code>, <code>headline</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>services</code>, <code>toolkits</code>, <code>matching_toolkit</code> (a Toolkit they know that your organisation uses, or null) and <code>profile_url</code>, plus <code>facets</code>" }
+          ])}
+          ${endpointCard("GET", "/experts/{id}", "Read a Makerble Expert's profile", true, [
+            { name: "id", in: "path", type: "string", required: true, desc: "The Expert's id, alone (<code>12</code>) or with the organisation's name from the profile page URL (<code>12-ellison-associates</code>)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The profile: <code>name</code>, <code>level</code>, <code>headline</code>, <code>bio</code>, <code>logo_url</code>, <code>how_they_work</code>, <code>taking_introductions</code> (false while Paused), <code>reviewed_on</code>, <code>website</code>, <code>typical_project_size</code>, <code>profile_url</code>, <code>services</code> (each with its description in the Expert's own words), <code>certified_people</code> (<code>name</code>, <code>certified_until</code>), <code>ideas</code> (the newest six) and <code>toolkits</code>" },
+            { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" }
+          ], "To get in touch, request an introduction: <code>POST /experts/{id}/introductions</code>, or Request an Introduction on the Expert's profile page in Makerble.")}
+          ${endpointCard("POST", "/experts/{id}/introductions", "Request an introduction to a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Expert's id" },
+            { name: "service", type: "string", required: true, desc: "One of the Expert's own services, e.g. <code>staff_training</code>" },
+            { name: "message", type: "string", required: true, desc: "What to tell the Expert about the work (2,000 characters at most)" },
+            { name: "timescale", type: "string", required: true, desc: "<code>within_a_month</code>, <code>in_1_to_3_months</code> or <code>just_exploring</code>" },
+            { name: "budget", type: "string", required: false, desc: "<code>not_sure</code>, <code>under_2000</code>, <code>2000_to_10000</code> or <code>over_10000</code>" },
+            { name: "share_setup_summary", type: "boolean", required: false, desc: "Let the Expert see a summary of your organisation's Makerble setup: the Toolkits it uses and how many projects, Surveys and colleagues it has. No contact records are shared" },
+            { name: "organisation_id", type: "integer", required: false, desc: "The organisation the request is for, if you belong to several (default: the one you last worked in)" },
+            { name: "source", type: "string", required: false, desc: "<code>explore</code> (default), <code>profile</code>, <code>toolkit</code>, <code>idea</code> or <code>onboarding</code>" },
+            { name: "source_id", type: "integer", required: false, desc: "The Toolkit's or Idea's id, when <code>source</code> is <code>toolkit</code> or <code>idea</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The saved request: <code>id</code>, <code>expert_id</code>, <code>expert_name</code>, <code>organisation_id</code>, <code>service</code>, <code>service_name</code>, <code>message</code>, <code>timescale</code>, <code>budget</code>, <code>share_setup_summary</code>, <code>source</code>, <code>source_id</code>, <code>status</code> (<code>new</code> until the Expert updates it) and <code>created_at</code>" },
+            { code: "404", cls: "response-4xx", desc: "Removed, Declined or not yet listed" },
+            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: the Expert is Paused, the service isn't one they offer, the organisation isn't yours, or it is the Expert's own organisation" }
+          ], "Makerble emails the Expert, with you in copy and the Makerble team in blind copy, so the Expert can reply to you directly.")}
+          ${endpointCard("GET", "/introductions", "List your organisation's introductions to Makerble Experts", true, [
+            { name: "organisation_id", type: "integer", required: false, desc: "Only this organisation's requests" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Introductions per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only introductions updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Your organisations' requests, newest first, as My Introductions lists them, each with the same fields as <code>POST /experts/{id}/introductions</code> returns; <code>status</code> is set by the Expert" },
+            { code: "404", cls: "response-4xx", desc: "<code>organisation_id</code> is not one of your organisations" }
+          ], "Everyone in an organisation sees all of its requests, whoever made them.")}
+          ${endpointCard("DELETE", "/introductions/{id}/setup_summary", "Stop sharing your setup summary with a Makerble Expert", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The introduction's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The request, with <code>share_setup_summary: false</code>" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' requests" }
+          ], "Stop Sharing Setup Summary on My Introductions. Anyone in the requesting organisation can do this.")}
+        </div>
+      </section>
+
+      <!-- Explore Metrics -->
+      <section class="section" id="explore-metrics">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Explore Metrics</h2>
+        <div class="section-desc">
+          <p>Explore Metrics lists the published, approved metrics of the Makerble&reg; ImpactStore&trade; across the stages of change: progress trackers (<code>kind</code> <code>change</code>: Activities and Engagement), outcome indicators (<code>indicator</code>: Ability, Behaviour and Effect) and Financial Values (<code>financial_value</code>). The API gives the same search, filters, counts and sort as the Explore Metrics page. Every caller sees the same metrics; only <code>yours</code> depends on your organisations.</p>
+          <p>Filters take option keys, as arrays (<code>stage[]=ability</code>) or comma-separated (<code>answer_format=scale,yes_no</code>). Options in one filter match any of them; different filters must all match.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/explore/metrics", "Explore Metrics", true, [
+            { name: "query", type: "string", required: false, desc: "Words in the metric's name or description" },
+            { name: "stage", type: "string", required: false, desc: "<code>activities</code>, <code>engagement</code>, <code>ability</code>, <code>behaviour</code>, <code>effect</code>, <code>financial_values</code>" },
+            { name: "answer_format", type: "string", required: false, desc: "<code>count</code>, <code>scale</code>, <code>yes_no</code>, <code>value</code>" },
+            { name: "audience", type: "string", required: false, desc: "<code>public_impact</code>, <code>personal</code>, <code>professional</code>" },
+            { name: "shared_by", type: "string", required: false, desc: "<code>makerble</code>, <code>others</code>" },
+            { name: "chip", type: "string", required: false, desc: "A Popular chip: <code>Wellbeing</code>, <code>Employment</code>, <code>Housing</code>, <code>Attendance</code>, <code>SDGs</code>" },
+            { name: "sort", type: "string", required: false, desc: "<code>added</code> (on the most organisations' projects first, default), <code>new</code> or <code>az</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Metrics per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only metrics updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Metrics with <code>kind</code>, <code>id</code>, <code>name</code>, <code>stage</code>, <code>whats_inside</code> (e.g. 5-level scale), <code>shared_by</code>, <code>libraries_count</code> and <code>yours</code>, plus <code>facets</code>" }
+          ])}
+          ${endpointCard("GET", "/explore/metrics/{kind}/{id}", "Preview an Explore Metric", true, [
+            { name: "kind", in: "path", type: "string", required: true, desc: "<code>change</code>, <code>indicator</code> or <code>financial_value</code>" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "The metric's id from Explore Metrics" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The metric's fields as above plus <code>description</code>, <code>details</code> (its key facts by label) and the <code>choices</code> of a scale or yes-or-no indicator" },
+            { code: "404", cls: "response-4xx", desc: "Not published and approved" }
+          ], "To use a tracker or indicator, add it to a project in Makerble with Add to a project on Explore Metrics.")}
+        </div>
+      </section>
+
+      <!-- Financial Values -->
+      <section class="section" id="financial-values">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Financial Values</h2>
+        <div class="section-desc">
+          <p>A Financial Value is a published money value per person for an outcome, e.g. "Moving into work: £1,234 a year" from HACT, in the currency of its country. A project puts Financial Values against its Metrics (Changes and Indicators) on its Financial Value calculator (project &rsaquo; More Options &rsaquo; Financial Values). The project's financial value is each Metric's result times the amounts of its Financial Values, as on its Financial Calculator tile, added up separately for each currency.</p>
+          <p>You can use your own Financial Values, your organisations', those shared with you and those shared with everyone. One shared with <code>only_project_colleagues</code> can only be used in the projects in its <code>project_ids</code>.</p>
+          <p>A <strong>localised</strong> Financial Value depends on where the work happens or the industry, like the TOM System's local employment (the region's median wage) and local spend Measures. Its <code>formula</code> names factors from <code>GET /factor_options</code>, and each project values it with its own Region and Industry, or else its organisation's. Where neither is set, its national amount applies.</p>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">✓</span>
+          <span><strong>Workflow tip:</strong> Search <code>GET /financial_values</code> before creating one. Then put it against a project's Metric with <code>POST /projects/{project_id}/financial_values</code>, which also turns on the project's Financial Calculator.</span>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/financial_values", "Search the Financial Values you may use", true, [
+            { name: "search", type: "string", required: false, desc: "Part of the name or code, case-insensitive" },
+            { name: "category_id", type: "integer", required: false, desc: "Only this Methodology (Financial Value Category)" },
+            { name: "source_id", type: "integer", required: false, desc: "Only those from this Source" },
+            { name: "country_id", type: "integer", required: false, desc: "Only those for this country" },
+            { name: "verified", type: "boolean", required: false, desc: "true for only those Makerble has checked, false for only unchecked ones" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated Financial Values, by name: <code>id</code>, <code>name</code>, <code>code</code>, <code>amount</code>, <code>currency</code>, <code>year</code>, <code>country</code>, <code>category</code>, <code>sources</code>, <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, <code>verified</code>, <code>owner_type</code> (Organisation or User), <code>owner_id</code>, <code>privacy</code>, <code>project_ids</code>, and for a localised one its <code>formula</code>, <code>localised</code> and <code>national_amount</code>" },
+            { code: "422", cls: "response-4xx", desc: "per_page over 200" }
+          ])}
+          ${endpointCard("GET", "/financial_values/{id}", "Get a Financial Value", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Financial Value ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Financial Value" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one you may use" }
+          ])}
+          ${endpointCard("POST", "/financial_values", "Create a Financial Value", true, [], [
+            { code: "201", cls: "response-2xx", desc: "The new Financial Value" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of <code>organisation_id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Something was wrong, e.g. a country that doesn't exist; <code>existing_id</code> when its owner already has a Financial Value with this name" }
+          ], "Body: <code>name</code>, <code>amount</code> (per person, no currency symbol), <code>year</code>, <code>country</code> (a name; sets the currency) and <code>privacy</code> (Project colleagues only, Organisation colleagues only, Network &amp; organisation colleagues only or Everyone) are required. Optional: <code>organisation_id</code> (leave out to make it your own), <code>project_ids</code> (for Project colleagues only), <code>code</code>, <code>category</code> and <code>sources</code> (names), <code>publisher</code>, <code>short_description</code>, <code>calculation_description</code>, and <code>formula</code> to make it localised (then <code>amount</code> is the national amount).")}
+          ${endpointCard("GET", "/factor_options", "List the Regions and Industries", true, [
+            { name: "dimension", type: "string", required: false, desc: "Only <code>region</code> or only <code>industry</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated options in table order: <code>id</code>, <code>name</code>, <code>dimension</code>, <code>dimension_name</code>, <code>edition</code>, <code>year</code>, <code>position</code>, <code>factors</code> (<code>key</code>, <code>name</code>, <code>value</code>) and <code>updated_at</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "per_page over 200" }
+          ], "The Regions and Industries an Organisation or Project can choose for localised Financial Values, from the tables Makerble publishes (e.g. the TOM System 2024 Location and Industry sheets). A formula names a factor as <code>dimension.key</code>, e.g. <code>region.median_wage</code>.")}
+          ${endpointCard("GET", "/projects/{project_id}/financial_values", "List a project's Financial Values and their total", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>project_id</code>, <code>financial_calculator_enabled</code>, <code>totals</code> (one per currency) and a page of attachments: <code>id</code>, <code>metric_type</code>, <code>metric_id</code>, <code>metric_name</code>, <code>color</code>, <code>financial_value</code>, <code>quantity</code> (the Metric's result) and <code>sub_total</code>" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "A project outside your organisations" }
+          ])}
+          ${endpointCard("POST", "/projects/{project_id}/financial_values", "Put a Financial Value against a project's Metric", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The attachment" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "A project outside your organisations" },
+            { code: "422", cls: "response-4xx", desc: "Not one of the project's Metrics, a Financial Value you may not use or one shared with other projects only, or a bad colour" }
+          ], "Body: <code>metric_type</code> (Change or Indicator), <code>metric_id</code>, <code>financial_value_id</code> and optional <code>color</code> (hex). Turns on the project's Financial Calculator if it is off. Attaching one that is already there only changes its colour.")}
+          ${endpointCard("DELETE", "/projects/{project_id}/financial_values/{id}", "Take a Financial Value off a project's Metric", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "The attachment id, from the list" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Removed" },
+            { code: "403", cls: "response-4xx", desc: "You aren't a Project Manager or Organisation Admin of the project" },
+            { code: "404", cls: "response-4xx", desc: "Not one of this project's attachments" }
+          ])}
         </div>
       </section>
 
@@ -3064,16 +4266,19 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/checklists", "List an Organisation's Checklists", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "project_id", type: "integer", required: false, desc: "Only the Checklists added to this Project of the Organisation" },
+            { name: "album_id", type: "integer", required: false, desc: "Only the Checklists added to this Album's Projects" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Checklists with <code>actions_count</code>" },
-            { code: "403", cls: "response-4xx", desc: "No role in the Organisation that can see Checklists" }
+            { code: "200", cls: "response-2xx", desc: "Paginated list of the Checklists you can see, with <code>actions_count</code>: all of them for the Organisation's editors and reporters and its Project managers, and only those added to your Projects for a Project reporter or observer (the same ones as the Checklist tabs on Today › Focus)" },
+            { code: "403", cls: "response-4xx", desc: "You can see none of the Organisation's Checklists" },
+            { code: "404", cls: "response-4xx", desc: "Unknown Organisation, or a <code>project_id</code> that isn't the Organisation's" }
           ])}
           ${endpointCard("GET", "/checklists/action_types", "List the actions a Checklist can contain", true, [], [
             { code: "200", cls: "response-2xx", desc: "<code>{data: [{action_type, name, criteria_keys, any_name, project_scopable}]}</code>; <code>any_name</code> names the \"Any\" choice, e.g. \"Any relationship\" (<code>criteria: {any: true}</code>); <code>project_scopable</code> types can take <code>only_this_project</code>" }
-          ], "Criteria values are strings: IDs, or pairs such as <code>project_states</code> \"&lt;project_id&gt;:&lt;state_id&gt;\", <code>project_event_categories</code> \"&lt;project_id&gt;:&lt;event_category_id&gt;\", <code>relationship_sides</code> \"&lt;category_id&gt;:parent|child\" and <code>survey_waves</code>: \"&lt;Survey Campaign id&gt;:&lt;Wave id, or 0&gt;\" for that Survey Campaign, \"survey:&lt;Survey id&gt;\" for that Survey in any Project, or \"shared:&lt;Survey id&gt;:&lt;Shared Wave id&gt;\" for that Shared Interval of the Survey in any Project.")}
+          ], "Criteria values are strings: IDs, or pairs such as <code>project_states</code> \"&lt;project_id&gt;:&lt;state_id&gt;\", <code>project_event_categories</code> \"&lt;project_id&gt;:&lt;event_category_id&gt;\", <code>relationship_sides</code> \"&lt;category_id&gt;:parent|child\" and <code>survey_waves</code>: \"&lt;Survey Campaign id&gt;:&lt;Wave id, or 0&gt;\" for that Survey Campaign, \"survey:&lt;Survey id&gt;\" for that Survey in any Project, or \"shared:&lt;Survey id&gt;:&lt;Shared Wave id&gt;\" for that Shared Interval of the Survey in any Project. <code>action_type</code> values never change, so match on them; <code>name</code>, <code>any_name</code> and <code>action_name</code> are on-screen wording and can change. Since CP-9308, <code>add_role</code> is \"Add to an audience\" (was \"Add a role\", with <code>any_name</code> \"Any audience\"), <code>send_email</code> is \"Send an email to a contact\" (was \"Send an Email\") and <code>receive_email</code> is \"Receive an email\".")}
           ${endpointCard("GET", "/checklists/owner_options", "List the choices for who is responsible for an action", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" }
           ], [
@@ -3096,6 +4301,7 @@ function buildDocsPage() {
           ])}
           ${endpointCard("GET", "/checklists/{id}/summary", "Get a Checklist Summary across the projects you oversee", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Checklist ID" },
+            { name: "album_id", type: "integer", required: false, desc: "Summarise this Album's Projects instead, for anyone who can see the Album" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Projects per page (default 10, max 200)" },
             { name: "sort", type: "string", required: false, desc: "<code>project</code> (default), <code>managed_by</code>, <code>colleagues</code> or <code>step_&lt;number&gt;</code>" },
@@ -3129,11 +4335,13 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or another Organisation's Project" }
           ], "\"Sketched from your setup\" on the Checklists page. Nothing is saved. Without <code>project_id</code>, drafts from the running Project with the most Contacts that has at least two of: an active Signup Page, a Contact Form (other than the default), a Waiting List or Alumni status, and a Survey. The draft uses the five Participant Journey stages, leaving out any with nothing found: Sign up (one \"Complete a form\" step per Signup Page), Arrange support (the Contact Forms, then Waiting List → Enrolled), Provide support (each Survey's first Wave, and \"Invite to an event\" for the Project's Event Formats), Monitor progress (later Waves) and Achieve the goal (Move to Alumni). Every step already says what counts as done, and <code>checklist</code> can be sent to <code>POST /checklists</code> as it is.")}
           ${endpointCard("GET", "/checklists/{id}/journey", "Get a Checklist's Participant Journey", true, [
-            { name: "id", in: "path", type: "integer", required: true, desc: "Checklist ID" }
+            { name: "id", in: "path", type: "integer", required: true, desc: "Checklist ID" },
+            { name: "project_id", type: "integer", required: false, desc: "Count only the Contacts in this Project, one the Checklist is added to" },
+            { name: "album_id", type: "integer", required: false, desc: "Count only the Contacts in this Album's Projects" }
           ], [
             { code: "200", cls: "response-2xx", desc: "<code>contacts_count</code> and <code>columns</code> in order, each <code>{stage_id, name, icon, colour, steps: [{action_id, number, title, action_type, action_name, done_count, waiting_count}]}</code>" },
-            { code: "404", cls: "response-4xx", desc: "Not found, or another Organisation's" }
-          ], "The Journey view on the Checklist's profile page: its stages left to right, each with its steps. Without stages, each step is its own column, \"Step 1\", \"Step 2\" and so on. <code>done_count</code>: Contacts who have done the step. <code>waiting_count</code>: Contacts for whom it is the first step not done. Only Contacts the user can see are counted.")}
+            { code: "404", cls: "response-4xx", desc: "Not found, another Organisation's, or a <code>project_id</code> the Checklist isn't added to" }
+          ], "The Journey view on the Checklist's profile page: its stages left to right, each with its steps. Without stages, each step is its own column, \"Step 1\", \"Step 2\" and so on. <code>done_count</code>: Contacts who have done the step. <code>waiting_count</code>: Contacts for whom it is the first step not done. Only Contacts the user can see are counted. With <code>project_id</code>, only that Project's Contacts, as the Checklist panel on its profile page counts them.")}
           ${endpointCard("PATCH", "/checklists/{id}/projects/{project_id}", "Set how a Project offers a Checklist", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Checklist ID" },
             { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
@@ -3147,6 +4355,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/checklists/{id}/progress", "Get a Checklist's progress", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Checklist ID" },
             { name: "project_id", type: "integer", required: false, desc: "Only Contacts in this Project, one the Checklist is added to" },
+            { name: "album_id", type: "integer", required: false, desc: "Only Contacts in this Album's Projects; <code>project_id</code> must then be one of them" },
             { name: "responsible", type: "string", required: false, desc: "Only Contacts whose waiting action this person or Team is responsible for: <code>me</code>, <code>user:&lt;id&gt;</code> or <code>team:&lt;id&gt;</code>" }
           ], [
             { code: "200", cls: "response-2xx", desc: "<code>contacts_count</code>, <code>complete_count</code>, <code>overdue_count</code>, <code>list_limit</code>, <code>complete</code> and, for each action in order, <code>completed_count</code>, <code>furthest_count</code> and <code>waiting_count</code>, each with the first <code>list_limit</code> Contacts as <code>{beneficiary_id, name, actions_done}</code> (<code>actions_done</code>: how many of the Checklist's actions they have done); waiting Contacts also have <code>days_waiting</code>, <code>overdue</code>, <code>skipped_a_step</code> and <code>responsible</code>" },
@@ -3158,6 +4367,7 @@ function buildDocsPage() {
             { name: "list", type: "string", required: true, desc: "<code>completed</code>, <code>furthest</code> or <code>waiting</code> (the Table's lists for <code>action_id</code>), <code>board</code> (the Board column for <code>action_id</code>) or <code>complete</code> (Fully complete)" },
             { name: "action_id", type: "integer", required: false, desc: "The action whose list it is; required for every list but <code>complete</code>" },
             { name: "project_id", type: "integer", required: false, desc: "Only Contacts in this Project, one the Checklist is added to" },
+            { name: "album_id", type: "integer", required: false, desc: "Only Contacts in this Album's Projects; <code>project_id</code> must then be one of them" },
             { name: "responsible", type: "string", required: false, desc: "Only Contacts whose waiting action this person or Team is responsible for: <code>me</code>, <code>user:&lt;id&gt;</code> or <code>team:&lt;id&gt;</code>" },
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Contacts per page (default 10, max 200)" }
@@ -3259,6 +4469,84 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Checklist Templates -->
+      <section class="section" id="checklist-templates">
+        <div class="section-eyebrow">Contacts</div>
+        <h2 class="section-title">Checklist Templates</h2>
+        <div class="section-desc">
+          <p>A Checklist Template is a ready-made Checklist without an organisation's own content. Each step carries a <strong>hint</strong> for what counts as done, such as "a caregiver relationship", in place of the organisation's own Relationship Category, Survey, form or status. Your organisation's templates are on My Checklist Templates (the Templates tab of Manage Checklists); publishing one sends it to Makerble for approval before it is listed in the ImpactStore. Organisation Admins save, change, publish and delete templates; anyone who can create Checklists can use one.</p>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">✓</span>
+          <span><strong>Workflow tip:</strong> To use a template, call <code>GET /checklist_templates/{id}/mapping</code>, show the person each step's suggested match and let them confirm or change it, then <code>POST /checklist_templates/{id}/use</code>. Leave a step for later rather than guess: it shows as Needs setting up until someone chooses what counts.</span>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/checklist_templates", "List My Checklist Templates", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this one of your organisations" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Templates per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only templates updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Templates with <code>sharing</code> (<code>organisation</code>, <code>waiting_for_approval</code> or <code>published</code>), <code>saved_from_checklist</code>, <code>steps_count</code>, <code>hints_needed</code>, <code>hints_set</code>, <code>used_by_checklists</code> and <code>used_by_organisations</code>" }
+          ])}
+          ${endpointCard("GET", "/checklist_templates/{id}", "Get one of My Checklist Templates", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The template's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The template with its <code>stages</code> and <code>steps</code>, each with its <code>hint</code>, <code>needs_hint</code>, <code>toolkit_item_kind</code> and <code>toolkit_item</code> (<code>{type, id, name}</code> or <code>null</code>)" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your organisations' templates" }
+          ])}
+          ${endpointCard("POST", "/checklist_templates", "Save a Checklist as a template", true, [
+            { name: "checklist_id", in: "body", type: "integer", required: true, desc: "The Checklist to save" },
+            { name: "name", in: "body", type: "string", required: false, desc: "Defaults to the Checklist's name" },
+            { name: "designed_for", in: "body", type: "string", required: false, desc: "<code>young_people</code>, <code>adults</code>, <code>families</code>, <code>volunteers</code>, <code>everyone</code> (default)" },
+            { name: "journey_part", in: "body", type: "string", required: false, desc: "<code>referral</code>, <code>enrolment</code>, <code>safeguarding</code>, <code>exit_and_alumni</code>" },
+            { name: "hints", in: "body", type: "object", required: false, desc: "The Checklist's step ids → hint. Steps left out start with a hint made from what they count" },
+            { name: "share", in: "body", type: "string", required: false, desc: "<code>organisation</code> (default) or <code>impact_store</code> to publish it for approval" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The template with its stages and steps" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "Checklist not found" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>; publishing with a hint missing also gives <code>missing_hint_step_ids</code> and the saved <code>template_id</code>" }
+          ])}
+          ${endpointCard("PATCH", "/checklist_templates/{id}", "Change, publish or stop sharing a template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The template's id" },
+            { name: "hints", in: "body", type: "object", required: false, desc: "The template's step ids → hint" },
+            { name: "share", in: "body", type: "string", required: false, desc: "<code>impact_store</code> publishes it for Makerble's approval; <code>organisation</code> stops sharing it" },
+            { name: "toolkit_id", in: "body", type: "integer", required: false, desc: "A Toolkit holding this template, that you can edit, for <code>toolkit_items</code>" },
+            { name: "toolkit_items", in: "body", type: "object", required: false, desc: "The template's step ids → one of the Toolkit's own items, as <code>StoryCategory:12</code> (Survey), <code>BeneficiaryCategory:5</code> (Contact Form) or <code>Label:7</code> (story Label), or <code>\"\"</code> for the hint alone. Installing the Toolkit sets those steps up with no mapping" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed template" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, or you can't edit the Toolkit" },
+            { code: "404", cls: "response-4xx", desc: "Not one of your templates, or the Toolkit doesn't hold it" },
+            { code: "422", cls: "response-4xx", desc: "A step that needs a hint has none: <code>missing_hint_step_ids</code>; or a step's Toolkit item isn't one of the Toolkit's" }
+          ])}
+          ${endpointCard("DELETE", "/checklist_templates/{id}", "Delete a template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The template's id" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted. Checklists made from it don't change" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin" }
+          ])}
+          ${endpointCard("GET", "/checklist_templates/{id}/mapping", "Suggested mapping for using a template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "An ImpactStore template, or one of your own" },
+            { name: "charity_id", type: "integer", required: false, desc: "Which of your organisations is using it" },
+            { name: "toolkit_id", type: "integer", required: false, desc: "Installing this Toolkit: steps pointing at its own Surveys, Contact Forms and story Labels default to <code>toolkit</code>, the copies the install added" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each step's <code>hint</code>, <code>options</code>, <code>suggested</code> match, <code>original</code> (your own template), <code>toolkit</code> (installing a Toolkit), <code>can_create</code> and <code>default</code> (<code>toolkit</code>, <code>original</code>, <code>suggested</code>, <code>leave</code> or <code>none</code>)" },
+            { code: "404", cls: "response-4xx", desc: "Another organisation's unpublished template, or one that isn't in the Toolkit" }
+          ])}
+          ${endpointCard("POST", "/checklist_templates/{id}/use", "Use a template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The template's id" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "Which of your organisations is using it" },
+            { name: "toolkit_id", in: "body", type: "integer", required: false, desc: "Installing this Toolkit; <code>item_id: toolkit</code> then uses its installed item" },
+            { name: "name", in: "body", type: "string", required: false, desc: "The new Checklist's name" },
+            { name: "mapping", in: "body", type: "array", required: false, desc: "Per step: <code>{step_id, item_id}</code>, <code>{step_id, create}</code> or <code>{step_id, leave: true}</code>. Steps left out take their default" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>checklist</code> and the <code>needs_setting_up</code> steps" },
+            { code: "422", cls: "response-4xx", desc: "A choice that wasn't offered, or a new item that couldn't be created" }
+          ])}
+        </div>
+      </section>
+
       <!-- Add Metric To (CP-559) -->
       <section class="section" id="add-metric-to">
         <div class="section-eyebrow">Impact framework</div>
@@ -3300,11 +4588,12 @@ function buildDocsPage() {
           ], "Creates a Managed Progress Board named \"&lt;your name&gt;'s Progress Board\" for the Project's Organisation, with the Project on it and the metric as its card. No request body.")}
           ${endpointCard("POST", "/metrics/{metric_type}/{metric_id}/destinations/{destination}/{target_id}", "Add a metric to a Project, Impact Framework or Collection", true, [
             { name: "target_id", in: "path", type: "integer", required: true, desc: "The Project, Impact Framework or Collection ID" },
-            { name: "column", type: "string", required: false, desc: "For a Cohort or Workflow Tracker: the Impact Scorecard column (default <code>engagement</code>)" }
+            { name: "column", type: "string", required: false, desc: "For a Cohort or Workflow Tracker: the Impact Scorecard column (default <code>engagement</code>)" },
+            { name: "indicator_ids", in: "body", type: "array", required: false, desc: "For an Outcome added to <code>projects</code> or <code>impact_frameworks</code>: only these of its Indicators. Leave out to add all of them" }
           ], [
             { code: "201", cls: "response-2xx", desc: "<code>{added: true}</code>" },
-            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: a Project you can't edit the metrics of, or one that already has the metric" }
-          ], "Adds a Change or Outcome as Edit Project Metrics does: in the Impact Scorecard column of its own stage, after the metrics already there, and to the Project's Default Survey. No request body.")}
+            { code: "422", cls: "response-4xx", desc: "<code>{error}</code>: a Project you can't edit the metrics of, one that already has the metric, or an <code>indicator_ids</code> entry that isn't an Indicator of the Outcome you can see" }
+          ], "Adds a Change or Outcome as Edit Project Metrics does: in the Impact Scorecard column of its own stage, after the metrics already there, and to the Project's Default Survey. An Outcome brings all its Indicators unless you give <code>indicator_ids</code>; Indicators added to the Outcome later then don't join that Project.")}
           ${endpointCard("DELETE", "/metrics/{metric_type}/{metric_id}/destinations/{destination}/{target_id}", "Remove a metric from a Project, Impact Framework or Collection", true, [
             { name: "target_id", in: "path", type: "integer", required: true, desc: "The Project, Impact Framework or Collection ID" }
           ], [
@@ -3438,7 +4727,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Impact framework</div>
         <h2 class="section-title">Workflow Trackers</h2>
         <div class="section-desc">
-          <p>A Workflow Tracker is a metric that counts records Makerble's own features create, rather than Contacts tagged in updates. Its <code>source</code> says what it counts: <code>signpostings</code> (Signpostings made from the Project, counted once whether they name the Organisation signposted to, the Person, or both; signpostings saved without a Project aren't counted anywhere), <code>internal_referrals</code> (Contacts in the Project who are added to another of the Organisation's Projects, dated by the Status in Projects history), <code>cases_created</code> (Cases created on the Project), <code>cases_closed</code> (each time one of those Cases is closed), <code>cases_open</code> (the Cases open at the end of each timeframe; always a snapshot) or <code>time_spent</code> (hours logged in Timesheets, to 1 decimal place: Task and Update Timesheets dated by their Update or by when the Task was done, and Event Timesheets dated by when the Event started, so time logged later lands in the period the work happened; Timesheets on draft Updates aren't counted; its <code>unit</code> is <code>hours</code>). <code>count_mode</code> is <code>items</code> (each signposting, referral, Case or closing; adds up across periods, except <code>cases_open</code>) or <code>contacts</code> (each Contact once; a snapshot). Confidential Cases are counted, but only listed to people who can see them. It is placed in an Impact Scorecard column like other metrics.</p>
+          <p>A Workflow Tracker is a metric that counts records Makerble's own features create, rather than Contacts tagged in updates. Its <code>source</code> says what it counts: <code>signpostings</code> (Signpostings made from the Project, counted once whether they name the Organisation signposted to, the Person, or both; signpostings saved without a Project aren't counted anywhere), <code>internal_referrals</code> (Contacts in the Project who are added to another of the Organisation's Projects, dated by the Status in Projects history), <code>cases_created</code> (Cases created on the Project), <code>cases_closed</code> (each time one of those Cases is closed), <code>cases_open</code> (the Cases open at the end of each timeframe; always a snapshot) or <code>time_spent</code> (hours logged in Timesheets, to 1 decimal place: Task and Update Timesheets dated by their Update or by when the Task was done, and Event Timesheets dated by when the Event started, so time logged later lands in the period the work happened; Timesheets on draft Updates aren't counted; its <code>unit</code> is <code>hours</code>). <code>count_mode</code> is <code>items</code> (each signposting, referral, Case or closing; adds up across periods, except <code>cases_open</code>) or <code>contacts</code> (each Contact once; a snapshot). Confidential Cases are counted, but only listed to people who can see them. It is placed in an Impact Scorecard column like other metrics. Set <code>contact_criteria</code> (\"Only count contacts who match\") to count only the items of Contacts who meet Contact Filters criteria, in the same shape as a Cohort Tracker's <code>criteria</code>; they are matched on each Contact's current details, so editing a Contact can change past results.</p>
         </div>
         <div class="callout callout-tip">
           <span class="callout-icon">✓</span>
@@ -3451,7 +4740,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Workflow Trackers" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Workflow Trackers, each with its <code>conditions</code> and a <code>count_label</code> saying what it counts" },
             { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" }
           ])}
           ${endpointCard("GET", "/workflow_trackers/{id}", "Get a Workflow Tracker", true, [
@@ -3461,22 +4750,22 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or another Organisation's" }
           ])}
           ${endpointCard("POST", "/workflow_trackers/preview", "Preview a Workflow Tracker", true, [], [
-            { code: "200", cls: "response-2xx", desc: "<code>results: {period, year_to_date, all_time}</code> on the Project, and the latest <code>records</code> counted that the user may see, with <code>hidden_count</code> for the rest" },
+            { code: "200", cls: "response-2xx", desc: "<code>results: {period, year_to_date, all_time}</code> on the Project, and the latest <code>records</code> counted that the user may see, each with the <code>source_name</code> of the condition it was counted for when there are several, with <code>hidden_count</code> for the rest" },
             { code: "404", cls: "response-4xx", desc: "The Project isn't the Organisation's" },
             { code: "422", cls: "response-4xx", desc: "Unknown source or count_mode, or bad settings" }
-          ], "Body: <code>charity_id</code>, <code>project_id</code>, <code>workflow_tracker: {source, count_mode, settings}</code>. The Period ends at the Project's next deadline, or today when it has none ahead.")}
+          ], "Body: <code>charity_id</code>, <code>project_id</code>, <code>workflow_tracker: {source, count_mode, settings, contact_criteria}</code>, or <code>conditions</code> in place of <code>source</code>, <code>count_mode</code> and <code>settings</code>. The Period ends at the Project's next deadline, or today when it has none ahead.")}
           ${endpointCard("POST", "/workflow_trackers", "Create a Workflow Tracker", true, [], [
             { code: "201", cls: "response-2xx", desc: "Workflow Tracker created" },
             { code: "403", cls: "response-4xx", desc: "Not an editor or reporter of the Organisation" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Body: <code>workflow_tracker: {charity_id, name, description, source, count_mode, settings}</code>. For <code>internal_referrals</code>, <code>settings</code> choose which Projects count as a referral: <code>{destinations: \"any\"}</code>, <code>{destinations: \"only\", project_ids: [...]}</code> or <code>{destinations: \"except\", project_ids: [...]}</code> (the default, with none listed). For the Cases sources, <code>settings: {case_form_id: ...}</code> counts only the Cases created with that Case Form; leave it out for any. For <code>time_spent</code>, <code>settings: {kinds: [...], user_ids: [...], roles: [...]}</code>: <code>kinds</code> are any of <code>updates_and_tasks</code>, <code>event_staff</code> (Event Workers and Event Managers) and <code>event_guests</code> (default the first two); <code>user_ids</code> and <code>roles</code> (<code>editor</code>: Organisation Admins and Project Managers, <code>reporter</code>: Changemakers, <code>observer</code>: Observers) count only those colleagues' time, and leave Event guests' time as it is. <code>count_mode</code> is always <code>items</code>.")}
+          ], "Body: <code>workflow_tracker: {charity_id, name, description, source, count_mode, settings, contact_criteria}</code>. To count more than one thing, send <code>conditions: [{source, count_mode, settings}, ...]</code> instead of <code>source</code>, <code>count_mode</code> and <code>settings</code>: two or more from the same group, each source once, e.g. <code>signpostings</code> and <code>internal_referrals</code>. When every condition counts <code>contacts</code>, a Contact who meets several counts once; otherwise the counts are added up. <code>contact_criteria</code> (optional): Contact Filters criteria a Contact must meet for their items to count, e.g. <code>{age_to: {year: \"17\"}}</code>; <code>{}</code> counts every Contact. For <code>internal_referrals</code>, <code>settings</code> choose which Projects count as a referral: <code>{destinations: \"any\"}</code>, <code>{destinations: \"only\", project_ids: [...]}</code> or <code>{destinations: \"except\", project_ids: [...]}</code> (the default, with none listed). For the Cases sources, <code>settings: {case_form_id: ...}</code> counts only the Cases created with that Case Form; leave it out for any. For <code>time_spent</code>, <code>settings: {kinds: [...], user_ids: [...], roles: [...]}</code>: <code>kinds</code> are any of <code>updates_and_tasks</code>, <code>event_staff</code> (Event Workers and Event Managers) and <code>event_guests</code> (default the first two); <code>user_ids</code> and <code>roles</code> (<code>editor</code>: Organisation Admins and Project Managers, <code>reporter</code>: Changemakers, <code>observer</code>: Observers) count only those colleagues' time, and leave Event guests' time as it is. <code>count_mode</code> is always <code>items</code>.")}
           ${endpointCard("PATCH", "/workflow_trackers/{id}", "Update a Workflow Tracker", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Workflow Tracker ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Workflow Tracker updated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation editor or the reporter who created it" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Only the fields sent change. Changes apply everywhere the tracker is used.")}
+          ], "Only the fields sent change; sending <code>conditions</code> replaces them all. Changes apply everywhere the tracker is used.")}
           ${endpointCard("DELETE", "/workflow_trackers/{id}", "Delete a Workflow Tracker", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Workflow Tracker ID" }
           ], [
@@ -3528,7 +4817,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page of items" },
             { name: "per_page", type: "integer", required: false, desc: "Items per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "<code>{number, target, result_kind, as_of, starts_on, ends_on, page, page_size, page_count, total_count, hidden_count, data: [{contact_id, contact_name, detail, project_id, happened_at}]}</code>, newest first. For <code>time_spent</code>, <code>number</code> is hours and each item also has <code>user_id</code>, <code>user_name</code>, <code>hours</code> and the <code>story_id</code>, <code>task_id</code> or <code>event_id</code> it was logged on. Items you may not see are counted in <code>hidden_count</code>, never listed" },
+            { code: "200", cls: "response-2xx", desc: "<code>{number, target, result_kind, as_of, starts_on, ends_on, page, page_size, page_count, total_count, hidden_count, data: [{contact_id, contact_name, detail, project_id, happened_at, source_name}]}</code>, newest first; <code>source_name</code> is the condition an item was counted for, on a tracker that counts several. For <code>time_spent</code>, <code>number</code> is hours and each item also has <code>user_id</code>, <code>user_name</code>, <code>hours</code> and the <code>story_id</code>, <code>task_id</code> or <code>event_id</code> it was logged on. Items you may not see are counted in <code>hidden_count</code>, never listed" },
             { code: "403", cls: "response-4xx", desc: "Can't see the Project's Results Canvas" },
             { code: "404", cls: "response-4xx", desc: "The tracker isn't on the Project" },
             { code: "422", cls: "response-4xx", desc: "Unknown timeframe or bad date" }
@@ -3741,6 +5030,30 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Targets saved" },
             { code: "403", cls: "response-4xx", desc: "Can't edit the Album's targets" }
           ])}
+          ${endpointCard("GET", "/formula_trackers/{id}/projects/{project_id}/results", "Get a Formula Tracker's result on a Project", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "timeframe", type: "string", required: false, desc: "<code>period</code>, <code>year_to_date</code> or <code>all_time</code> (default). Each timeframe is worked out from its own tracker numbers, so Year to Date of a percentage is Year to Date numerator ÷ Year to Date denominator" },
+            { name: "as_of", type: "date", required: false, desc: "The deadline the window ends on (default: the next Target Deadline, or today)" },
+            { name: "page", type: "integer", required: false, desc: "Page of items, when the formula adds trackers that count items" },
+            { name: "per_page", type: "integer", required: false, desc: "Items per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{number, display_value, target, result_kind, as_of, starts_on, ends_on, formula, formula_with_values, trackers: [{type, id, name, type_name, unit, number}], itemised, page, page_size, page_count, total_count, hidden_count, data}</code>. <code>number</code> is null and <code>display_value</code> is \"–\" when there isn't enough data (a tracker has no result, or it divides by 0). When <code>itemised</code>, <code>data</code> lists the items counted, newest first; items you may not see are counted in <code>hidden_count</code>, never listed" },
+            { code: "403", cls: "response-4xx", desc: "Can't see the Project's Results Canvas" },
+            { code: "404", cls: "response-4xx", desc: "The tracker isn't on the Project" },
+            { code: "422", cls: "response-4xx", desc: "Unknown timeframe or bad date" }
+          ])}
+          ${endpointCard("GET", "/formula_trackers/{id}/albums/{bundle_id}/results", "Get a Formula Tracker's result on an Album", true, [
+            { name: "bundle_id", in: "path", type: "integer", required: true, desc: "Album ID" },
+            { name: "timeframe", type: "string", required: false, desc: "<code>period</code>, <code>year_to_date</code> or <code>all_time</code> (default)" },
+            { name: "as_of", type: "date", required: false, desc: "The deadline the window ends on" },
+            { name: "page", type: "integer", required: false, desc: "Page of items" },
+            { name: "per_page", type: "integer", required: false, desc: "Items per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "As for a Project. Each tracker is worked out on the Album as a whole, then the formula, so an Album percentage is the Album's numerator ÷ the Album's denominator" },
+            { code: "403", cls: "response-4xx", desc: "Can't see the Album" },
+            { code: "404", cls: "response-4xx", desc: "The tracker isn't on any of the Album's Projects" },
+            { code: "422", cls: "response-4xx", desc: "Unknown timeframe or bad date" }
+          ])}
           ${endpointCard("DELETE", "/formula_trackers/{id}/projects/{project_id}", "Remove a Formula Tracker from a Project", true, [], [
             { code: "204", cls: "response-2xx", desc: "Removed" },
             { code: "404", cls: "response-4xx", desc: "Not on the Project" }
@@ -3826,6 +5139,37 @@ function buildDocsPage() {
             { name: "as_of", type: "string", required: false, desc: "YYYY-MM-DD" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The result across the Album's open Projects" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Maps -->
+      <section class="section" id="maps">
+        <div class="section-eyebrow">Impact framework</div>
+        <h2 class="section-title">Maps</h2>
+        <div class="section-desc">
+          <p>A progress map (My Apps &gt; Maps) shows a metric's totals by area, filling each area with the colour of the threshold band its total falls in. The colours and the aggregation level the map opens at belong to the metric (an Indicator, i.e. a Progress Tracker, or a Change, i.e. an Engagement) and apply to its map wherever it is shown. Name the map as the Maps page does: a Project or Album, and a metric with results on its updates. A Project or Album you can't see, or a metric not on it, returns <code>404</code>.</p>
+          <p>Bands are whole numbers and must follow on from each other with no gaps or overlaps, e.g. 0–9, 10–99, 100–999 (at most 20). Each colour needs at least 3:1 contrast with the map's black boundary lines, so very dark colours are refused.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/maps/settings", "Get a metric's progress map colours and aggregation level", true, [
+            { name: "project_id", type: "integer", required: false, desc: "The Project the map is drawn from (or album_id)" },
+            { name: "album_id", type: "integer", required: false, desc: "The Album the map is drawn from (or project_id)" },
+            { name: "metric_type", type: "string", required: true, desc: "<code>Indicator</code> or <code>Change</code>" },
+            { name: "metric_id", type: "integer", required: true, desc: "The metric" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>colours</code>, <code>thresholds</code> [{from, to, colour}], <code>aggregation_level</code>, <code>aggregation_levels</code>, <code>boundary_colour</code>" },
+            { code: "404", cls: "response-4xx", desc: "Project, Album or metric not found, or not visible to you" }
+          ])}
+          ${endpointCard("PUT", "/maps/settings", "Set a metric's progress map colours and aggregation level", true, [
+            { name: "project_id / album_id, metric_type, metric_id", type: "", required: true, in: "body", desc: "As for GET" },
+            { name: "thresholds", type: "array", required: false, in: "body", desc: "Replaces the custom bands and switches the map to them: [{from, to, colour}]" },
+            { name: "colours", type: "string", required: false, in: "body", desc: "<code>default</code> switches back to the default bands; <code>custom</code> to the saved custom ones" },
+            { name: "aggregation_level", type: "string", required: false, in: "body", desc: "Wards, Districts, Counties, Regions, Countries or Continents" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The saved settings, as GET returns them" },
+            { code: "403", cls: "response-4xx", desc: "You can see the map but aren't an editor or reporter of the organisation or Project" },
+            { code: "422", cls: "response-4xx", desc: "<code>{errors}</code>, e.g. a gap or overlap between bands, or a colour too dark" }
           ])}
         </div>
       </section>
@@ -3987,14 +5331,19 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "You may not see this event" }
           ])}
           ${endpointCard("POST", "/events/{id}/guests", "Add guests to an event", true, [
-            { name: "contact_ids", type: "array", required: true, desc: "Contacts in the event's project" },
+            { name: "contact_ids", type: "array", required: false, desc: "Contacts in the event's project. Leave out to choose them with <code>filter_data</code>" },
+            { name: "filter_data", type: "object", required: false, desc: "Instead of <code>contact_ids</code>: everyone matching the Manage Contacts filters, e.g. <code>{\"beneficiary_state_ids\": [\"1\"]}</code>" },
+            { name: "excluded_ids", type: "integer[]", required: false, desc: "With <code>filter_data</code>: Contacts matching the filters to leave out" },
+            { name: "project_id", type: "integer", required: false, desc: "With <code>filter_data</code>: shortcut for the Contacts in this Project" },
             { name: "guest_status_id", type: "integer", required: false, desc: "One of the Event Format's Guest Statuses; its requirements are checked" },
-            { name: "event_role_id", type: "integer", required: false, desc: "One of the Event Format's Event Roles for guests" },
-            { name: "apply_to", type: "string", required: false, desc: "this_event (default) or this_and_upcoming_events" }
+            { name: "event_role_id", type: "integer", required: false, desc: "One of the Event Format's Event Roles for guests (<code>contact_ids</code> only)" },
+            { name: "apply_to", type: "string", required: false, desc: "this_event (default) or this_and_upcoming_events (<code>contact_ids</code> only)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "event_id and guests_count" },
-            { code: "422", cls: "response-4xx", desc: "Every problem: Contacts outside the project, an unmet requirement, a full event..." }
-          ])}
+            { code: "200", cls: "response-2xx", desc: "<code>filter_data</code>, up to 50 Contacts added straight away: <code>id</code>, <code>status</code>, <code>changed_count</code>, <code>skip_counts</code>, <code>summary</code>, <code>event_id</code> and <code>guests_count</code>" },
+            { code: "201", cls: "response-2xx", desc: "<code>contact_ids</code>: event_id and guests_count" },
+            { code: "202", cls: "response-2xx", desc: "<code>filter_data</code>, more than 50 Contacts: added in the background. Poll <code>GET /beneficiaries/bulk_actions/{id}</code> with the <code>id</code>" },
+            { code: "422", cls: "response-4xx", desc: "Every problem: Contacts outside the project, an unmet requirement, a full event... (<code>contact_ids</code>), or a Guest Status not on the Event Format" }
+          ], "With <code>contact_ids</code> all the Contacts are added or none are. With <code>filter_data</code> (<strong>Add to › An event</strong> for the Contacts selected on Manage Contacts) each Contact is added in turn, and those that can't be are skipped and counted in <code>skip_counts</code>: <code>headline_only</code>, <code>not_in_project</code>, <code>event_full</code>, <code>requirements_not_met</code>. Contacts already on the event keep their Guest Status.")}
           ${endpointCard("PATCH", "/events/{id}/guests/{contact_id}", "Change a guest's Guest Status or Event Role", true, [
             { name: "guest_status_id", type: "integer", required: false, desc: "New Guest Status; its requirements are checked" },
             { name: "event_role_id", type: "integer | null", required: false, desc: "New Event Role, or null to clear it" }
@@ -4007,6 +5356,13 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "event_id and guests_count" },
             { code: "422", cls: "response-4xx", desc: "Not a guest of this event" }
+          ])}
+          ${endpointCard("GET", "/events/{id}/guests/{contact_id}/calendar_links", "Get a guest's Add to Calendar links", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" },
+            { name: "contact_id", in: "path", type: "integer", required: true, desc: "The guest's Contact (beneficiary) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "google_calendar_url, outlook_url, office365_url, ics_url and cancel_url (null when the Event Format doesn't let guests cancel). The .ics and cancel links work without signing in, for this guest only" },
+            { code: "404", cls: "response-4xx", desc: "Not a guest of this event, or an event you can't see" }
           ])}
           ${endpointCard("GET", "/events/{id}/staff", "List an event's Event Managers and Workers", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" },
@@ -4038,6 +5394,18 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The event" },
             { code: "422", cls: "response-4xx", desc: "The last Event Manager, or not on the event's staff" }
           ])}
+          ${endpointCard("GET", "/sessions_and_attendance", "Get sessions run and attendance", true, [
+            { name: "project_ids", type: "integer[]", required: false, desc: "Projects to include, as <code>project_ids[]=619</code> or a JSON array string. Defaults to every Project you can view" },
+            { name: "start_date", type: "string", required: false, desc: "First Event start date to include, YYYY-MM-DD. Omit both dates for all time" },
+            { name: "end_date", type: "string", required: false, desc: "Last Event start date to include, YYYY-MM-DD" },
+            { name: "group_by", type: "string", required: false, desc: "<code>project</code>, <code>event_format</code> or <code>month</code>: <code>data</code> then holds one row per group (every month in the dates, empty ones included)" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Groups per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "totals, plus start_date, end_date, project_ids, group_by and the paginated groups in data" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "Invalid project_ids, date, group_by or per_page" }
+          ], "How many Events (sessions) the Projects you can view ran, and how well they were attended, for Events starting in the dates. <code>events_scheduled</code> counts every Event; <code>events_held</code> those already started; <code>hours_delivered</code> adds up the Events held. <code>invited_contacts</code> counts distinct guests; <code>attending_contacts</code> distinct Contacts with attendance recorded on an attendance form. <code>attendance_rates</code> gives, per Engagement tracker on the attendance forms, <code>attendance_rate</code>: <code>attendances</code> divided by <code>invitations</code>, as the Event Attendance page's Total across all guests row shows it. It counts attendance records, so it can exceed 100% when an Event has duplicate attendance Stories. Deleted Contacts are left out; Makerble doesn't record cancelled Events.")}
         </div>
       </section>
 
@@ -4046,8 +5414,10 @@ function buildDocsPage() {
         <div class="section-eyebrow">Events</div>
         <h2 class="section-title">Staff Capacity</h2>
         <div class="section-desc">
-          <p>How much a colleague can take on in an Organisation: maximum appointments a day and a week, and maximum ongoing one-to-one Contacts (Contacts with an upcoming one-to-one appointment with them). A blank (<code>null</code>) cap means no limit. It appears in the Capacity column of the Staff availability page.</p>
-          <p>An appointment is an event whose Event Format has an <code>appointment_type</code>, where the colleague is an Event Worker. <code>usage</code> counts today's and this week's appointments, Monday to Sunday in the Organisation's timezone, and the colleague's ongoing one-to-one Contacts.</p>
+          <p>How much a colleague can take on in an Organisation. There are two kinds of cap, and a blank (<code>null</code>) cap means no limit. They appear in the Capacity column of the Staff availability page, e.g. "6 sessions a day · 4 appointments a day · 12 Contacts".</p>
+          <p><strong>Sessions</strong> are every event in the Organisation where the colleague is an Event Worker, group sessions and appointments alike: maximum sessions a day and a week.</p>
+          <p><strong>Appointments</strong> are events whose Event Format has the Appointment type (<code>appointment_type: one_to_one</code>). An appointment is with one Contact and can have more than one staff member; it counts once for each of its Event Workers. Group sessions are not appointments. Caps: maximum appointments a day and a week, and maximum ongoing Contacts with appointments (Contacts with an upcoming appointment with them).</p>
+          <p>A colleague is fully booked on a day when they reach either cap. <code>usage</code> counts today's and this week's sessions and appointments, Monday to Sunday in the Organisation's timezone, and the colleague's ongoing appointment Contacts.</p>
           <p>Anyone who sees the colleague on Staff availability can read their capacity: the colleague themselves, their Team Leaders, Project Editors of their Projects and Organisation Admins. Only Organisation Admins, and Team Leaders of a Team the colleague is in, can change it, and nobody can change their own.</p>
         </div>
         <div class="endpoint-list">
@@ -4055,16 +5425,18 @@ function buildDocsPage() {
             { name: "user_id", in: "path", type: "integer", required: true, desc: "The colleague (User)" },
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "max_per_day, max_per_week, max_one_to_one_contacts, can_edit and usage" },
+            { code: "200", cls: "response-2xx", desc: "max_sessions_per_day, max_sessions_per_week, max_per_day, max_per_week, max_one_to_one_contacts, can_edit and usage" },
             { code: "403", cls: "response-4xx", desc: "You can't see this colleague on Staff availability" },
             { code: "404", cls: "response-4xx", desc: "Not found, or an Organisation you are not in" }
           ])}
           ${endpointCard("PATCH", "/users/{user_id}/capacity", "Set a colleague's capacity", true, [
             { name: "user_id", in: "path", type: "integer", required: true, desc: "The colleague (User)" },
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation" },
+            { name: "max_sessions_per_day", in: "body", type: "integer", required: false, desc: "Maximum sessions (any event they are an Event Worker on) a day, or null for no limit" },
+            { name: "max_sessions_per_week", in: "body", type: "integer", required: false, desc: "Maximum sessions a week, or null for no limit" },
             { name: "max_per_day", in: "body", type: "integer", required: false, desc: "Maximum appointments a day, or null for no limit" },
             { name: "max_per_week", in: "body", type: "integer", required: false, desc: "Maximum appointments a week, or null for no limit" },
-            { name: "max_one_to_one_contacts", in: "body", type: "integer", required: false, desc: "Maximum ongoing one-to-one Contacts, or null for no limit" }
+            { name: "max_one_to_one_contacts", in: "body", type: "integer", required: false, desc: "Maximum ongoing Contacts with appointments, or null for no limit" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Saved — returns the caps and usage" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or a Team Leader of the colleague, or your own capacity" },
@@ -4165,7 +5537,8 @@ function buildDocsPage() {
         <h2 class="section-title">Event Formats</h2>
         <div class="section-desc">
           <p>Event Formats (Event Categories in the API) are the templates an organisation's events are created from, such as Workshops, Classes or Meetings. Only an Organisation Admin can list, read, create, edit or delete an organisation's Event Formats. An Event Format can be deleted only once it has no events and is not added to any project; the list says which ones can be deleted and why not. Default formats can be deleted under the same rules.</p>
-          <p><strong>Appointments:</strong> an Event Format can be a One-to-one or Group appointment (<code>appointment_type</code> <code>one_to_one</code> or <code>group</code>; <code>null</code> means "Not an appointment"). <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
+          <p><strong>Appointments:</strong> an Event Format's Appointment type can be Appointment (<code>appointment_type</code> <code>one_to_one</code>: with one Contact, and it can have more than one staff member) or Group (<code>group</code>); <code>null</code> means "Not an appointment". <code>default_length_minutes</code> (5-minute steps) sets the end time on the Create Event page, and <code>preparation_minutes</code> and <code>debrief_minutes</code> are the time a colleague needs either side of each appointment.</p>
+          <p><strong>Organisation default:</strong> an organisation can make one Event Format its default (<code>is_organisation_default</code>), as <b>Make default</b> on the Manage Event Formats page does. It is added to a project whenever events are turned on there, unless the project's Event Formats are chosen at the same time.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/event_categories", "List Event Formats", true, [
@@ -4174,17 +5547,31 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list — each with events_count, projects_count, can_delete and delete_blocked_reason" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list — each with is_organisation_default, events_count, projects_count, can_delete and delete_blocked_reason" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin (of charity_id, if given)" }
           ])}
           ${endpointCard("POST", "/event_categories", "Create an Event Format", true, [
             { name: "charity_id", in: "body", type: "integer", required: true, desc: "The Organisation the Event Format belongs to" },
             { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Therapy session" },
-            { name: "guest_status_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Guest Statuses its events use, in order" },
-            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code>, <code>group</code>, or null for Not an appointment" },
+            { name: "guest_status_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Guest Statuses its events use, in order. If left out, a new Event Format gets Invited then Cancelled" },
+            { name: "attendance_form_id", in: "body", type: "integer", required: false, desc: "The Survey (Story Category) used to record attendance, or null" },
+            { name: "survey_kiosk_enabled", in: "body", type: "boolean", required: false, desc: "Self Check-in" },
+            { name: "survey_kiosk_registration_enabled", in: "body", type: "boolean", required: false, desc: "Let new people register at Self Check-in" },
+            { name: "enable_guest_fields", in: "body", type: "boolean", required: false, desc: "Guest fields" },
+            { name: "enable_guest_booking_form", in: "body", type: "boolean", required: false, desc: "Guest booking form" },
+            { name: "assign_guests_to_workers_setting", in: "body", type: "string", required: false, desc: "<code>default</code>, <code>skill</code> or <code>limit</code>" },
+            { name: "suggest_shortened_address", in: "body", type: "boolean", required: false, desc: "Suggest a shortened address" },
+            { name: "apply_shortened_address", in: "body", type: "boolean", required: false, desc: "Apply the shortened address" },
+            { name: "enable_event_roles", in: "body", type: "boolean", required: false, desc: "Turn on Event Roles" },
+            { name: "event_role_ids_for_event_managers_and_workers", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that Event Managers and Workers can have" },
+            { name: "event_role_ids_for_guests", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that guests can have" },
+            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code> (shown as Appointment), <code>group</code>, or null for Not an appointment" },
             { name: "default_length_minutes", in: "body", type: "integer", required: false, desc: "Usual length, in 5-minute steps up to 1440, or null" },
             { name: "preparation_minutes", in: "body", type: "integer", required: false, desc: "Preparation time before each appointment, 0–1440 (default 0)" },
-            { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" }
+            { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
+            { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
+            { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" }
           ], [
             { code: "201", cls: "response-2xx", desc: "Created — returns the Event Format with its settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
@@ -4193,21 +5580,56 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with its settings, Guest Statuses, project_ids and appointment settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
           ${endpointCard("PATCH", "/event_categories/{id}", "Edit an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" },
-            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code>, <code>group</code>, or null for Not an appointment" },
+            { name: "name", in: "body", type: "string", required: false, desc: "New name" },
+            { name: "guest_status_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Guest Statuses its events use, in order" },
+            { name: "attendance_form_id", in: "body", type: "integer", required: false, desc: "The Survey (Story Category) used to record attendance, or null" },
+            { name: "survey_kiosk_enabled", in: "body", type: "boolean", required: false, desc: "Self Check-in" },
+            { name: "survey_kiosk_registration_enabled", in: "body", type: "boolean", required: false, desc: "Let new people register at Self Check-in" },
+            { name: "enable_guest_fields", in: "body", type: "boolean", required: false, desc: "Guest fields" },
+            { name: "enable_guest_booking_form", in: "body", type: "boolean", required: false, desc: "Guest booking form" },
+            { name: "assign_guests_to_workers_setting", in: "body", type: "string", required: false, desc: "<code>default</code>, <code>skill</code> or <code>limit</code>" },
+            { name: "suggest_shortened_address", in: "body", type: "boolean", required: false, desc: "Suggest a shortened address" },
+            { name: "apply_shortened_address", in: "body", type: "boolean", required: false, desc: "Apply the shortened address" },
+            { name: "enable_event_roles", in: "body", type: "boolean", required: false, desc: "Turn on Event Roles" },
+            { name: "event_role_ids_for_event_managers_and_workers", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that Event Managers and Workers can have" },
+            { name: "event_role_ids_for_guests", in: "body", type: "integer[]", required: false, desc: "The organisation's Event Roles that guests can have" },
+            { name: "appointment_type", in: "body", type: "string", required: false, desc: "<code>one_to_one</code> (shown as Appointment), <code>group</code>, or null for Not an appointment" },
             { name: "default_length_minutes", in: "body", type: "integer", required: false, desc: "Usual length, in 5-minute steps up to 1440, or null" },
             { name: "preparation_minutes", in: "body", type: "integer", required: false, desc: "Preparation time before each appointment, 0–1440 (default 0)" },
-            { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" }
+            { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
+            { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
+            { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "is_organisation_default", in: "body", type: "boolean", required: false, desc: "true makes this the organisation's default Event Format, added to a project whenever events are turned on there (it moves from any other); false stops it being the default" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Edited — only the settings sent change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" },
             { code: "422", cls: "response-4xx", desc: "A setting is invalid, e.g. a length not in 5-minute steps" }
+          ])}
+          ${endpointCard("POST", "/event_categories/{id}/projects", "Add an Event Format to a project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" },
+            { name: "project_id", type: "integer", required: true, desc: "A project in the same organisation; adding one also turns events on for it" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "Added — status: added" },
+            { code: "200", cls: "response-2xx", desc: "It was already added — status: already_added" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
+            { code: "404", cls: "response-4xx", desc: "Event Format or project not found, or in an organisation you are not in" },
+            { code: "422", cls: "response-4xx", desc: "The project isn't in the Event Format's organisation" }
+          ])}
+          ${endpointCard("DELETE", "/event_categories/{id}/projects/{project_id}", "Remove an Event Format from a project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" },
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Removed — status: removed. Events already using it keep it" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or the Event Format isn't added to the project" }
           ])}
           ${endpointCard("DELETE", "/event_categories/{id}", "Delete an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
@@ -4216,6 +5638,101 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" },
             { code: "422", cls: "response-4xx", desc: "Has events or is added to projects — error gives the reason and counts" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Event Catalogues -->
+      <section class="section" id="event-catalogues">
+        <div class="section-eyebrow">Events</div>
+        <h2 class="section-title">Event Catalogues</h2>
+        <div class="section-desc">
+          <p>An Event Catalogue is a public page listing an organisation's upcoming events that people can book onto, at its <code>public_url</code>, which can also be embedded on a website. It shows only events that haven't started, have a Signup Page and have their listing turned on, narrowed by its filters. Organisation Admins, Organisation Reporters and Project Managers can list and read catalogues; Organisation Admins and Project Managers can create and edit them.</p>
+          <p>Contacts can also see a catalogue on their Contacts' Portal. Each project decides who: every Contact enrolled in the project, or only the Contacts ticked. The project's Project Managers and the organisation's Admins can change it.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/event_catalogues", "List an organisation's Event Catalogues", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list by name — each with filters and public_url" },
+            { code: "403", cls: "response-4xx", desc: "You can't see this organisation's catalogues" },
+            { code: "404", cls: "response-4xx", desc: "Organisation not found, or you are not in it" }
+          ])}
+          ${endpointCard("GET", "/event_catalogues/{id}", "Get an Event Catalogue", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Catalogue ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The catalogue, with upcoming_events_count" },
+            { code: "403", cls: "response-4xx", desc: "You can't see this organisation's catalogues" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
+          ])}
+          ${endpointCard("POST", "/event_catalogues", "Create an Event Catalogue", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The Organisation that will own it" },
+            { name: "name", type: "string", required: true, desc: "e.g. Drop-ins" },
+            { name: "filters", type: "object", required: false, desc: "project_ids, event_category_ids, user_ids, beneficiary_ids, event_types, date_from" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "Created — returns the catalogue with its public_url" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or Project Manager" },
+            { code: "422", cls: "response-4xx", desc: "errors lists every problem" }
+          ])}
+          ${endpointCard("PATCH", "/event_catalogues/{id}", "Edit an Event Catalogue", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Catalogue ID" },
+            { name: "name", type: "string", required: false, desc: "Give only what changes" },
+            { name: "filters", type: "object", required: false, desc: "Replaces all its filters" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Updated — the public_url stays the same" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin or Project Manager" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
+          ])}
+          ${endpointCard("GET", "/event_catalogues/{id}/projects/{project_id}/access", "Get who can see an Event Catalogue in a project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Catalogue ID" },
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "mode (every_enrolled or specific) and the ticked contact_ids" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or the catalogue doesn't show this project's events" }
+          ])}
+          ${endpointCard("PATCH", "/event_catalogues/{id}/projects/{project_id}/access", "Change who can see an Event Catalogue in a project", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event Catalogue ID" },
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "mode", type: "string", required: false, desc: "every_enrolled (drops the ticks) or specific" },
+            { name: "add_contact_ids", type: "array", required: false, desc: "Contacts in the project to tick, under specific" },
+            { name: "remove_contact_ids", type: "array", required: false, desc: "Contacts to untick" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Who can now see it" },
+            { code: "403", cls: "response-4xx", desc: "Not a Project Manager of the project or an Organisation Admin" },
+            { code: "422", cls: "response-4xx", desc: "e.g. a Contact who isn't in the project, or ticks under every_enrolled" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Contacts' Portal -->
+      <section class="section" id="contacts-portal">
+        <div class="section-eyebrow">Events</div>
+        <h2 class="section-title">Contacts' Portal</h2>
+        <div class="section-desc">
+          <p>Each Contact has their own link to the Contacts' Portal, where they see the Event Catalogues their project lets them see and book onto events. These endpoints do what a project's Portal Links page does: list the Contacts who can see at least one Event Catalogue, and send them their link by email or SMS. The link itself is never returned, because it signs the Contact in to their Portal.</p>
+          <p>To give a Contact Portal access, first let them see an Event Catalogue (<code>PATCH /event_catalogues/{id}/projects/{project_id}/access</code>), then send them their link. Project Managers, Reporters and Organisation Admins and Reporters can list; only Project Managers and Organisation Admins can send.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/projects/{project_id}/portal_links", "List Contacts' Portal links in a project", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each Contact's link_status (active, deactivated or none), last_sent_at, last_sent_channel, can_email and can_sms" },
+            { code: "403", cls: "response-4xx", desc: "Not a Project Manager or Reporter of the project, or an Organisation Admin or Reporter" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+          ${endpointCard("POST", "/projects/{project_id}/portal_links/send", "Send Contacts their Portal link", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "Project ID" },
+            { name: "contact_ids", type: "array", required: true, desc: "Contacts in the project who can see an Event Catalogue" },
+            { name: "channel", type: "string", required: true, desc: "email or sms" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "sent (how many) and skipped (names of Contacts with no email address or mobile number)" },
+            { code: "403", cls: "response-4xx", desc: "Not a Project Manager of the project or an Organisation Admin" },
+            { code: "422", cls: "response-4xx", desc: "e.g. a Contact who can't see any Event Catalogue yet, or none can receive it" }
           ])}
         </div>
       </section>
@@ -4229,6 +5746,7 @@ function buildDocsPage() {
           <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › Guidance Panels, and every change, wherever it is made, is kept as a version that can be seen and restored.</p>
           <p><strong>Rules:</strong> a headline of at most 80 characters; 2 to 5 points, each with a <code>lead</code> (up to 40 characters) and <code>text</code> (up to 200); a <code>user_guide_url</code> in the Makerble User Guide (<code>https://makerble.atlassian.net/wiki/spaces/MCPD/…</code>); and a <code>vimeo_url</code> that is empty or one of <code>https://vimeo.com/&lt;id&gt;</code>, <code>https://vimeo.com/&lt;id&gt;/&lt;hash&gt;</code> (unlisted) or <code>https://player.vimeo.com/video/&lt;id&gt;?h=&lt;hash&gt;</code>.</p>
           <p><strong>Animation storyboard:</strong> when there is no Vimeo link, a panel can show a looping animation of Makerble building blocks, drawn in the page's module colour from its <code>storyboard</code>. A storyboard has an <code>archetype</code> (<code>assemble</code>, <code>flow</code>, <code>journey</code> or <code>concept</code>), <code>loop_seconds</code> (4 to 20), <code>alt</code> (10 to 250 characters describing the animation for screen readers) and 1 to 24 <code>steps</code>. An <code>appear</code> step puts a <code>block</code> on the stage (<code>top_bar</code>, <code>sidebar_item</code>, <code>table_row</code>, <code>card</code>, <code>button</code>, <code>field</code>, <code>chip</code>, <code>avatar</code>, <code>chart_bar</code>, which needs a <code>value</code> from 0 to 100, <code>cell</code>, <code>timeline_item</code> or <code>calendar_event</code>), with an optional <code>id</code> and <code>text</code> (up to 40 characters). <code>move_cursor</code>, <code>click</code>, <code>highlight</code>, <code>check</code>, <code>type</code> (into a <code>field</code>) and <code>swap</code> (new <code>text</code>) act on the block whose <code>id</code> is their <code>target</code>; <code>cut</code> clears the stage for the next scene. For a <code>journey</code>, where one piece of data turns up on page after page by itself: <code>frame</code>, a scene's first step, draws the scene as a simplified page captioned with its <code>text</code> (<code>register</code>, <code>profile</code>, <code>table</code>, <code>web_page</code>, <code>calendar</code> or <code>compare</code>); <code>carry</code> lifts its <code>target</code> and, after the next <code>cut</code>, flies it onto the block whose <code>id</code> is its <code>to</code>; <code>zoom</code> scales in on its <code>target</code> for two beats, then back out. The <code>cell</code> (a tickable Register cell), <code>timeline_item</code> and <code>calendar_event</code> blocks (whose <code>value</code> is the weekday, 1 to 5) belong to those pages, and an <code>avatar</code>, <code>table_row</code>, <code>card</code> or <code>timeline_item</code> can show a <code>face</code> from 1 to 5, one of the Makerble avatars. An <code>icon</code> block shows one of twelve named icons beside its <code>text</code> (its <code>icon</code> is <code>pin</code>, <code>map</code>, <code>calendar</code>, <code>clock</code>, <code>document</code>, <code>chart</code>, <code>people</code>, <code>home</code>, <code>envelope</code>, <code>phone</code>, <code>star</code> or <code>heart</code>), for a concept's metaphor. A chip, card or row shows a tick box only if a <code>check</code> step ticks it. People who turn off motion see the last frame. The response's <code>visual</code> is <code>storyboard</code> while one is showing.</p>
+          <p><strong>Illustration storyboards:</strong> instead of blocks, a storyboard can name an <code>illustration</code>, one of the flat drawings of a feature's screens listed by <code>GET /guidance_panels/illustrations</code>, and animate its parts across scenes. <code>appear</code> shows a <code>part</code> with a <code>motion</code> (<code>fade</code>, <code>rise</code>, <code>lift</code> or <code>pop</code>); <code>move_cursor</code> (optional <code>seconds</code>), <code>click</code>, <code>highlight</code> and <code>zoom</code> act on a part; <code>type</code> and <code>swap</code> fill in a <code>field</code> part; <code>scroll</code> moves a <code>scroll</code> part <code>to</code> 0 (top) or 1 (bottom) over <code>seconds</code>; and <code>scene</code> moves to another <code>illustration</code> with a <code>cut</code>, <code>fade</code> or <code>slide</code> (whose <code>moving</code> part slides out left and in from the right while the header stays put). Any storyboard can time its steps with <code>at</code> (seconds from the start of the loop, on every step or none) and set <code>hold_seconds</code> (2 to 8). An illustration storyboard can also push the <code>camera</code> in slowly, and <code>crop</code> its first illustration for the small Intro panel; announcements play it uncropped. It may run up to 40 seconds, 40 steps and 12,000 characters.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/guidance_panels", "List the Guidance Panels", true, [
@@ -4238,6 +5756,13 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated list of panels, by page name" },
             { code: "403", cls: "response-4xx", desc: "No System Access, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/guidance_panels/illustrations", "List the illustrations an animation can play", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of illustrations: each one's <code>name</code>, <code>view_box</code> and <code>parts</code>, each a <code>{name, kind}</code> where kind is <code>part</code>, <code>field</code> or <code>scroll</code>" },
+            { code: "403", cls: "response-4xx", desc: "No System Access" }
           ])}
           ${endpointCard("GET", "/guidance_panels/{key}", "Get a Guidance Panel and its recent changes", true, [
             { name: "key", in: "path", type: "string", required: true, desc: "The panel's key, e.g. <code>events</code>" }
@@ -4418,7 +5943,8 @@ function buildDocsPage() {
         <div class="section-eyebrow">Integrations</div>
         <h2 class="section-title">Webhooks</h2>
         <div class="section-desc">
-          <p>Instead of polling, an Organisation's admins can register webhook endpoints: HTTPS URLs that Makerble sends a signed JSON <code>POST</code> to when records change. Only the Organisation's admins can manage them, and only once an admin has ticked <strong>Turn on Webhooks</strong> in the Organisation's Settings (Preferences) page; until then these endpoints answer <code>403</code>.</p>
+          <p>Instead of polling, an Organisation's admins can register webhook endpoints: HTTPS URLs that Makerble sends a signed JSON <code>POST</code> to when records change. Only the Organisation's admins can manage them, and only once an admin has ticked <strong>Turn on Webhooks</strong> in the Organisation's Settings (Preferences) page; until then these endpoints answer <code>403</code>. A colleague who is not an Organisation Admin also gets <code>403</code>, with an <code>error</code> message that can be shown to them as it is.</p>
+          <p><strong>Automation platforms:</strong> a connector such as the Power Automate one creates an endpoint for each flow with a Makerble trigger, usually for one event, and deletes it when the flow is deleted. The create response's <code>Location</code> header is the endpoint's full address to send that <code>DELETE</code> to, and deleting is idempotent (<code>204</code> again if it has already gone). Such endpoints have a <code>source</code> of <code>power_automate</code>, <code>zapier</code> or <code>dynamics</code>, set by Makerble from the connected app (an OAuth connection, which may list, get, create and delete webhook endpoints in the one Organisation it was connected to), and their own limit of 100 per Organisation, separate from the 10 added by hand (<code>source: manual</code>). Power Automate flows can't check the signature themselves; they rely on the callback address being secret, which Microsoft generates for each flow.</p>
           <p><strong>Events:</strong> <code>contact.created</code>, <code>contact.updated</code> (with <code>changed_fields</code>), <code>story.created</code> (about 30 seconds after the Story is posted, so survey answers are included; drafts are not sent), <code>story.updated</code> (including a draft being published), <code>project.created</code>, <code>project.updated</code> (update events are sent about 10 seconds after the change, so several saves of one change arrive as one event), <code>import.completed</code> (once per finished spreadsheet import; its rows send no events of their own) and <code>webhook.test</code>. The <code>data</code> of a Contact, Story or Project event is the same JSON as <code>GET /beneficiaries/{id}</code>, <code>GET /stories/{id}</code> or <code>GET /projects/{id}</code>, as the record is when the request is sent. A changed dropdown answer on a Contact sends <code>contact.updated</code> with <code>custom_fields.&lt;dropdown title&gt;</code> in <code>changed_fields</code>.</p>
           <p><strong>Removal and membership events:</strong> <code>contact.deleted</code> (<code>id</code>, <code>deleted_at</code>; no personal data), <code>contact.merged</code> (<code>kept_contact_id</code>, <code>merged_contact_ids</code>, <code>merged_at</code>; no <code>contact.deleted</code> is sent for a merged Contact), <code>contact.restored</code> (the full Contact, when a deleted Contact is restored or a merge undone), <code>story.deleted</code> (<code>id</code>, <code>project_id</code>, <code>contact_ids</code>, <code>deleted_at</code>), <code>project.deleted</code> (<code>id</code>, <code>name</code>, <code>deleted_at</code>), and <code>project.contact_added</code> / <code>project.contact_removed</code> (<code>project_id</code>, <code>project_name</code>, <code>contact_id</code>, <code>contact_state</code>). Their <code>data</code> is recorded when the event happens. Webhooks created before these events existed receive them only once an admin ticks them. Once an endpoint has 100 events waiting, further ones are spaced out at 5 a second, so a bulk action on thousands of records may take some minutes to arrive in full.</p>
           <p><strong>Envelope:</strong> <code>{ "id": "evt_…", "event": "contact.updated", "occurred_at": "2026-10-04T09:15:00Z", "charity_id": 123, "changed_fields": ["name"], "data": { … } }</code>. Headers: <code>X-Makerble-Event</code>, <code>X-Makerble-Delivery</code> (the <code>id</code>), <code>User-Agent: Makerble-Webhooks/1</code> and <code>X-Makerble-Signature: t=&lt;unix time&gt;,v1=&lt;signature&gt;</code>.</p>
@@ -4437,8 +5963,8 @@ function buildDocsPage() {
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated list of endpoints, without secrets" },
-            { code: "403", cls: "response-4xx", desc: "Webhooks are not turned on for this Organisation" },
-            { code: "404", cls: "response-4xx", desc: "Not an admin of this Organisation" }
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, or Webhooks are not turned on for this Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not a member of this Organisation" }
           ])}
           ${endpointCard("POST", "/webhook_endpoints", "Register a webhook endpoint", true, [
             { name: "webhook_endpoint[charity_id]", in: "body", type: "integer", required: true, desc: "The Organisation ID" },
@@ -4446,14 +5972,16 @@ function buildDocsPage() {
             { name: "webhook_endpoint[description]", in: "body", type: "string", required: false, desc: "What it is for" },
             { name: "webhook_endpoint[event_types]", in: "body", type: "array", required: false, desc: "Events to send (default: all)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created — includes the secret, shown only this once" },
-            { code: "422", cls: "response-4xx", desc: "Invalid URL or events, or the Organisation already has 10 endpoints" }
+            { code: "201", cls: "response-2xx", desc: "Created — includes the secret, shown only this once. The Location header is the endpoint's full address" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, or Webhooks are not turned on for this Organisation" },
+            { code: "422", cls: "response-4xx", desc: "Invalid URL or events, or the Organisation already has 10 endpoints (100 from automation platforms)" }
           ])}
           ${endpointCard("GET", "/webhook_endpoints/{id}", "Get a webhook endpoint", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Endpoint ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The endpoint, without its secret" },
-            { code: "404", cls: "response-4xx", desc: "Not found, or not an admin of its Organisation" }
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of its Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not a member of its Organisation" }
           ])}
           ${endpointCard("PATCH", "/webhook_endpoints/{id}", "Change, pause or resume a webhook endpoint", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Endpoint ID" },
@@ -4466,7 +5994,8 @@ function buildDocsPage() {
           ${endpointCard("DELETE", "/webhook_endpoints/{id}", "Delete a webhook endpoint", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Endpoint ID" }
           ], [
-            { code: "204", cls: "response-2xx", desc: "Deleted, with its delivery log" }
+            { code: "204", cls: "response-2xx", desc: "Deleted, with its delivery log, or already gone" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of its Organisation" }
           ])}
           ${endpointCard("POST", "/webhook_endpoints/{id}/rotate_secret", "Rotate a webhook endpoint's secret", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Endpoint ID" }
@@ -4651,13 +6180,52 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Onboarding -->
+      <section class="section" id="onboarding">
+        <div class="section-eyebrow">Organisation</div>
+        <h2 class="section-title">Onboarding</h2>
+        <div class="section-desc">
+          <p>Set up an area of work (a programme or service) for an Organisation, as the onboarding journey does after an Organisation is created: one workspace per name with a Toolkit installed, extra workspaces such as Referrals or Volunteers, each with its own Project Type, and a Checklist (participant journey) that every contact in the area's workspaces gets.</p>
+          <p><code>spacing</code> says how the area is split into workspaces: <code>facilitator</code>, <code>site</code>, <code>cohort</code> or <code>single</code>. The workspaces are made in the background: POST answers <code>202</code> with <code>status: building</code>; ask GET until it is <code>completed</code> or <code>failed</code>. Charity Editors and Charity Reporters of the Organisation can use it.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("POST", "/organisations/{organisation_id}/onboarding_journeys", "Set up an area of work from a Toolkit or your own stages", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "area_of_work", in: "body", type: "string", required: true, desc: "The area of work's name, up to 100 characters" },
+            { name: "toolkit_id", in: "body", type: "integer", required: false, desc: "A listed Toolkit, installed into each of the area's workspaces. Give this or <code>stages</code>" },
+            { name: "stages", in: "body", type: "array", required: false, desc: "Instead of a Toolkit, the stages of your own process, as the Personalise path does: up to 20 of <code>{name, action}</code>, each becoming a step of the same name in the Checklist. <code>action</code> is what happens at the stage, such as <code>complete_form_external</code>, <code>complete_form_internal</code>, <code>complete_survey</code>, <code>add_to_project</code>, <code>add_flag</code> or <code>invite_to_event</code>" },
+            { name: "spacing", in: "body", type: "string", required: true, desc: "<code>facilitator</code>, <code>site</code>, <code>cohort</code> or <code>single</code>" },
+            { name: "workspace_names", in: "body", type: "array", required: false, desc: "One name per workspace, up to 50. For <code>single</code>, the area of work's name when empty" },
+            { name: "workspace_colours", in: "body", type: "array", required: false, desc: "Each workspace's colour as a six-digit hex colour, in the same order as workspace_names; a missing or invalid one gets the next Makerble brand colour" },
+            { name: "extra_ids", in: "body", type: "array", required: false, desc: "Extras from GET /onboarding_extras" }
+          ], [
+            { code: "202", cls: "response-2xx", desc: "The set-up, with status building" },
+            { code: "403", cls: "response-4xx", desc: "Not a Charity Editor or Charity Reporter of this Organisation" },
+            { code: "404", cls: "response-4xx", desc: "No such Organisation" },
+            { code: "422", cls: "response-4xx", desc: "A missing name, unknown spacing, unlisted Toolkit, unknown stage action or too many workspaces; nothing is saved" }
+          ])}
+          ${endpointCard("GET", "/onboarding_journeys/{id}", "Get an area of work set-up", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The set-up's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "status (building, completed or failed), the answers, and once completed workspace_ids and checklist_id" },
+            { code: "404", cls: "response-4xx", desc: "No such set-up, or someone else's" }
+          ])}
+          ${endpointCard("GET", "/onboarding_extras", "List the extra workspaces an area of work can have", true, [
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "page, page_size, page_count, total_count and data: each extra's id, name, description, project_type_id, project_type_name and icon" }
+          ])}
+        </div>
+      </section>
+
       <!-- Setup guide -->
       <section class="section" id="setup-guide">
         <div class="section-eyebrow">Organisation</div>
         <h2 class="section-title">Setup guide</h2>
         <div class="section-desc">
           <p>An Organisation's Setup guide: the main things to set up in Makerble, how far each has got and whether it is done. This is the <strong>Setup guide</strong> page, under <strong>Help › Setup guide</strong>. Makerble ticks each item off when it sees it done, and once done an item stays done; <code>progress</code> always shows the current picture in words, for example "3 of 5 workspaces".</p>
-          <p>Items (<code>key</code>): <code>teams</code> (only for Organisations with 11 or more staff), <code>workspaces</code>, <code>welcome_tour</code>, <code>checklists</code>, and under "Automate your reporting" (<code>section</code>): <code>reporting_requirements</code>, <code>demographics</code> and <code>metrics</code>. Closed Workspaces, and the one Makerble creates with the Organisation, never count. An item marked "Not relevant to us" leaves <code>total_count</code>; <code>finished</code> is <code>true</code> once every item is done or not relevant.</p>
+          <p>Items (<code>key</code>): <code>teams</code> (only for Organisations with 11 or more staff), <code>workspaces</code>, <code>another_area</code> (Set up another area of work; only while the onboarding journey is on), <code>welcome_tour</code>, <code>welcome_journey</code> (only for the person who created the Organisation), <code>specialisms</code> (shown once a Specialism isn't linked to a Ratio Set), <code>checklists</code>, and under "Automate your reporting" (<code>section</code>): <code>reporting_requirements</code>, <code>demographics</code> and <code>metrics</code>. Closed Workspaces, and the one Makerble creates with the Organisation, never count. An item marked "Not relevant to us" leaves <code>total_count</code>; <code>finished</code> is <code>true</code> once every item is done or not relevant.</p>
           <p>Only the Organisation's Organisation Admins and Makerble staff can use it, and only while the Setup guide is switched on for the Organisation (it is on for Organisations created since it was released). Anyone else gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">
@@ -4689,6 +6257,7 @@ function buildDocsPage() {
           <p>System Access users can see and change every announcement. Anyone else can see and change only those for places where they hold the role now: an Organisation Admin, for their Organisation and its Workspaces and Teams; a Workspace editor (Project Editor), for that Workspace; a Team leader, for that Team. Someone who can make announcements nowhere gets <code>403</code>.</p>
           <p><code>visual_type</code> is <code>name_change</code> (an animation of 1 to 3 <code>name_changes</code>, old name → new name), <code>vimeo</code> (a Vimeo video at <code>vimeo_url</code>), <code>image</code> (an uploaded picture, such as a screenshot, shown whole with its <code>image_alt</code> for screen readers; returned as <code>image_url</code>), <code>intro_animation</code> (the animation of a feature's Intro, by its <code>intro_key</code>; the popup plays the Intro's storyboard as it is when shown, and nothing if the Intro loses it), <code>storyboard</code> (an animation of its own, with the same rules as an Intro's <code>storyboard</code>, for when the Intro's doesn't fit) or <code>none</code>. The two animations are for Makerble's own only. <code>audience</code> is <code>everyone</code>, <code>colleagues</code> (everyone except Contacts with a login) or <code>administrators</code> (Organisation Admins); a place's announcement is always for its colleagues (an Organisation's colleagues, a Workspace's editors, reporters and observers, or a Team's members and leaders), can't use <code>name_change</code>, and its <code>learn_more_url</code> can be any https page. <code>status</code> stores <code>draft</code> or <code>scheduled</code>; <code>current_status</code> also says whether a scheduled one is <code>live</code> or has <code>ended</code>.</p>
           <p>Makerble's own can be narrowed further. <code>roles</code> shows it only to people holding at least one of the listed roles, in place of <code>audience</code>: <code>organisation_admin</code>, <code>editor</code> (Workspace editor), <code>reporter</code>, <code>observer</code>, <code>team_leader</code>, <code>active_participant</code> (Contact with a login) and <code>survey_portal_user</code>; Contacts with a login and Survey Portal users are left out unless their own role is listed. <code>audience_rules</code> targets people by behaviour, as JSON over named facts, for example <code>{"all": [{"fact": "distance_travelled_not_set_up"}]}</code> for people whose organisation hasn't set up Distance Travelled. Each rule is exactly one of <code>{fact, params}</code>, <code>{all: [rules]}</code>, <code>{any: [rules]}</code> or <code>{not: rule}</code>, at most 5 deep and 10 facts. List Announcement Facts gives the facts and their params; an unknown fact or param returns <code>422</code> naming the rule. Both are for System Access users only.</p>
+          <p>Makerble's own can show on the screen a new organisation sees while Makerble builds its first workspaces after the onboarding journey, instead of in the popup: set <code>placement</code> to <code>during_build</code> (the default is <code>popup</code>). "During build" announcements never pop up and aren't listed in What's new. While live, they take turns on that screen in <code>priority</code> order (1 first), each for <code>display_seconds</code> (3 to 120, default 10), until the build finishes.</p>
           <p>Makerble's own can also be limited to some pages with <code>page_keys</code>, so a feature is announced where it lives: <code>["contacts"]</code> shows it only when someone opens Manage Contacts, including when they move there from another page without reloading. A page key is the key of the page's Intro (its Show/Hide Guidance panel), such as <code>contacts</code>, <code>events</code>, <code>checklists</code>, <code>surveys</code> or <code>tasks</code>; pages without an Intro can't be chosen. An empty list (the default) means any page. An unknown key returns <code>422</code> listing the keys available. System Access users only.</p>
         </div>
         <div class="callout callout-tip">
@@ -4728,7 +6297,7 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "The user doesn't hold the role on that place, or (with no place) doesn't have System Access" },
             { code: "404", cls: "response-4xx", desc: "The Organisation, Workspace or Team doesn't exist" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. no headline, a headline over 90 characters, a Vimeo visual with a YouTube link, an image without alt text, an <code>intro_key</code> whose Intro has no animation, a storyboard that breaks the rules, a file that isn't a PNG, JPG, GIF or WebP image or is over 5 MB, or the name change animation for a place" }
-          ], "Body: <code>scope_type</code> and <code>scope_id</code> (whose announcement; leave out for one of Makerble's own), <code>title</code> (headline, up to 90), <code>body</code> (message, up to 280), <code>visual_type</code>, <code>name_changes: [{old_name, new_name}]</code> (1 to 3), <code>vimeo_url</code>, <code>image</code> and <code>image_alt</code> (for <code>image</code>: a PNG, JPG, GIF or WebP file of up to 5 MB, sent as a file in a <code>multipart/form-data</code> request or in JSON as <code>{filename, data}</code> with the data in base64, and its alt text, up to 250 characters, both required), <code>intro_key</code> (for <code>intro_animation</code>), <code>storyboard</code> (for <code>storyboard</code>), <code>learn_more_url</code> (a Makerble User Guide page for Makerble's own; any https page for a place's), <code>training_material_id</code> (a place's announcement only: one of its Organisation's Training materials, linked for the colleagues it is shared with), <code>button_label</code> (default \"Got it\"), <code>button_deep_link</code> (Makerble's own only: a deep link name from List Deep Links; the button then opens that page in the person's own organisation and closes the popup), <code>feature_tour_id</code> (Makerble's own only: a feature tour; while it is live the button says \"Take the tour\" and starts it), <code>feature_launch_id</code> (Makerble's own only: the feature launch it announces; wherever <code>body</code>, <code>learn_more_url</code>, <code>button_deep_link</code> or <code>feature_tour_id</code> is empty the launch's own is used, so <code>body</code> may be left empty while the launch has a short description), <code>audience</code>, <code>roles</code>, <code>audience_rules</code> and <code>page_keys</code> (Makerble's own only; see above), <code>starts_on</code>, <code>ends_on</code>, <code>status</code>.")}
+          ], "Body: <code>scope_type</code> and <code>scope_id</code> (whose announcement; leave out for one of Makerble's own), <code>title</code> (headline, up to 90), <code>body</code> (message, up to 280), <code>visual_type</code>, <code>name_changes: [{old_name, new_name}]</code> (1 to 3), <code>vimeo_url</code>, <code>image</code> and <code>image_alt</code> (for <code>image</code>: a PNG, JPG, GIF or WebP file of up to 5 MB, sent as a file in a <code>multipart/form-data</code> request or in JSON as <code>{filename, data}</code> with the data in base64, and its alt text, up to 250 characters, both required), <code>intro_key</code> (for <code>intro_animation</code>), <code>storyboard</code> (for <code>storyboard</code>), <code>learn_more_url</code> (a Makerble User Guide page for Makerble's own; any https page for a place's), <code>training_material_id</code> (a place's announcement only: one of its Organisation's Training materials, linked for the colleagues it is shared with), <code>button_label</code> (default \"Got it\"), <code>button_deep_link</code> (Makerble's own only: a deep link name from List Deep Links; the button then opens that page in the person's own organisation and closes the popup), <code>feature_tour_id</code> (Makerble's own only: a feature tour; while it is live the button says \"Take the tour\" and starts it), <code>feature_launch_id</code> (Makerble's own only: the feature launch it announces; wherever <code>body</code>, <code>learn_more_url</code>, <code>button_deep_link</code> or <code>feature_tour_id</code> is empty the launch's own is used, so <code>body</code> may be left empty while the launch has a short description), <code>audience</code>, <code>roles</code>, <code>audience_rules</code> and <code>page_keys</code> (Makerble's own only; see above), <code>placement</code>, <code>priority</code> and <code>display_seconds</code> (Makerble's own only; see above), <code>starts_on</code>, <code>ends_on</code>, <code>status</code>.")}
           ${endpointCard("PATCH", "/announcements/{id}", "Update an Announcement", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Announcement ID" }
           ], [
@@ -4755,12 +6324,13 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/whats_new", "List your What's new", true, [
             { name: "section", type: "string", required: false, desc: "Only <code>new_since_joined</code> or <code>before_joined</code>; leave out for both" },
+            { name: "filter", type: "string", required: false, desc: "<code>unread</code>: only the ones you haven't opened yet (What's new › Unread); <code>read</code>: only those you have; leave out for both" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated What's new announcements for you, newest first: Makerble's own that have gone live for an audience you're in, and scheduled ones still to start that you can read early. Each has its <code>section</code>, <code>includes_tour</code>, <code>asked_for</code> (it answered one of your requests), <code>seen</code> and <code>seen_at</code>" },
-            { code: "422", cls: "response-4xx", desc: "An unknown <code>section</code>" }
+            { code: "422", cls: "response-4xx", desc: "An unknown <code>section</code> or <code>filter</code>" }
           ], "Listing them doesn't mark them seen: you still get an unseen one in the popup. Opening one in Wishlist › What's new marks it seen there.")}
           ${endpointCard("GET", "/wishes", "List your Wishlist", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" },
@@ -4879,6 +6449,7 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A feature launch is one record per Makerble feature holding its launch content: the feature's <code>name</code> as people see it in Makerble (such as Registers), its <code>tier</code> (<code>minor</code>, <code>standard</code> or <code>major</code>), the <code>short_description</code> its announcements show, a longer <code>email_description</code> for the feature launch emails, its links (<code>user_guide_url</code>, <code>blog_url</code>, <code>deep_link</code>, <code>feature_tour_id</code>, <code>intro_key</code>), its email visual (<code>gif</code>, <code>still_frame</code>, <code>image</code> or <code>none</code>) and which of its links the email shows (<code>email_primary_link</code> as the main button and up to two <code>email_text_links</code>).</p>
           <p>An announcement for a launch (<code>feature_launch_id</code> on the announcement) shows the launch's short description, User Guide link, deep link and feature tour wherever it has none of its own. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+          <p><strong>Video:</strong> send <code>make_video: true</code> on a create or update to make an MP4 of the feature's animation (the one its email GIF is made from) in the background: 1920 by 1080, or the shape of an illustration storyboard's crop at 1920 wide, 30 frames a second, the finished picture's hold and then one loop. It takes a few minutes. The response's <code>notices</code> says whether it is being made, or why it can't be (the launch has no animation), and <code>video_url</code> gives it once it is ready. Making it again replaces the last one.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/feature_launches", "List feature launches", true, [
@@ -4893,7 +6464,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/feature_launches/{id}", "Get a feature launch", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Feature launch ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The feature launch, with its uploaded image's, GIF's and still frame's addresses once there are any" },
+            { code: "200", cls: "response-2xx", desc: "The feature launch, with its uploaded image's, GIF's, still frame's and video's addresses once there are any" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
           ])}
@@ -4901,7 +6472,7 @@ function buildDocsPage() {
             { code: "201", cls: "response-2xx", desc: "Feature launch created" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. a name already taken, a User Guide link outside the Makerble User Guide, or a main button whose link the launch doesn't have" }
-          ], "Body: <code>name</code> (required, unique), <code>tier</code>, <code>short_description</code> (up to 280), <code>email_description</code> (2 to 4 sentences, up to 600), <code>user_guide_url</code> (a Makerble User Guide page), <code>blog_url</code> (https), <code>deep_link</code> (a name from List Deep Links), <code>feature_tour_id</code>, <code>intro_key</code>, <code>email_visual</code>, <code>email_visual_alt</code> (required unless the visual is <code>none</code>), <code>email_image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>email_primary_link</code> and <code>email_text_links</code> (each <code>deep_link</code>, <code>tour</code>, <code>user_guide</code> or <code>blog</code>, one the launch has), <code>jira_keys</code>, <code>released_on</code>.")}
+          ], "Body: <code>name</code> (required, unique), <code>tier</code>, <code>short_description</code> (up to 280), <code>email_description</code> (2 to 4 sentences, up to 600), <code>user_guide_url</code> (a Makerble User Guide page), <code>blog_url</code> (https), <code>deep_link</code> (a name from List Deep Links), <code>feature_tour_id</code>, <code>intro_key</code>, <code>email_visual</code>, <code>email_visual_alt</code> (required unless the visual is <code>none</code>), <code>email_image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>email_primary_link</code> and <code>email_text_links</code> (each <code>deep_link</code>, <code>tour</code>, <code>user_guide</code> or <code>blog</code>, one the launch has), <code>jira_keys</code>, <code>released_on</code>, <code>make_video</code> (true to make the video, see above).")}
           ${endpointCard("PATCH", "/feature_launches/{id}", "Update a feature launch", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Feature launch ID" }
           ], [
@@ -4909,7 +6480,7 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "404", cls: "response-4xx", desc: "Not found" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
-          ], "Only the fields sent change; null or an empty string clears one. <code>jira_keys</code> and <code>email_text_links</code> replace the whole list. A new <code>email_image</code> replaces the saved one, and changing <code>email_visual</code> away from <code>image</code> removes it.")}
+          ], "Only the fields sent change; null or an empty string clears one. <code>jira_keys</code> and <code>email_text_links</code> replace the whole list. A new <code>email_image</code> replaces the saved one, and changing <code>email_visual</code> away from <code>image</code> removes it. <code>make_video: true</code> makes the video again (see above).")}
           ${endpointCard("POST", "/feature_launches/email_preview", "Preview the feature launch email", true, [], [
             { code: "200", cls: "response-2xx", desc: "<code>subject</code>, <code>to</code>, and the <code>html</code> and plain-text (<code>text</code>) versions. Nothing is sent" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
@@ -4920,6 +6491,127 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "As for the preview" }
           ], "Sends the email from Preview the feature launch email to you and no one else, with a subject starting [Test]. Takes the same body.")}
+        </div>
+      </section>
+
+      <!-- Weekly Email -->
+      <section class="section" id="weekly-email">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Weekly Email</h2>
+        <div class="section-desc">
+          <p>The weekly email of feature announcements, as on Site Overview › Weekly email. Each week (Monday to Sunday) has one email, filled automatically with the feature launches of Makerble's own announcements that start that week. Makerble staff can add, remove and reorder its items, write a subject and an opening paragraph, pause it, preview it as a chosen user gets it, and Approve and send it. A setting says whether it sends automatically on its day and hour (UK time, default Monday 10:00) or only once approved.</p>
+          <p>Each person gets only the items whose announcement they are in the audience of (its roles, audience and behaviour rules, as for the popup). Contacts with a login, Survey Portal users and people who turned it off in Notification settings get nothing, and a week with no items sends nothing. A week is named by <code>week</code>, any date in it (<code>2026-12-07</code>); without it, the coming week's email: this week's until it has been sent, then next week's. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/weekly_feature_email", "Get a week's weekly email", true, [
+            { name: "week", type: "string", required: false, desc: "Any date in the week (YYYY-MM-DD). Leave out for the coming week" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The week's email: <code>status</code> (<code>open</code> or <code>sent</code>), <code>editable</code>, <code>paused</code>, <code>subject</code>, <code>intro</code>, <code>send_at</code>, <code>waiting_for_approval</code>, <code>items</code> in order (<code>feature_launch_id</code>, <code>name</code>, <code>position</code>, <code>source</code>), <code>sent_at</code>, <code>recipients_count</code>, and <code>setting</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>week</code> isn't a date" }
+          ], "A week's email is made the first time it is asked for.")}
+          ${endpointCard("PATCH", "/weekly_feature_email", "Change a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, after the change" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A feature launch that doesn't exist, more than 10, a <code>paused</code> that isn't true or false, or a week that has been sent or is over" }
+          ], "Body: <code>week</code>, <code>feature_launch_ids</code> (every item, in order; launches left out are removed and stay removed when the week fills again), <code>subject</code> (up to 150; empty to name the features), <code>intro</code> (up to 1000), <code>paused</code>. Only what you send changes.")}
+          ${endpointCard("POST", "/weekly_feature_email/preview", "Preview a week's weekly email as a user gets it", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>to</code>, <code>gets_email</code>, and either <code>subject</code>, <code>feature_launch_ids</code>, <code>html</code> and <code>text</code>, or <code>left_out</code> saying why they get none. Nothing is sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No user with that email address" }
+          ], "Body: <code>week</code>, <code>user_email</code> (leave it out to see your own). Shows only the items that user gets, with their name and unsubscribe link.")}
+          ${endpointCard("POST", "/weekly_feature_email/approve", "Approve and send a week's weekly email", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The week's email, now sent" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "No items, or already sent or over" }
+          ], "Body: <code>week</code>. Records that you approved it, resumes it if paused, and sends it to everyone who gets it straight away.")}
+          ${endpointCard("PATCH", "/weekly_feature_email/setting", "Change how the weekly email is sent", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>send_mode</code>, <code>send_day</code>, <code>send_hour</code> and <code>time_zone</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "A mode, day or hour that doesn't exist" }
+          ], "Body: <code>send_mode</code> (<code>automatic</code> or <code>approval</code>), <code>send_day</code> (1 Monday to 7 Sunday), <code>send_hour</code> (0 to 23, UK time). Only what you send changes.")}
+          ${endpointCard("GET", "/weekly_feature_emails", "List weekly emails", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated weekly emails, newest week first" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Social Posts -->
+      <section class="section" id="social-posts">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Social Posts</h2>
+        <div class="section-desc">
+          <p>A social post is a feature launch's post for Makerble's own LinkedIn company page, Instagram or X: at most one per <code>channel</code> (<code>linkedin</code>, <code>instagram</code> or <code>x</code>) for each launch. Social posts are only ever about Makerble's feature launches, never an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
+          <p><strong>Channel rules</strong>, checked on every save: X allows 280 characters, counting a link as 23 (as X does). Instagram is for Major feature launches only, needs media and allows 2,200 characters. A caption's link isn't clickable, so an Instagram post with a link must say the settings' <code>instagram_link_wording</code> ("link in bio" to start with). LinkedIn allows 3,000 characters and an image or GIF, not a video.</p>
+          <p>A new post's <code>planned_at</code> defaults to 10:00 UK time on the start date of the launch's first announcement, and its <code>link_url</code> to the blog post for a Major launch, otherwise the launch's deep link. A post must have a <code>planned_at</code> before it can be approved, and changing an approved post sends it back to draft. With <code>publish_mode</code> <code>once_approved</code> (the default) only approved posts are published; <code>automatically</code> publishes drafts too. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/social_posts", "List social posts", true, [
+            { name: "feature_launch_id", type: "integer", required: false, desc: "Only this feature launch's posts" },
+            { name: "channel", type: "string", required: false, desc: "<code>linkedin</code>, <code>instagram</code> or <code>x</code>" },
+            { name: "status", type: "string", required: false, desc: "<code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>" },
+            { name: "week", type: "string", required: false, desc: "Only posts planned in the week (Monday to Sunday) holding this date, e.g. 2026-12-07" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated social posts, by planned time, those without one last" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>week</code> isn't a date" }
+          ])}
+          ${endpointCard("GET", "/social_posts/{id}", "Get a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The social post" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+          ${endpointCard("POST", "/social_posts", "Create a social post", true, [], [
+            { code: "201", cls: "response-2xx", desc: "Social post created as a draft" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. the launch already has a post for that channel, the copy is too long for the channel, or an Instagram post has no media" }
+          ], "Body: <code>feature_launch_id</code> (required), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
+          ${endpointCard("PATCH", "/social_posts/{id}", "Update a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Social post updated" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, or the post is published" }
+          ], "Only the fields sent change; null or an empty string clears one. The channel can't change. Changing an approved post sends it back to draft. A new <code>image</code> replaces the saved one, and changing <code>media</code> away from <code>image</code> removes it.")}
+          ${endpointCard("POST", "/social_posts/{id}/approve", "Approve a social post", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The post, now approved, with who approved it and when" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Not a draft, no planned time, or it breaks its channel's rules" }
+          ])}
+          ${endpointCard("POST", "/social_posts/{id}/send_back", "Send a social post back to draft", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The post, now a draft" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Only an approved or failed post can be sent back" }
+          ])}
+          ${endpointCard("GET", "/social_post_settings", "Get the social post settings", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>publish_mode</code> and <code>instagram_link_wording</code>" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+          ${endpointCard("PATCH", "/social_post_settings", "Update the social post settings", true, [
+            { name: "publish_mode", in: "body", type: "string", required: false, desc: "<code>once_approved</code> or <code>automatically</code>" },
+            { name: "instagram_link_wording", in: "body", type: "string", required: false, desc: "What an Instagram post with a link must say, up to 60 characters" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Not an allowed value" }
+          ])}
         </div>
       </section>
 
@@ -4998,7 +6690,7 @@ function buildDocsPage() {
         <h2 class="section-title">Training Materials</h2>
         <div class="section-desc">
           <p>An Organisation's Training materials are links to its own training documents and videos, such as crib sheets in Google Docs, Word Online or SharePoint, or Loom videos. They appear on the Training materials page under Helpdesk. Makerble keeps the link, not the document. Each material is for the whole Organisation (<code>all_organisation</code>), or for one or more Teams (<code>team_ids</code>) and Workspaces (<code>project_ids</code>).</p>
-          <p>Anyone in the Organisation can list the materials they may see: those for everyone, for their Teams, and for Workspaces they have a role on. Organisation Admins and Makerble staff (System Access) see them all, add, change and remove them, and see <code>review_due</code> on any last reviewed more than 12 months ago. Someone with no part in the Organisation gets <code>403</code>.</p>
+          <p>Anyone in the Organisation can list the materials they may see: those for everyone, for their Teams, and for Workspaces they have a role on. Organisation Admins and Makerble staff (System Access) see them all, add, change and remove them. Team Leaders and Project Editors add them, and change and remove the ones they own. Whoever may change a material sees <code>review_due</code> on it when it was last reviewed more than 12 months ago. Someone with no part in the Organisation gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/organisations/{organisation_id}/training_materials", "List an Organisation's Training materials", true, [
@@ -5016,15 +6708,15 @@ function buildDocsPage() {
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" }
           ], [
             { code: "201", cls: "response-2xx", desc: "Training material added" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, Team Leader or Project Editor of the Organisation" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. no name, a link not starting https://, or not linked to anyone" }
-          ], "Body: <code>name</code>, <code>url</code> (starting https://), <code>description</code>, <code>material_type</code> (<code>document</code> or <code>video</code>), <code>all_organisation</code>, <code>team_ids</code>, <code>project_ids</code> (at least one of the three), <code>owner_id</code> (an Organisation Admin; defaults to the user). Share the document with the same people, or they will see a request-access page.")}
+          ], "Body: <code>name</code>, <code>url</code> (starting https://), <code>description</code>, <code>material_type</code> (<code>document</code> or <code>video</code>), <code>all_organisation</code>, <code>team_ids</code>, <code>project_ids</code> (at least one of the three), <code>owner_id</code> (an Organisation Admin, Team Leader or Project Editor; defaults to the user). Share the document with the same people, or they will see a request-access page.")}
           ${endpointCard("PATCH", "/organisations/{organisation_id}/training_materials/{id}", "Change a Training material", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
             { name: "id", in: "path", type: "integer", required: true, desc: "Training material ID" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Training material updated" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not allowed to change it: not an Organisation Admin, nor a Team Leader or Project Editor who owns it" },
             { code: "404", cls: "response-4xx", desc: "Not found" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
           ], "Only the fields sent change; <code>team_ids</code> and <code>project_ids</code> replace who it is linked to. Send <code>mark_as_reviewed: true</code> to set its last reviewed date to now.")}
@@ -5033,8 +6725,49 @@ function buildDocsPage() {
             { name: "id", in: "path", type: "integer", required: true, desc: "Training material ID" }
           ], [
             { code: "204", cls: "response-2xx", desc: "Removed from Makerble; the document itself is untouched" },
-            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
+            { code: "403", cls: "response-4xx", desc: "Not allowed to remove it: not an Organisation Admin, nor a Team Leader or Project Editor who owns it" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Training Tours -->
+      <section class="section" id="training-tours">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Training Tours</h2>
+        <div class="section-desc">
+          <p>The guided tours on the Training materials page under Helpdesk. <strong>Tours picked for me</strong> lists the Welcome Tours picked for you in an Organisation: its tour for everyone, and the tour of each Team you are in there. <strong>All training tours</strong> lists every feature tour, the short tours that each introduce one feature, with how far you have got.</p>
+          <p>Starting or restarting a tour sets it running from its first stop; it appears the next time you open a Makerble page. Someone with no part in the Organisation gets <code>403</code> for its Welcome Tours.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/organisations/{organisation_id}/picked_tours", "List the Welcome Tours picked for you", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{page, page_size, page_count, total_count, data: [{id, name, team, stop_count, status}]}</code>; status is <code>not_started</code>, <code>started</code> or <code>finished</code>" },
+            { code: "403", cls: "response-4xx", desc: "You have no part in this Organisation" }
+          ])}
+          ${endpointCard("POST", "/organisations/{organisation_id}/picked_tours/{id}/restart", "Restart a Welcome Tour picked for you", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Organisation ID" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "Welcome Tour ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{id, status: \"started\", url}</code>; url is the page its first stop opens" },
+            { code: "422", cls: "response-4xx", desc: "The tour wasn't picked for you" }
+          ])}
+          ${endpointCard("GET", "/training_tours", "List every training tour", true, [
+            { name: "status", type: "string", required: false, desc: "<code>ready_to_watch</code>, <code>started</code> or <code>completed</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{page, page_size, page_count, total_count, data: [{id, name, stop_count, status}]}</code>" },
+            { code: "422", cls: "response-4xx", desc: "An unknown status" }
+          ])}
+          ${endpointCard("POST", "/training_tours/{id}/start", "Start a training tour", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Feature tour ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{id, status: \"started\", url}</code>" },
+            { code: "422", cls: "response-4xx", desc: "The tour isn't live" }
           ])}
         </div>
       </section>
@@ -5076,6 +6809,15 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "source, total_count and data: [{band, contacts}], with \"Under X\", \"Date of birth in the future\" and \"No date of birth\" only when someone is in them" },
             { code: "404", cls: "response-4xx", desc: "Not in this Organisation, or the Album or Project isn't one of its own" }
           ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/household_counts", "Count the households an Organisation's Contacts are in", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "filter_data", type: "object", required: false, desc: "Manage Contacts filters choosing the Contacts, e.g. <code>filter_data[created_at_from]=01/01/2026 - 31/03/2026</code>" },
+            { name: "project_id", type: "integer", required: false, desc: "Count only this Project's Contacts" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "total_households, contacts_in_households, hidden_contacts and data: [{make_up, roles, households, hidden_contacts}], most common make-up first" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not in this Organisation" }
+          ], "The households panel on Manage Contacts. Contacts linked by Relationships in categories that count as a household, directly or through other Contacts, are one household. A household counts when one of its members matches the filters. Each make-up counts every member; hidden_contacts says how many you don't have permission to see.")}
           ${endpointCard("GET", "/albums/{album_id}/age_bands", "Get an Album's age bands", true, [
             { name: "album_id", in: "path", type: "integer", required: true, desc: "The Album's (Bundle's) ID" }
           ], [
@@ -5157,6 +6899,27 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "<code>{start_page, options}</code>, as GET returns" },
             { code: "422", cls: "response-4xx", desc: "No <code>start_page</code>, or a page not offered to you" }
           ], "Saved for you only.")}
+        </div>
+      </section>
+
+      <!-- My Apps menu -->
+      <section class="section" id="my-apps-menu">
+        <div class="section-eyebrow">Navigation</div>
+        <h2 class="section-title">My Apps menu</h2>
+        <div class="section-desc">
+          <p>Whether the <strong>My Apps</strong> button shows in your top menu. You choose it under <strong>Personal Settings › Preferences › Show My Apps in the top menu</strong>. Colleagues who joined before this setting existed have it on; new colleagues start with it off, as the Project Toolbar and sidebar take them to the same places.</p>
+          <p>Contacts with a login and Survey Portal users have no My Apps menu, so <code>offered</code> is false for them and the setting can't be changed.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/my_apps_menu", "Get whether My Apps shows", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>{offered, shown}</code>" }
+          ])}
+          ${endpointCard("PATCH", "/my_apps_menu", "Show or hide My Apps", true, [
+            { name: "shown", in: "body", type: "boolean", required: true, desc: "<code>true</code> to show My Apps in your top menu, <code>false</code> to hide it" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{offered, shown}</code>, as GET returns" },
+            { code: "422", cls: "response-4xx", desc: "<code>shown</code> is not true or false, or you have no My Apps menu" }
+          ], "Saved for you only. It takes effect the next time a page loads in full.")}
         </div>
       </section>
 
@@ -5248,6 +7011,84 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Impact Celebrations (CP-9059) -->
+      <section class="section" id="impact-celebrations">
+        <div class="section-eyebrow">Workspaces &amp; Portfolios</div>
+        <h2 class="section-title">Impact Celebrations</h2>
+        <div class="section-desc">
+          <p>Impact Celebrations announce good news for a Workspace (Project) or Portfolio (Album) automatically. Its editors switch them on and tick the metrics worth celebrating, on the <strong>Impact Celebrations</strong> tab of its Preferences. Every hour Makerble checks: when a ticked metric reaches its target (a dated target, or the one-off target when there are no dated ones), when a ticked Engagement Tracker reaches 10, 100, 1,000 and every tenfold after (whether or not it also has a target), or when at least 80% of the Contacts judged on a ticked Choice tracker have improved between their first and latest answers, its colleagues see a popup announcement for 7 days, with an animation and confetti.</p>
+          <p>Each target, each milestone and each Choice tracker celebrates once. Anything already reached when first checked (just ticked, or a target just set or lowered) is recorded without a popup, with <code>recorded_silently: true</code>. GET lists every metric that can celebrate, each with a <code>key</code> such as <code>Change-12</code> that PATCH takes in <code>metric_keys</code>.</p>
+          <p>A target or milestone fills a progress bar. When Contacts improve, the popup plays the animation in <code>improvement_animation</code>: <code>people</code> (People rising), <code>ring</code> (Ring passes 80%), <code>shift</code> (Answers shift up), or <code>random</code>, a different one each time (the default). Each celebration says which one it played in <code>animation</code>.</p>
+          <p>Only whoever may edit the Workspace's or Portfolio's targets can read or change its Impact Celebrations; anyone else gets <code>403</code>. A Workspace or Portfolio that doesn't exist answers <code>404</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/projects/{project_id}/celebration_settings", "Get a Workspace's Impact Celebrations settings", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The Workspace's (Project's) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "enabled, improvement_animation, and metrics: every metric that can celebrate, with key, kind (target, milestone or improvement), celebrates_when, ticked and can_tick" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Workspace's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Workspace" }
+          ])}
+          ${endpointCard("PATCH", "/projects/{project_id}/celebration_settings", "Switch a Workspace's Impact Celebrations on or off, and choose the metrics", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The Workspace's (Project's) ID" },
+            { name: "enabled", in: "body", type: "boolean", required: false, desc: "Whether Impact Celebrations are on" },
+            { name: "metric_keys", in: "body", type: "string[]", required: false, desc: "Keys of the metrics to tick; [] unticks every one" },
+            { name: "improvement_animation", in: "body", type: "string", required: false, desc: "random, people, ring or shift: the animation when Contacts improve" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Workspace's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Workspace" },
+            { code: "422", cls: "response-4xx", desc: "A metric that can't celebrate there, or an unknown animation" }
+          ])}
+          ${endpointCard("GET", "/projects/{project_id}/celebrations", "List a Workspace's Impact Celebrations so far", true, [
+            { name: "project_id", in: "path", type: "integer", required: true, desc: "The Workspace's (Project's) ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Results per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "Only those changed after this datetime" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Newest first: kind, metric, target, reached_on, days_early, recorded_silently, animation and the announcement shown" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Workspace's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Workspace" }
+          ])}
+          ${endpointCard("GET", "/albums/{album_id}/celebration_settings", "Get a Portfolio's Impact Celebrations settings", true, [
+            { name: "album_id", in: "path", type: "integer", required: true, desc: "The Portfolio's (Album's) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "As for a Workspace; its popups go to colleagues on its open Workspaces and its editors" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Portfolio's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Portfolio" }
+          ])}
+          ${endpointCard("PATCH", "/albums/{album_id}/celebration_settings", "Switch a Portfolio's Impact Celebrations on or off, and choose the metrics", true, [
+            { name: "album_id", in: "path", type: "integer", required: true, desc: "The Portfolio's (Album's) ID" },
+            { name: "enabled", in: "body", type: "boolean", required: false, desc: "Whether Impact Celebrations are on" },
+            { name: "metric_keys", in: "body", type: "string[]", required: false, desc: "Keys of the metrics to tick; [] unticks every one" },
+            { name: "improvement_animation", in: "body", type: "string", required: false, desc: "random, people, ring or shift: the animation when Contacts improve" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Portfolio's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Portfolio" },
+            { code: "422", cls: "response-4xx", desc: "A metric that can't celebrate there, or an unknown animation" }
+          ])}
+          ${endpointCard("GET", "/albums/{album_id}/celebrations", "List a Portfolio's Impact Celebrations so far", true, [
+            { name: "album_id", in: "path", type: "integer", required: true, desc: "The Portfolio's (Album's) ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
+            { name: "per_page", type: "integer", required: false, desc: "Results per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "Only those changed after this datetime" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "As for a Workspace" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit this Portfolio's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such Portfolio" }
+          ])}
+          ${endpointCard("POST", "/celebrations/{id}/end", "End an Impact Celebration's popup now", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The celebration's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The celebration, its announcement now ended" },
+            { code: "403", cls: "response-4xx", desc: "Can't edit the Workspace's or Portfolio's targets" },
+            { code: "404", cls: "response-4xx", desc: "No such celebration" },
+            { code: "422", cls: "response-4xx", desc: "Its popup isn't showing" }
+          ])}
+        </div>
+      </section>
+
       <!-- Ratio Sets -->
       <section class="section" id="ratio-sets">
         <div class="section-eyebrow">Reference data</div>
@@ -5295,6 +7136,20 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" }
           ], [{ code: "200", cls: "response-2xx", desc: "Case Form schemas with field definition IDs and types" }])}
+        </div>
+      </section>
+
+      <!-- Health -->
+      <section class="section" id="health">
+        <div class="section-eyebrow">Service</div>
+        <h2 class="section-title">Health</h2>
+        <div class="section-desc">
+          <p>Checks that the service and its database are answering, and reports which build is running. No sign-in is needed. After a release, <code>commit</code> changes to the new build's commit and <code>uptime_seconds</code> starts again from a small number, so you can tell when the new version is live.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/health", "Check the service is up and which build is running", false, [], [
+            { code: "200", cls: "response-2xx", desc: "status, database (true/false), uptime_seconds, commit (git SHA or null), built_at (ISO 8601 UTC or null) and environment" }
+          ])}
         </div>
       </section>
 
