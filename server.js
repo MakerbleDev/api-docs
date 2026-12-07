@@ -3900,6 +3900,81 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not one of your organisations' requests" }
           ], "Stop Sharing Setup Summary on My Introductions. Anyone in the requesting organisation can do this.")}
         </div>
+        <div class="section-desc">
+          <p><strong>Your own listing.</strong> If your organisation is a Makerble Expert, these endpoints give you Organisation Settings &rsaquo; Makerble Expert: your listing's status and stats, the introductions you have received, how far your Ideas reached, and Pause new introductions. Only an Organisation Admin of an organisation that is Listed or Paused can use them.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/organisations/{organisation_id}/expert_listing", "Read your Makerble Expert listing", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>status</code> (<code>listed</code> or <code>paused</code>), <code>taking_introductions</code>, <code>certified_implementers</code> (<code>name</code>, <code>certified_until</code>) and <code>stats</code>: <code>profile_views</code> (organisations that looked at your profile in the last 30 days), <code>introductions</code> (since you were listed), <code>work_won</code> and <code>ideas_suggested</code> (times your Ideas were suggested on a contact profile)" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/expert_listing", "Pause or resume new introductions", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "paused", in: "body", type: "boolean", required: true, desc: "<code>true</code> to pause new introductions (your profile stays visible), <code>false</code> to take them again" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The listing, with its new status" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" },
+            { code: "422", cls: "response-4xx", desc: "<code>paused</code> is missing" }
+          ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/expert_listing/introductions", "List the introductions you have received", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Introductions per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only introductions updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Newest first: the requesting organisation, <code>service</code>, <code>message</code>, <code>timescale</code>, <code>budget</code>, <code>came_from</code> (Explore Experts, Your profile, Toolkit page, Setup milestone, or the title of one of your Ideas), <code>setup_summary</code> (the requester's Toolkits and number of projects, or null when not shared) and <code>status</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/expert_listing/introductions/{id}", "Set an introduction's status", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "The introduction's id" },
+            { name: "status", in: "body", type: "string", required: true, desc: "<code>new</code>, <code>in_conversation</code>, <code>won</code> or <code>not_a_fit</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The introduction, with its new status" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" },
+            { code: "422", cls: "response-4xx", desc: "Not one of the four statuses" }
+          ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/expert_listing/ideas", "List your Ideas and how far they reached", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Ideas per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Ideas updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Newest first: <code>title</code>, <code>suggested_on_contact_profiles</code>, <code>saved_by</code> (people who saved it to their Favourites) and <code>introductions</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
+          ])}
+          ${endpointCard("GET", "/organisations/{organisation_id}/expert_listing/profile", "Read your editable Expert profile", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>headline</code>, <code>bio</code>, <code>services</code>, <code>service_descriptions</code>, <code>toolkit_ids</code>, <code>regions</code>, <code>works_remotely</code>, <code>website</code> and <code>typical_project_size</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/expert_listing/profile", "Edit your Expert profile", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "Your organisation, whose Makerble Expert listing this is" },
+            { name: "headline", in: "body", type: "string", required: false, desc: "Up to 120 characters" },
+            { name: "bio", in: "body", type: "string", required: false, desc: "Up to 600 characters" },
+            { name: "services", in: "body", type: "array", required: false, desc: "Service keys you offer; at least one" },
+            { name: "service_descriptions", in: "body", type: "object", required: false, desc: "A short description (up to 140 characters) for each service you offer, keyed by service" },
+            { name: "toolkit_ids", in: "body", type: "array", required: false, desc: "Listed Toolkits you implement" },
+            { name: "regions", in: "body", type: "array", required: false, desc: "Regions you work in" },
+            { name: "works_remotely", in: "body", type: "boolean", required: false, desc: "Whether you work remotely" },
+            { name: "website", in: "body", type: "string", required: false, desc: "An http(s) address" },
+            { name: "typical_project_size", in: "body", type: "string", required: false, desc: "Your typical project size" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The profile, as saved. Only the fields you send change" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "The organisation isn't listed as a Makerble Expert, or isn't Listed or Paused" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: what to fix (for example, no services chosen or a headline that is too long); nothing is saved" }
+          ])}
+        </div>
       </section>
 
       <!-- Explore Metrics -->
