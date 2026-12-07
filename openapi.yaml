@@ -16772,7 +16772,8 @@ paths:
         - **contact_form**: `fields`, shaped like a Survey's questions. **case_form**: `fields`,
           each with `name`, `field_type`, `mandatory` and `choices`.
         - **impact_framework**: `description` and `stages`, each with its `outcomes`,
-          `activity_trackers` and `metrics`.
+          `activity_trackers`, `metrics`, `cohort_trackers`, `workflow_trackers` and
+          `formula_trackers`.
         - **toolkit**: `description` and `contents`, each with `type`, `id` and `name`.
         - **activity_tracker**: `description`, `instruction`. **outcome**: `description`, `metrics`.
           **unit**: `alignment`. **field**: `field_type`, and `capture_type` (`video`, `audio` or
@@ -17684,6 +17685,18 @@ paths:
           is made in one go. That entry must be an Activity tracker or a tracker (an Outcome has no
           number of its own), and a formula that uses itself, directly or through other entries, is
           refused with `422`.
+
+          A new Cohort Tracker's `criteria` and `denominator_criteria`, a new Workflow Tracker's
+          `contact_criteria` and a filtered version's `contact_criteria` use the keys the Contacts
+          page's Filters send. A key no filter reads answers `422`, naming it, rather than making a
+          tracker that counts every Contact. "Attended 80% of sessions or more" is
+          `{"attendance_rate": {"change_id": "412", "from": "80", "to": "100"}}`; "attended at least
+          10 sessions" is `{"changes_hash": {"412": {"min": "10"}}}` (how many times a Contact was
+          recorded on Activity or Attendance tracker 412).
+
+        The `201` response lists each stage's `outcomes`, `activity_trackers`, `metrics`,
+        `cohort_trackers`, `workflow_trackers` and `formula_trackers`, each with `id` and `name`, so
+        you can see what was made or reused.
 
         With `project_id` (one of your organisation's projects, whose metrics you can edit), the
         framework is also added to that project, and `filtered_versions` are made there: filtered

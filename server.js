@@ -3272,13 +3272,13 @@ function buildDocsPage() {
             { name: "approved", in: "body", type: "boolean", required: false, desc: "Makerble staff only: share it in the public library and approve its new items" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist (see 409)" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the framework as Get a library item shows it, by stage, plus <code>approved</code>" },
+            { code: "201", cls: "response-2xx", desc: "Created: <code>data</code> is the framework as Get a library item shows it, by stage (each with its <code>outcomes</code>, <code>activity_trackers</code>, <code>metrics</code>, <code>cohort_trackers</code>, <code>workflow_trackers</code> and <code>formula_trackers</code>), plus <code>approved</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You may not create Impact Frameworks, trackers, Outcomes or Metrics, as in the Makerble app" },
             { code: "404", cls: "response-4xx", desc: "The organisation, or an id in an entry, isn't one you can use; the error names the entry" },
             { code: "409", cls: "response-4xx", desc: "Nothing created: <code>duplicates</code> lists items you can reuse instead of the new ones, each with its <code>entry</code>" },
-            { code: "422", cls: "response-4xx", desc: "Invalid input (e.g. an Outcome in an Activity stage, or a formula that uses itself); nothing is created and the error names the entry or filtered version" }
-          ], "An Impact Framework (Template). Reuse trackers and Outcomes by id, and define only what's missing.")}
+            { code: "422", cls: "response-4xx", desc: "Invalid input (e.g. an Outcome in an Activity stage, a formula that uses itself, or a criteria key no Contact filter reads); nothing is created and the error names the entry or filtered version" }
+          ], "An Impact Framework (Template). Reuse trackers and Outcomes by id, and define only what's missing. Criteria use the Contacts page's Filters keys: <code>{\"attendance_rate\": {\"change_id\": \"412\", \"from\": \"80\", \"to\": \"100\"}}</code> for attending 80% of sessions or more, <code>{\"changes_hash\": {\"412\": {\"min\": \"10\"}}}</code> for at least 10.")}
           ${endpointCard("POST", "/impact_frameworks/{id}/copy", "Copy an Impact Framework", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Impact Framework (Template) to copy: your own, one of an organisation you belong to, the Theory of Change of a project you edit, or an approved ImpactStore framework" }
           ], [
