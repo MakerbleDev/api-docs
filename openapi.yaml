@@ -442,6 +442,10 @@ tags:
     description: |
       The Show/Hide Guidance introduction at the top of each Manage page. Makerble staff with System
       Access change the wording and video; every change is kept as a version.
+  - name: Autopilot Next Steps
+    description: |
+      What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
+      Access at Admin level change them; every change is kept as a version.
   - name: API keys
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
@@ -25488,6 +25492,167 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
 
+  /autopilot_next_steps:
+    get:
+      tags: [Autopilot Next Steps]
+      summary: List the Autopilot next steps
+      description: |
+        The next steps Autopilot suggests after someone saves a draft it made, in the order it offers them
+        (lower `position` first, up to three at a time). For example "Create a Signup Page" after a Contact
+        Form is saved, or "Send it automatically" after a Survey. These settings decide what is offered; the
+        AI never chooses. This is Site Overview › AI Agents › Autopilot next steps. Only Makerble staff with
+        System Access at Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotNextSteps
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of next steps, in the order Autopilot offers them
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotNextSteps'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Next Steps]
+      summary: Add an Autopilot next step
+      description: |
+        Adds a next step for Autopilot to suggest. `GET /autopilot_next_steps/options` lists the values
+        `after`, `maker` and `conditions` may take. The change is kept as a version, attributed to you.
+      operationId: createAutopilotNextStep
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotNextStepRequest'
+            example:
+              autopilot_next_step:
+                after: checklist
+                suggest: automations
+                maker: AutomationMaker
+                label: Automate steps
+                ask: 'Suggest which steps of the Checklist "{name}" ({id}) could be automated, and draft the Automations.'
+                why: A Checklist maps out a process but doesn't act on Contacts; automating some of its steps does.
+                conditions: []
+                position: 6
+                active: true
+      responses:
+        "201":
+          description: The next step that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotNextStep'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_next_steps/options:
+    get:
+      tags: [Autopilot Next Steps]
+      summary: List what a next step's settings may hold
+      description: |
+        The kinds of draft a next step can follow (`after`), the Autopilot makers it can hand off to, and the
+        conditions each kind of draft can check. System Access at Admin level only.
+      operationId: getAutopilotNextStepOptions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The allowed values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotNextStepOptions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_next_steps/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Next Steps]
+      summary: Get an Autopilot next step
+      operationId: getAutopilotNextStep
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The next step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotNextStep'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Next Steps]
+      summary: Change an Autopilot next step
+      description: |
+        Changes only the settings given. Set `active` to `false` to stop Autopilot offering it without
+        deleting it. The change is kept as a version, attributed to you.
+      operationId: updateAutopilotNextStep
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotNextStepRequest'
+            example:
+              autopilot_next_step:
+                label: Use it on Projects
+                active: false
+      responses:
+        "200":
+          description: The changed next step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotNextStep'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Next Steps]
+      summary: Delete an Autopilot next step
+      description: Autopilot stops offering it straight away. Its history is kept.
+      operationId: deleteAutopilotNextStep
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /ai_assistant_link:
     get:
       tags: [AI assistants]
@@ -40432,6 +40597,121 @@ components:
           - { type: appear, block: table_row, id: amira, text: "Amira Patel" }
           - { type: check, target: amira }
 
+
+    AutopilotNextStep:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 3
+        after:
+          type: string
+          enum: [contact_form, survey, event, checklist]
+          description: The kind of draft it follows (Contact Form, Survey, Event or Checklist)
+        suggest:
+          type: string
+          example: projects
+          description: The key of the Intro (Guidance Panel) of the feature it suggests
+        maker:
+          type: string
+          example: SurveyMaker
+          description: The Autopilot maker that builds it
+        label:
+          type: string
+          maxLength: 40
+          example: Add it to Projects
+          description: The button
+        ask:
+          type: string
+          maxLength: 500
+          example: 'Add the Survey "{name}" ({id}) to the Projects it should be used on.'
+          description: What the button sends to Autopilot. `{name}` and `{id}` are the saved draft's; `{id}` is required.
+        why:
+          type: string
+          maxLength: 500
+          example: A Survey can only be used on the Projects it has been added to.
+          description: The reason Autopilot is given with the message. The user doesn't see it.
+        conditions:
+          type: array
+          items:
+            type: string
+          example: [survey_not_on_projects]
+          description: Checks that must all pass for it to be offered
+        position:
+          type: integer
+          example: 2
+          description: Lower is offered first
+        active:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotNextStepRequest:
+      type: object
+      required: [autopilot_next_step]
+      properties:
+        autopilot_next_step:
+          type: object
+          properties:
+            after:
+              type: string
+              enum: [contact_form, survey, event, checklist]
+            suggest:
+              type: string
+            maker:
+              type: string
+            label:
+              type: string
+            ask:
+              type: string
+            why:
+              type: string
+            conditions:
+              type: array
+              items:
+                type: string
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    AutopilotNextStepOptions:
+      type: object
+      properties:
+        after:
+          type: array
+          items:
+            type: string
+          example: [contact_form, survey, event, checklist]
+        makers:
+          type: array
+          items:
+            type: string
+          example: [FormMaker, SurveyMaker, AutomationMaker]
+        conditions:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            survey: [survey_not_on_projects]
+            checklist: []
+
+    PaginatedAutopilotNextSteps:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotNextStep'
 
     GuidancePanel:
       type: object

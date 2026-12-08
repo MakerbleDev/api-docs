@@ -995,6 +995,7 @@ function buildDocsPage() {
       <div class="nav-section">
         <div class="nav-section-label">Site content</div>
         <a href="#guidance-panels" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Guidance Panels</a>
+        <a href="#autopilot-next-steps" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Next Steps</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Integrations</div>
@@ -5861,6 +5862,66 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "No System Access" },
             { code: "404", cls: "response-4xx", desc: "No panel with that key" },
             { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Next Steps (CP-9446) -->
+      <section class="section" id="autopilot-next-steps">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Next Steps</h2>
+        <div class="section-desc">
+          <p>When someone saves a draft that Autopilot made, Autopilot suggests up to three next steps under its reply: for example <strong>Create a Signup Page</strong> after a Contact Form, or <strong>Send it automatically</strong> after a Survey. These settings decide which next steps are offered, in order of <code>position</code>; the AI never chooses them. Each has <code>after</code> (the kind of draft it follows: <code>contact_form</code>, <code>survey</code>, <code>event</code> or <code>checklist</code>), <code>suggest</code> (the key of the Intro of the feature it suggests), <code>maker</code> (the Autopilot maker that builds it), <code>label</code> (the button, up to 40 characters), <code>ask</code> (the message the button sends, up to 500 characters; <code>{name}</code> and <code>{id}</code> are the saved draft's, and <code>{id}</code> is required), <code>why</code> (the reason Autopilot is given; the user doesn't see it), <code>conditions</code> (checks that must all pass) and <code>active</code>.</p>
+          <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot next steps, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_next_steps", "List the Autopilot next steps", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of next steps, in the order Autopilot offers them" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_next_steps/options", "List what a next step's settings may hold", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>after</code> (the kinds of draft), <code>makers</code>, and <code>conditions</code> for each kind" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" }
+          ])}
+          ${endpointCard("GET", "/autopilot_next_steps/{id}", "Get an Autopilot next step", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The next step's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The next step" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No next step with that ID" }
+          ])}
+          ${endpointCard("POST", "/autopilot_next_steps", "Add an Autopilot next step", true, [
+            { name: "autopilot_next_step[after]", in: "body", type: "string", required: true, desc: "<code>contact_form</code>, <code>survey</code>, <code>event</code> or <code>checklist</code>" },
+            { name: "autopilot_next_step[suggest]", in: "body", type: "string", required: true, desc: "The key of the suggested feature's Intro, e.g. <code>sign_up_pages</code>" },
+            { name: "autopilot_next_step[maker]", in: "body", type: "string", required: true, desc: "One of <code>options.makers</code>, e.g. <code>FormMaker</code>" },
+            { name: "autopilot_next_step[label]", in: "body", type: "string", required: true, desc: "The button, up to 40 characters" },
+            { name: "autopilot_next_step[ask]", in: "body", type: "string", required: true, desc: "What the button sends; must include <code>{id}</code>" },
+            { name: "autopilot_next_step[why]", in: "body", type: "string", required: true, desc: "Why it is a good next step, for Autopilot" },
+            { name: "autopilot_next_step[conditions]", in: "body", type: "array", required: false, desc: "Names from <code>options.conditions</code> for this <code>after</code>" },
+            { name: "autopilot_next_step[position]", in: "body", type: "integer", required: false, desc: "Lower is offered first" },
+            { name: "autopilot_next_step[active]", in: "body", type: "boolean", required: false, desc: "<code>false</code> stops it being offered" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The next step that was added" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_next_steps/{id}", "Change an Autopilot next step", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The next step's ID" },
+            { name: "autopilot_next_step[...]", in: "body", type: "object", required: false, desc: "Any of the settings above; only those given change" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed next step" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No next step with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("DELETE", "/autopilot_next_steps/{id}", "Delete an Autopilot next step", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The next step's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted; Autopilot stops offering it straight away" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No next step with that ID" }
           ])}
         </div>
       </section>
