@@ -5333,14 +5333,14 @@ function buildDocsPage() {
             { name: "manager_ids / worker_ids", type: "array", required: false, desc: "Event Managers and Workers; you are the manager by default" },
             { name: "signup_page_id", type: "integer", required: false, desc: "One of the project's active Signup Pages" },
             { name: "self_check_in", type: "object", required: false, desc: "{ project_story_category_id, wave_id }" },
-            { name: "capacity / listing", type: "object", required: false, desc: "Guest and worker limits, after-full settings, timesheets; event listing" },
+            { name: "capacity / listing", type: "object", required: false, desc: "Guest and worker limits, after-full settings, timesheets; event listing. With a waiting list (guests fixed, allow_signup_after_full true), guest_status_after_full_id is required and can't be the Event Format's default guest status" },
             { name: "recurring_schedule", type: "object", required: false, desc: "{ frequency, interval, days_of_week, days_of_month } for a series" },
             { name: "recurring_end_date", type: "string", required: false, desc: "YYYY-MM-DD; required with recurring_schedule" }
           ], [
             { code: "201", cls: "response-2xx", desc: "The new event; for a series, the master event" },
             { code: "403", cls: "response-4xx", desc: "You can't create events in this project" },
             { code: "404", cls: "response-4xx", desc: "The project belongs to an organisation you are not in" },
-            { code: "422", cls: "response-4xx", desc: "Every problem with the request, as errors" }
+            { code: "422", cls: "response-4xx", desc: "Every problem with the request, as errors; also a waiting list with no guest_status_after_full_id, or with the Event Format's default guest status" }
           ])}
           ${endpointCard("PATCH", "/events/{id}", "Update an event", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" },
@@ -5352,7 +5352,7 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The updated event" },
             { code: "403", cls: "response-4xx", desc: "You may not edit this event" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" },
-            { code: "422", cls: "response-4xx", desc: "Every problem with the request, as errors; also a locked field such as the project, or an event that no longer fits and isn't kept or deleted" }
+            { code: "422", cls: "response-4xx", desc: "Every problem with the request, as errors; also a locked field such as the project, an event that no longer fits and isn't kept or deleted, or a waiting list with no guest_status_after_full_id or with the Event Format's default guest status" }
           ])}
           ${endpointCard("POST", "/events/{id}/series_schedule_preview", "Preview a series schedule change", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The master event (first of the series)" },
@@ -5647,7 +5647,8 @@ function buildDocsPage() {
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
-            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" }
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "default_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest starts with when added to an event without one being chosen: one of the Event Format's own. Left out: on create, Invited where the format uses it, otherwise its first Guest Status; on edit, it stays as it is while it's still one of the format's, otherwise the first. Can't be the cancellation Guest Status while guests can cancel." }
           ], [
             { code: "201", cls: "response-2xx", desc: "Created — returns the Event Format with its settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
@@ -5656,7 +5657,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, default_guest_status_id, project_ids, appointment settings and Add to Calendar email settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -5682,6 +5683,7 @@ function buildDocsPage() {
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
             { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "default_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest starts with when added to an event without one being chosen: one of the Event Format's own. Left out: on create, Invited where the format uses it, otherwise its first Guest Status; on edit, it stays as it is while it's still one of the format's, otherwise the first. Can't be the cancellation Guest Status while guests can cancel." },
             { name: "is_organisation_default", in: "body", type: "boolean", required: false, desc: "true makes this the organisation's default Event Format, added to a project whenever events are turned on there (it moves from any other); false stops it being the default" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Edited — only the settings sent change" },
