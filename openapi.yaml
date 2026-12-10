@@ -13840,6 +13840,174 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /events/{id}/event_surveys:
+    post:
+      tags: [Events]
+      summary: Add an event survey to an event
+      operationId: addEventSurvey
+      description: |
+        Adds a Survey used in the event's Project to this event only, as an event survey sent to the
+        event's guests (Contacts) and tracked for this event. New events already copy their Event
+        Format's default event surveys. Anyone who can edit the event can add one.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [survey_id, timing]
+              properties:
+                survey_id: { type: integer }
+                timing: { type: string, enum: [during_event, one_day_after, after_event] }
+            example: { survey_id: 812, timing: after_event }
+      responses:
+        "201":
+          description: The event survey
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventSurvey' }
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/ForbiddenError' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "422": { $ref: '#/components/responses/UnprocessableEntityList' }
+
+  /events/{id}/event_surveys/{event_survey_id}:
+    delete:
+      tags: [Events]
+      summary: Remove an event survey from an event
+      operationId: removeEventSurvey
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - { name: event_survey_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Removed }
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/ForbiddenError' }
+        "404": { $ref: '#/components/responses/NotFound' }
+
+  /events/{id}/event_surveys/{event_survey_id}/send:
+    post:
+      tags: [Events]
+      summary: Send an event survey to the event's guests, now or when the event ends
+      operationId: sendEventSurvey
+      description: |
+        Sends the event survey to the event's guests (Contacts), all of them or those with the given
+        Guest Statuses or Event Roles, each by their own survey link. Guests already sent this event
+        survey, outside the event's Project, or without an email address (or mobile number for SMS)
+        are skipped and counted. `send_at: event_end` schedules it for when the event ends instead:
+        the guests are worked out then. Only someone who can send surveys for the Project can send.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - { name: event_survey_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                send_at: { type: string, enum: [now, event_end], default: now }
+                channel: { type: string, enum: [email, sms], default: email }
+                guest_status_ids: { type: array, items: { type: integer } }
+                event_role_ids: { type: array, items: { type: integer } }
+                is_anonymised: { type: boolean, default: false }
+                email_message: { type: string }
+                sms_message: { type: string }
+            example: { channel: email, guest_status_ids: [13] }
+      responses:
+        "201":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  send_survey_id: { type: integer }
+                  event_survey_id: { type: integer }
+                  sent_count: { type: integer }
+                  skipped:
+                    type: object
+                    description: already_sent, not_in_project, and no_email_address or no_mobile_number
+                    additionalProperties: { type: integer }
+        "202":
+          description: Scheduled for when the event ends
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event_survey_id: { type: integer }
+                  scheduled_send_at: { type: string, format: date-time }
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/ForbiddenError' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "422": { $ref: '#/components/responses/UnprocessableEntityList' }
+
+  /events/{id}/event_surveys/{event_survey_id}/scheduled_send:
+    delete:
+      tags: [Events]
+      summary: Cancel an event survey's send scheduled for when the event ends
+      operationId: cancelScheduledEventSurvey
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - { name: event_survey_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Cancelled }
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/ForbiddenError' }
+        "404": { $ref: '#/components/responses/NotFound' }
+
+  /events/{id}/event_surveys/{event_survey_id}/responses:
+    get:
+      tags: [Events]
+      summary: List the responses to an event survey
+      operationId: listEventSurveyResponses
+      description: |
+        The responses to one event survey, newest first, as its Results page shows them: the
+        Updates (Survey responses) made through the survey links its guests (Contacts) were sent.
+        Drafts and Self Check-in answers are left out. `contact_id` and `contact_name` are null
+        when the invitation was anonymised. How many guests were sent it and how many responded
+        are `sent_count` and `responded_count` on the event's `event_surveys`.
+
+        Anyone who can open the event page can list them. A member of the organisation who can't
+        gets `403`; another organisation's event, or a survey that isn't on this event, `404`.
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - { name: event_survey_id, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The responses
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/EventSurveyResponse' }
+              example:
+                page: 1
+                page_size: 2
+                page_count: 1
+                total_count: 2
+                data:
+                  - { story_id: 50211, submitted_at: "2030-01-09T10:12:00.000Z", anonymised: true, contact_id: null, contact_name: null }
+                  - { story_id: 50187, submitted_at: "2030-01-08T21:40:00.000Z", anonymised: false, contact_id: 3301, contact_name: "Amira Khan" }
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/ForbiddenError' }
+        "404": { $ref: '#/components/responses/NotFound' }
+
   /events/{id}/staff:
     get:
       tags: [Events]
@@ -32071,6 +32239,32 @@ components:
                 self_check_in: { type: string, nullable: true }
                 signup: { type: string, nullable: true }
                 signup_and_self_check_in: { type: string, nullable: true }
+            event_surveys:
+              type: array
+              description: The event's event surveys (CP-9015)
+              items: { $ref: '#/components/schemas/EventSurvey' }
+
+    EventSurvey:
+      type: object
+      description: A Survey sent to an event's guests and tracked for that event (CP-9015)
+      properties:
+        id: { type: integer }
+        survey_id: { type: integer }
+        survey_name: { type: string }
+        timing: { type: string, enum: [during_event, one_day_after, after_event] }
+        source: { type: string, enum: [category, event], description: "category: copied from the Event Format; event: added to this event only" }
+        scheduled_send_at: { type: string, format: date-time, nullable: true, description: When a send scheduled for the end of the event will go }
+        sent_count: { type: integer, description: Guests sent it }
+        responded_count: { type: integer, description: Guests who responded }
+
+    EventSurveyResponse:
+      type: object
+      properties:
+        story_id: { type: integer, description: The Update (Survey response) }
+        submitted_at: { type: string, format: date-time }
+        anonymised: { type: boolean }
+        contact_id: { type: integer, nullable: true, description: null when anonymised }
+        contact_name: { type: string, nullable: true, description: null when anonymised }
 
     PaginatedEvents:
       allOf:
@@ -39258,6 +39452,15 @@ components:
           type: integer
           nullable: true
           description: The Guest Status a guest who cancels is moved to. Required when allow_guests_to_cancel is true, and must be one of the Event Format's own Guest Statuses. null when guests can't cancel.
+        event_surveys:
+          type: array
+          description: The default event surveys new events of this format copy (CP-9015). Replaces the list; send [] to clear it, or leave it out to change nothing. Each Survey must be used in one of the format's Projects.
+          items:
+            type: object
+            required: [survey_id, timing]
+            properties:
+              survey_id: { type: integer }
+              timing: { type: string, enum: [during_event, one_day_after, after_event] }
 
     EventGuestCalendarLinks:
       type: object
@@ -39390,6 +39593,16 @@ components:
           type: array
           items:
             type: integer
+        event_surveys:
+          type: array
+          description: The default event surveys new events of this format copy (CP-9015)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              survey_id: { type: integer }
+              survey_name: { type: string }
+              timing: { type: string, enum: [during_event, one_day_after, after_event] }
         created_at:
           type: string
           format: date-time
