@@ -12094,6 +12094,10 @@ paths:
         Send `guest_status_ids` (the Guest Statuses its events use, in order). If you leave it out, the
         new Event Format gets the organisation's Invited then Cancelled Guest Statuses, where it has them.
 
+        `default_guest_status_id` (optional): the Guest Status a guest (Contact) starts with when they're
+        added to an event without one being chosen. It must be one of `guest_status_ids`. If you leave it
+        out, it is Invited when the Event Format has it, otherwise its first Guest Status.
+
         **Add to Calendar email** (all optional):
         - `send_add_to_calendar_email`: email each guest (Contact) added to an event of this format, so
           they can add it to their calendar. The organisation must have email messaging turned on.
@@ -12240,6 +12244,9 @@ paths:
         and `cancellation_guest_status_id`, as on Create. The Guest Status used for cancellations must
         stay one of the Event Format's Guest Statuses, so remove it from `guest_status_ids` only after
         turning `allow_guests_to_cancel` off.
+
+        `default_guest_status_id` (optional), as on Create. If you leave it out it stays as it is while
+        it's still one of the Event Format's Guest Statuses, and otherwise becomes the first.
 
         **Appointment settings** (all optional):
         - `appointment_type`: `one_to_one` (shown as "Appointment": one Contact, with one or more staff members), `group`, or `null` for "Not an appointment" (the default).
@@ -32050,7 +32057,7 @@ components:
                 max_guests: { type: integer }
                 allow_signup_after_full: { type: boolean }
                 guest_status_for_signup_id: { type: integer, nullable: true, description: "Guest Status (Event State) for people who sign up while there is space" }
-                guest_status_after_full_id: { type: integer, nullable: true, description: "Guest Status for people who sign up once the event is full" }
+                guest_status_after_full_id: { type: integer, nullable: true, description: "Guest Status for people who sign up once the event is full (the waiting list)" }
                 confirmation_message_after_full: { type: string, nullable: true }
                 thank_you_message: { type: string, nullable: true }
                 workers: { type: string, enum: [fixed, unlimited] }
@@ -32300,7 +32307,7 @@ components:
             guests: { type: string, enum: [fixed, unlimited] }
             max_guests: { type: integer, minimum: 0 }
             allow_signup_after_full: { type: boolean }
-            guest_status_after_full_id: { type: integer, nullable: true }
+            guest_status_after_full_id: { type: integer, nullable: true, description: "Guest Status for people who sign up once the event is full (the waiting list). Required while the event has a waiting list (guests is fixed and allow_signup_after_full is true), and must differ from the Event Format's default_guest_status_id, so booked guests can be told apart from waiting ones; otherwise the save is refused with 422." }
             confirmation_message_after_full: { type: string }
             thank_you_message: { type: string }
             workers: { type: string, enum: [fixed, unlimited] }
@@ -39258,6 +39265,9 @@ components:
           type: integer
           nullable: true
           description: The Guest Status a guest who cancels is moved to. Required when allow_guests_to_cancel is true, and must be one of the Event Format's own Guest Statuses. null when guests can't cancel.
+        default_guest_status_id:
+          type: integer
+          description: The Guest Status a guest (Contact) starts with when they're added to an event without one being chosen. Must be one of the Event Format's own Guest Statuses. Left out, it stays as it is; a new Event Format gets Invited when it has it, otherwise its first Guest Status. Can't be the cancellation Guest Status while guests can cancel.
 
     EventGuestCalendarLinks:
       type: object
@@ -39377,6 +39387,10 @@ components:
           type: integer
           nullable: true
           description: The Guest Status a guest who cancels is moved to
+        default_guest_status_id:
+          type: integer
+          nullable: true
+          description: The Guest Status a guest (Contact) starts with when they're added to an event without one being chosen. null when the Event Format has no Guest Statuses. Can't be the cancellation Guest Status while guests can cancel.
         guest_statuses:
           type: array
           items:
