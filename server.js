@@ -5299,7 +5299,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/events/{id}", "Get an event", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The event, with its fields, settings, series and links" },
+            { code: "200", cls: "response-2xx", desc: "The event, with its fields, settings, series, links and event_surveys (with sent_count and responded_count)" },
             { code: "403", cls: "response-4xx", desc: "You are in the organisation but may not see this event" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -5440,6 +5440,40 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "google_calendar_url, outlook_url, office365_url, ics_url and cancel_url (null when the Event Format doesn't let guests cancel). The .ics and cancel links work without signing in, for this guest only" },
             { code: "404", cls: "response-4xx", desc: "Not a guest of this event, or an event you can't see" }
           ])}
+          ${endpointCard("POST", "/events/{id}/event_surveys", "Add an event survey to an event", true, [
+            { name: "survey_id", type: "integer", required: true, desc: "A Survey used in the event's Project" },
+            { name: "timing", type: "string", required: true, desc: "during_event, one_day_after or after_event" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The event survey: id, survey_id, survey_name, timing, source, scheduled_send_at, sent_count, responded_count" },
+            { code: "422", cls: "response-4xx", desc: "A Survey outside the Project, an unknown timing, or one the event already has at that timing" }
+          ], "New events copy their Event Format's default event surveys; this adds one to this event only.")}
+          ${endpointCard("DELETE", "/events/{id}/event_surveys/{event_survey_id}", "Remove an event survey", true, [], [
+            { code: "204", cls: "response-2xx", desc: "Removed" }
+          ])}
+          ${endpointCard("POST", "/events/{id}/event_surveys/{event_survey_id}/send", "Send an event survey to the event's guests", true, [
+            { name: "send_at", type: "string", required: false, desc: "now (default) or event_end to send when the event ends" },
+            { name: "channel", type: "string", required: false, desc: "email (default) or sms" },
+            { name: "guest_status_ids", type: "integer[]", required: false, desc: "Only guests with these Guest Statuses" },
+            { name: "event_role_ids", type: "integer[]", required: false, desc: "Only guests with these Event Roles" },
+            { name: "is_anonymised", type: "boolean", required: false, desc: "Responses aren't linked to the Contact" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "send_survey_id, event_survey_id, sent_count and skipped counts" },
+            { code: "202", cls: "response-2xx", desc: "<code>send_at: event_end</code>: event_survey_id and scheduled_send_at" },
+            { code: "422", cls: "response-4xx", desc: "None of the chosen guests can be sent it (with <code>skipped</code>), or SMS isn't turned on" }
+          ], "A guest is never sent the same event survey twice. Guests are skipped and counted in <code>skipped</code>: <code>already_sent</code>, <code>not_in_project</code>, <code>no_email_address</code> or <code>no_mobile_number</code>.")}
+          ${endpointCard("DELETE", "/events/{id}/event_surveys/{event_survey_id}/scheduled_send", "Cancel a scheduled event survey send", true, [], [
+            { code: "204", cls: "response-2xx", desc: "Cancelled" }
+          ])}
+          ${endpointCard("GET", "/events/{id}/event_surveys/{event_survey_id}/responses", "List the responses to an event survey", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" },
+            { name: "event_survey_id", in: "path", type: "integer", required: true, desc: "From the event's <code>event_surveys</code>" },
+            { name: "page / per_page", type: "integer", required: false, desc: "Pagination (per_page max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "Only responses changed after this time" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated responses, newest first: story_id, submitted_at, anonymised, contact_id and contact_name (null when anonymised)" },
+            { code: "403", cls: "response-4xx", desc: "You may not see this event" },
+            { code: "404", cls: "response-4xx", desc: "Another organisation's event, or a survey not on this event" }
+          ], "The Results page of an event survey. Drafts and Self Check-in answers are left out. How many guests were sent it and responded are <code>sent_count</code> and <code>responded_count</code> on the event's <code>event_surveys</code>.")}
           ${endpointCard("GET", "/events/{id}/staff", "List an event's Event Managers and Workers", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event ID" },
             { name: "page / per_page", type: "integer", required: false, desc: "Pagination" }
@@ -5647,7 +5681,9 @@ function buildDocsPage() {
             { name: "debrief_minutes", in: "body", type: "integer", required: false, desc: "Debrief time after each appointment, 0–1440 (default 0)" },
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
-            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" }
+            { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "event_surveys", in: "body", type: "object[]", required: false, desc: "Default event surveys new events of this format copy: <code>[{ survey_id, timing }]</code>, timing during_event, one_day_after or after_event. Replaces the list; [] clears it. Each Survey must be used in one of the format's projects" },
+            { name: "event_surveys", in: "body", type: "object[]", required: false, desc: "Default event surveys new events of this format copy: <code>[{ survey_id, timing }]</code>, timing during_event, one_day_after or after_event. Replaces the list; [] clears it. Each Survey must be used in one of the format's projects" }
           ], [
             { code: "201", cls: "response-2xx", desc: "Created — returns the Event Format with its settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
@@ -5656,7 +5692,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings and Add to Calendar email settings" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, project_ids, appointment settings, Add to Calendar email settings and default event_surveys" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
