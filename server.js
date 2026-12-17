@@ -1315,7 +1315,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/organisations/{organisation_id}/supplementary_details", "Get an Organisation's Supplementary Details", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Every field, plus <code>verification_status</code>, <code>editable</code> and <code>missing_fields</code>" },
+            { code: "200", cls: "response-2xx", desc: "Every field (including <code>supporting_document_issue_date</code>; the proof document file itself is uploaded from the UI, not the API), plus <code>verification_status</code>, <code>editable</code> and <code>missing_fields</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
@@ -1323,7 +1323,7 @@ function buildDocsPage() {
           ${endpointCard("PATCH", "/organisations/{organisation_id}/supplementary_details", "Update an Organisation's Supplementary Details", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
             { name: "country_id", in: "body", type: "integer", required: false, desc: "Sets the Organisation's country when it has none" },
-            { name: "website_url, business_type, …", in: "body", type: "string", required: false, desc: "Any of the fields GET returns; send only those to change" }
+            { name: "website_url, business_type, supporting_document_issue_date, …", in: "body", type: "string", required: false, desc: "Any of the fields GET returns; send only those to change" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The details after the change" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },

@@ -3927,6 +3927,10 @@ paths:
                 representative_phone_number:
                   type: string
                   description: "The representative's phone number in international format, e.g. +447700900123"
+                supporting_document_issue_date:
+                  type: string
+                  format: date
+                  description: "Issue date printed on the supporting document, collected when the country's Twilio regulations need a file proof"
             example:
               website_url: https://www.example.org
               city: London
@@ -41350,3 +41354,8 @@ components:
           type: string
           nullable: true
           description: "The representative's phone number in international format, e.g. +447700900123"
+        supporting_document_issue_date:
+          type: string
+          nullable: true
+          format: date
+          description: "Issue date printed on the supporting document, collected when the country's Twilio regulations need a file proof"
