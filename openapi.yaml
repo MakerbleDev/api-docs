@@ -1669,10 +1669,12 @@ paths:
         - name: type
           in: query
           required: false
-          description: Only Saved Filters of this kind.
+          description: |
+            Only Saved Filters of this kind. Without it, Saved Filters for Contacts, Events and Cases are listed;
+            pass `projects` for saved Project Filters, the filters a Workspace assembler (Project Automation) uses.
           schema:
             type: string
-            enum: [contacts, events, cases]
+            enum: [contacts, events, cases, projects]
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -1876,6 +1878,42 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /project_filter_fields:
+    get:
+      tags: [Saved Filters]
+      summary: List what a saved Project Filter can name
+      description: |
+        The Project Categories of an organisation, and the Dropdown questions (Ratio Sets, with their answers) and
+        other Custom Fields asked on them: what the Filter Projects panel on the Projects page offers, and what a
+        saved Project Filter's `criteria` can name. Use the ids in POST /saved_filters with `type: projects`:
+
+        - `project_category_ids`: Projects in any of these Project Categories
+        - `sub_ratio_ids`: Projects whose answer to a Dropdown question is each of these answers
+        - `custom_field_value_hash`: keyed by Custom Field id. A text field takes the text to find; a number field
+          `{min, max}`; a date or time field `{from, to}`
+
+        `organisation_id` is needed only if you belong to more than one organisation.
+      operationId: listProjectFilterFields
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: organisation_id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The organisation's Project Categories, Ratio Sets and Custom Fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectFilterFields'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -27765,7 +27803,7 @@ components:
           type: string
         type:
           type: string
-          enum: [contacts, events, cases]
+          enum: [contacts, events, cases, projects]
           description: What the filter filters
         organisation_id:
           type: integer
@@ -27825,6 +27863,52 @@ components:
         updated_at:
           type: string
           format: date-time
+    ProjectFilterFields:
+      type: object
+      required: [organisation_id, project_categories, ratio_sets, custom_fields]
+      properties:
+        organisation_id:
+          type: integer
+        project_categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        ratio_sets:
+          type: array
+          description: Dropdown questions on the Project Categories, with their answers
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              answers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+        custom_fields:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              data_type:
+                type: string
+                description: e.g. text, number, date
     SavedFilterInput:
       type: object
       properties:
@@ -27832,8 +27916,11 @@ components:
           type: string
         type:
           type: string
-          enum: [contacts, events, cases]
-          description: What the filter filters. Can't be changed later.
+          enum: [contacts, events, cases, projects]
+          description: |
+            What the filter filters. Can't be changed later. A saved Project Filter (`projects`) picks the Projects a
+            Workspace assembler (Project Automation) applies to; its criteria can name only its organisation's
+            Project Categories, Ratio Set answers and Custom Fields (GET /project_filter_fields).
         organisation_id:
           type: integer
           description: Required only if you belong to more than one organisation. Can't be changed later.

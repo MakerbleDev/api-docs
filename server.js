@@ -1506,7 +1506,7 @@ function buildDocsPage() {
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/saved_filters", "List Saved Filters", true, [
-            { name: "type", type: "string", required: false, desc: "Only <code>contacts</code>, <code>events</code> or <code>cases</code> filters" },
+            { name: "type", type: "string", required: false, desc: "Only <code>contacts</code>, <code>events</code>, <code>cases</code> or <code>projects</code> filters. Without it, Contacts, Events and Cases filters are listed; saved Project Filters only with <code>projects</code>" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
@@ -1522,7 +1522,7 @@ function buildDocsPage() {
           ])}
           ${endpointCard("POST", "/saved_filters", "Create a Saved Filter", true, [
             { name: "name", in: "body", type: "string", required: true, desc: "What people see in the Saved Filters list" },
-            { name: "type", in: "body", type: "string", required: true, desc: "<code>contacts</code>, <code>events</code> or <code>cases</code>. Can't be changed later." },
+            { name: "type", in: "body", type: "string", required: true, desc: "<code>contacts</code>, <code>events</code>, <code>cases</code> or <code>projects</code> (a saved Project Filter, which a Workspace assembler uses to pick Projects). Can't be changed later." },
             { name: "organisation_id", in: "body", type: "integer", required: false, desc: "Required only if you belong to more than one Organisation. Can't be changed later." },
             { name: "criteria", in: "body", type: "object", required: false, desc: "The filter settings, e.g. for Cases <code>{ \"project_ids\": [\"42\"], \"close_cases\": false }</code>" },
             { name: "visibility", in: "body", type: "string", required: false, desc: "Who else can see it: <code>only_me</code> (default), <code>colleagues</code> or <code>specific_teams</code>" },
@@ -1534,7 +1534,7 @@ function buildDocsPage() {
             { name: "editor_ids", in: "body", type: "array", required: false, desc: "Users in the filter's Organisation who can edit it, when <code>who_can_edit</code> is <code>individuals</code>. Defaults to you." }
           ], [
             { code: "201", cls: "response-2xx", desc: "The Saved Filter, as Get a Saved Filter returns it" },
-            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem: no name, an unknown <code>type</code>, an Organisation you aren't in, no editors, editors from outside the Organisation, no teams for <code>specific_teams</code>, a team you can't choose or from another Organisation, or a Custom Table you can't see" }
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code> lists every problem: no name, an unknown <code>type</code>, an Organisation you aren't in, no editors, editors from outside the Organisation, no teams for <code>specific_teams</code>, a team you can't choose or from another Organisation, a Custom Table you can't see, or, for a Project Filter, a Project Category, answer or Custom Field from another Organisation" }
           ], "Saves the criteria as a Saved Filter, as the Save the filter button on the Contacts, Events and Manage Cases pages does.")}
           ${endpointCard("PATCH", "/saved_filters/{id}", "Update a Saved Filter", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
@@ -1551,6 +1551,13 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "You can see the filter but not edit it" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" }
           ])}
+          ${endpointCard("GET", "/project_filter_fields", "List what a saved Project Filter can name", true, [
+            { name: "organisation_id", type: "integer", required: false, desc: "Required only if you belong to more than one Organisation" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>organisation_id</code>, <code>project_categories</code> (each <code>id</code>, <code>name</code>), <code>ratio_sets</code> (Dropdown questions on them, each <code>id</code>, <code>name</code> and <code>answers</code>) and <code>custom_fields</code> (each <code>id</code>, <code>name</code>, <code>data_type</code>)" },
+            { code: "404", cls: "response-4xx", desc: "An Organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>organisation_id</code> when you belong to several" }
+          ], "What the Filter Projects panel on the Projects page offers. A saved Project Filter's <code>criteria</code> name them as <code>project_category_ids</code>, <code>sub_ratio_ids</code> (answers; a Project must have each) and <code>custom_field_value_hash</code> (by Custom Field id: text to find, <code>{min, max}</code> for a number, <code>{from, to}</code> for a date).")}
           ${endpointCard("POST", "/saved_filters/{id}/shortcuts", "Add a Saved Filter to a Project's toolbar", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Saved Filter ID" }
           ], [
