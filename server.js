@@ -1782,6 +1782,7 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/referral_link_details", "List Signup Pages", true, [
             { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's Signup Pages" },
+            { name: "search", type: "string", required: false, desc: "Only Signup Pages whose name contains this text, in any case, as the search box on Manage Signup Pages finds them" },
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only Signup Pages updated after this" }
@@ -3227,6 +3228,15 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "The Survey, or a Project, isn't one you can use; the error names it. Nothing is added" },
             { code: "422", cls: "response-4xx", desc: "No <code>project_ids</code>, or a Project is closed or its Project Category doesn't allow other Surveys. Nothing is added" }
           ], "The same as Add survey to project(s) on a Survey's page. When the Survey has Shared Intervals in a Project's organisation, shared waves are turned on automatically for that Project's survey campaign.")}
+          ${endpointCard("POST", "/surveys/{id}/project_categories", "Add a Survey to Project Templates", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Survey's (Story Category's) id: one you can see in your library" },
+            { name: "project_category_ids", in: "body", type: "array", required: true, desc: "The Project Templates (Project Categories) to add it to, from <code>project_categories</code> in Get the Create Project form. You must be an Admin of each one's organisation" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code> has <code>survey_id</code>, <code>added_project_category_ids</code> and <code>existing_project_category_ids</code> (Project Templates that already had it)" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "The Survey, or a Project Template, isn't one you can use; the error names it. Nothing is changed" },
+            { code: "422", cls: "response-4xx", desc: "No <code>project_category_ids</code>" }
+          ], "The same as adding a Survey on a Project Template's settings page: every Project made from it gets the Survey, now and in future. More than 50 Projects get it within a few minutes.")}
           ${endpointCard("PATCH", "/surveys/{id}", "Change a Survey", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
             { name: "name", in: "body", type: "string", required: false, desc: "A new name; one your organisation already uses for another Survey is 422" },
@@ -4938,6 +4948,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/contact_automations", "List Contact Automations", true, [
             { name: "project_id", type: "integer", required: false, desc: "Only this Project's" },
             { name: "flag_id", type: "integer", required: false, desc: "Only those whose actions add this Flag to Contacts" },
+            { name: "story_category_id", type: "integer", required: false, desc: "Only those whose Send Survey to Contacts or Send 360° Survey action sends this Survey (Story Category)" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
@@ -5888,7 +5899,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/guidance_panels/{key}", "Get a Guidance Panel and its recent changes", true, [
             { name: "key", in: "path", type: "string", required: true, desc: "The panel's key, e.g. <code>events</code>" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The panel, with its last 10 versions: who, when, and what changed from what to what, and the feature tour it offers (<code>feature_tour_id</code>, <code>feature_tour_name</code>)" },
+            { code: "200", cls: "response-2xx", desc: "The panel, with its last 10 versions: who, when, and what changed from what to what, the feature tour it offers (<code>feature_tour_id</code>, <code>feature_tour_name</code>), and <code>icon_url</code>, its uploaded icon or <code>null</code>" },
             { code: "403", cls: "response-4xx", desc: "No System Access" },
             { code: "404", cls: "response-4xx", desc: "No panel with that key" }
           ])}
@@ -5901,6 +5912,8 @@ function buildDocsPage() {
             { name: "guidance_panel[user_guide_url]", in: "body", type: "string", required: false, desc: "A page in the Makerble User Guide" },
             { name: "guidance_panel[vimeo_url]", in: "body", type: "string", required: false, desc: "A Vimeo link, or empty to show the page's own image or animation" },
             { name: "guidance_panel[storyboard]", in: "body", type: "object", required: false, desc: "The animation shown when there is no Vimeo link (see above), or <code>null</code> to remove it" },
+            { name: "guidance_panel[icon]", in: "body", type: "file", required: false, desc: "An SVG, PNG or WebP icon, up to 500 KB, shown beside the eyebrow in place of the coloured square. Send the request as <code>multipart/form-data</code>" },
+            { name: "guidance_panel[remove_icon]", in: "body", type: "boolean", required: false, desc: "<code>true</code> takes the icon away, so the coloured square shows again" },
             { name: "guidance_panel[feature_tour_id]", in: "body", type: "integer", required: false, desc: "The feature tour this Intro offers with \"Take the tour\", or <code>null</code> for none. Any other tour pointing here is unlinked and named in <code>notices</code>. Refused when the tour is live and another live tour is already on this Intro" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The changed panel and its last 10 versions; the page shows the change from its next load" },
@@ -6510,7 +6523,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated What's new announcements for you, newest first: Makerble's own that have gone live for an audience you're in, and scheduled ones still to start that you can read early. Each has its <code>section</code>, <code>includes_tour</code>, <code>asked_for</code> (it answered one of your requests), <code>seen</code> and <code>seen_at</code>" },
+            { code: "200", cls: "response-2xx", desc: "Paginated What's new announcements for you, most recently written first (not by start date): Makerble's own that have gone live for an audience you're in, and scheduled ones still to start that you can read early. Each has its <code>section</code>, <code>includes_tour</code>, <code>asked_for</code> (it answered one of your requests), <code>seen</code> and <code>seen_at</code>" },
             { code: "422", cls: "response-4xx", desc: "An unknown <code>section</code> or <code>filter</code>" }
           ], "Listing them doesn't mark them seen: you still get an unseen one in the popup. Opening one in Wishlist › What's new marks it seen there.")}
           ${endpointCard("GET", "/wishes", "List your Wishlist", true, [
@@ -6821,7 +6834,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Integrations</div>
         <h2 class="section-title">Feature Tours</h2>
         <div class="section-desc">
-          <p>A feature tour is a short guided tour that introduces one feature to people who already use Makerble. Unlike a Welcome Tour it belongs to no Organisation: Makerble staff write it once. Its <code>status</code> is <code>draft</code>, <code>amends_needed</code> (a draft that came back from review) or <code>live</code>; only a live tour is shown to anyone. A <code>live</code> tour with a <code>page_key</code> is offered by "Take the tour" on that page's Intro (the Show/Hide Guidance panel at the top of a Manage page, such as <code>contacts</code>); each Intro has at most one live tour. The link can also be set from the Intro's side, with <code>feature_tour_id</code> on <code>PATCH /guidance_panels/{key}</code>. <code>auto_prompt</code> offers it once, the first time someone opens its page.</p>
+          <p>A feature tour is a short guided tour that introduces one feature to people who already use Makerble. Unlike a Welcome Tour it belongs to no Organisation: Makerble staff write it once. Its <code>status</code> is <code>draft</code>, <code>amends_needed</code> (a draft that came back from review) or <code>live</code>; only a live tour is shown to anyone. A <code>live</code> tour with a <code>page_key</code> is offered by "Take the tour" on that page's Intro (the Show/Hide Guidance panel at the top of a Manage page, such as <code>contacts</code>); each Intro has at most one live tour. The link can also be set from the Intro's side, with <code>feature_tour_id</code> on <code>PATCH /guidance_panels/{key}</code>. <code>auto_prompt</code> offers it once, the first time someone opens its page. Each tour's <code>launch_url</code> starts it from its first stop for whoever opens it, while it is live, so it can be linked from a user guide article, an email, an announcement or a chat; someone signed out signs in first.</p>
           <p>Each stop is one of the stops Welcome Tours use, named by <code>stop_key</code>, and shows Makerble's <code>default_title</code> and <code>default_body</code> unless it has its own <code>title</code> or <code>body</code>. <code>GET /tour_stops</code> lists every stop Makerble knows, grouped by feature, with the page each opens and its default wording. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">

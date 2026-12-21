@@ -1417,7 +1417,8 @@ paths:
       description: |
         Lists the announcements in the signed-in user's Wishlist › What's new: Makerble's own "What's
         new in Makerble" announcements that have gone live (live now, or ended) for an audience the
-        user is in, newest first. Scheduled ones still to start are listed too, by their start date,
+        user is in, most recently written first (by when Makerble created the announcement, not its
+        start date). Scheduled ones still to start are listed too, in the same order,
         when the popup would show them to the user (its audience or roles, and its behaviour rules),
         so they can be read early; reading one early means the popup skips it on its day. An
         Organisation's, Workspace's or Team's own announcements are not listed. Each says whether the user has seen it, in the popup or by opening it in What's new,
@@ -11870,6 +11871,15 @@ paths:
           description: Only this Organisation's Signup Pages
           schema:
             type: integer
+        - name: search
+          in: query
+          required: false
+          description: |
+            Only Signup Pages whose name contains this text, in any case, as the search box on
+            **Manage Signup Pages** finds them. `%` and `_` match themselves.
+          schema:
+            type: string
+          example: youth club
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -18013,6 +18023,86 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /surveys/{id}/project_categories:
+    post:
+      tags: [Library, Story Categories]
+      summary: Add a Survey to Project Templates
+      operationId: addSurveyToProjectTemplates
+      description: |
+        Adds a Survey (Story Category) to Project Templates (Project Categories), as adding a Survey
+        on a Project Template's settings page does. Every Project made from each Project Template gets
+        the Survey: the Projects it already covers now, and new Projects made from it later. Use this
+        rather than Add a Survey to Projects when a Survey is always meant for a particular type of project.
+
+        - The Survey must be one you can see in your library: your organisation's own, or the
+          public library. Otherwise `404`.
+        - You must be an Admin of each Project Template's organisation. Otherwise `404`, naming the
+          Project Template.
+        - Get Project Template ids from `project_categories` in Get the Create Project form.
+
+        Every Project Template is checked first, so if one is refused none is changed. A Project
+        Template that already has the Survey is listed in `existing_project_category_ids`, and its
+        Projects still get the Survey. When the Project Templates cover more than 50 Projects, those
+        Projects get the Survey within a few minutes rather than at once.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The Survey's (Story Category's) id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_category_ids]
+              properties:
+                project_category_ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: integer
+                  description: The Project Templates (Project Categories) to add it to
+            example:
+              project_category_ids: [57, 58]
+      responses:
+        "200":
+          description: The Survey is on every Project Template given
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      survey_id:
+                        type: integer
+                      added_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates the Survey was added to now
+                      existing_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates that already had it
+              example:
+                data:
+                  survey_id: 812
+                  added_project_category_ids: [57]
+                  existing_project_category_ids: [58]
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /surveys/{id}:
     patch:
       tags: [Library, Story Categories]
@@ -22125,6 +22215,14 @@ paths:
             add this flag automatically" column on Manage Flags counts them. A Flag of another Organisation
             finds nothing.
           example: 12
+        - name: story_category_id
+          in: query
+          schema:
+            type: integer
+          description: |
+            Only the Contact Automations whose Send Survey to Contacts or Send 360° Survey action sends this
+            Survey (Story Category). With project_id, this is the list a Survey Campaign's Automations tab shows.
+          example: 34
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -29414,6 +29512,10 @@ components:
         auto_prompt:
           type: boolean
           description: Whether the tour is offered once, the first time someone opens its page
+        launch_url:
+          type: string
+          format: uri
+          description: A link that starts the tour, while it is live, for whoever opens it, from its first stop. Use it in a user guide article, an email, an announcement or a chat. Someone signed out signs in first
         created_at:
           type: string
           format: date-time
@@ -41152,6 +41254,11 @@ components:
           type: string
           enum: [vimeo, storyboard, animation, image, none]
           description: What the panel shows beside its text now. A Vimeo link wins over a storyboard, and a storyboard over the fallback visual
+        icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The Intro's uploaded icon, shown beside the eyebrow in place of the coloured square. Null when there is none
         updated_at:
           type: string
           format: date-time
@@ -41237,6 +41344,9 @@ components:
             feature_tour_id:
               type: integer
               nullable: true
+            remove_icon:
+              type: boolean
+              description: True takes the Intro's icon away. An icon is uploaded as multipart form data (the icon field)
               description: |
                 The feature tour this Intro offers with "Take the tour"; null for none. Any other tour whose
                 `page_key` was this Intro is unlinked, and `notices` names it.
