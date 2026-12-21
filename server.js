@@ -1316,22 +1316,24 @@ function buildDocsPage() {
           ${endpointCard("GET", "/organisations/{organisation_id}/supplementary_details", "Get an Organisation's Supplementary Details", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Every field, plus <code>verification_status</code>, <code>editable</code> and <code>missing_fields</code>" },
+            { code: "200", cls: "response-2xx", desc: "Every field, plus <code>verification_status</code>, <code>editable</code>, <code>missing_fields</code>, what the Organisation's country needs beyond these (<code>country_requirements</code>), the answers and documents given for it (<code>regulatory_answers</code>, <code>regulatory_documents</code>) and the Organisation's SMS number once it has an SMS account (<code>sms_number</code>, with <code>rejection_reason</code> when Twilio refused the details for the number)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found" }
-          ], "The details Twilio needs before the Organisation can send SMS messages, as on its Supplementary details page.")}
+          ], "The details Twilio needs before the Organisation can send SMS messages, as on its Supplementary details page. Some countries need more: South Africa, for example, asks for the representative's nationality, ID number and photo ID, a company registration document and a proof of address. Makerble deletes its copy of the documents once Twilio approves them.")}
           ${endpointCard("PATCH", "/organisations/{organisation_id}/supplementary_details", "Update an Organisation's Supplementary Details", true, [
             { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
             { name: "country_id", in: "body", type: "integer", required: false, desc: "Sets the Organisation's country when it has none" },
-            { name: "website_url, business_type, …", in: "body", type: "string", required: false, desc: "Any of the fields GET returns; send only those to change" }
+            { name: "website_url, business_type, …", in: "body", type: "string", required: false, desc: "Any of the fields GET returns; send only those to change" },
+            { name: "regulatory_answers", in: "body", type: "object", required: false, desc: "The country's extra answers, by the keys in <code>country_requirements.answers</code>, e.g. <code>{\"nationality\": \"South African\"}</code>" },
+            { name: "regulatory_documents", in: "body", type: "object", required: false, desc: "The country's documents, by the keys in <code>country_requirements.documents</code>, each <code>{document_type, file}</code>. <code>file</code> is a multipart upload or <code>{filename, data}</code> with the contents in base64: JPEG, PNG or PDF up to 5 MB" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The details after the change" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the Organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found" },
-            { code: "422", cls: "response-4xx", desc: "Invalid answers, or Twilio is checking or has approved the details" }
-          ], "Once nothing is missing, saving sends the details to Twilio to check.")}
+            { code: "422", cls: "response-4xx", desc: "Invalid answers, a document file that can't be read or a type the document doesn't accept, or Twilio is checking or has approved the details" }
+          ], "Once nothing is missing, saving sends the details to Twilio to check. If Twilio approves them but then refuses them for the SMS number (<code>sms_number.regulatory_bundle_status</code> is <code>twilio_rejected</code>), <code>editable</code> is true again: correct them and save to send them again.")}
         </div>
       </section>
 
