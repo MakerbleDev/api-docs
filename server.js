@@ -1009,6 +1009,7 @@ function buildDocsPage() {
         <a href="#setup-guide"     class="nav-link"><span class="nav-method method-GET">GET</span>Setup guide</a>
         <a href="#announcements"   class="nav-link"><span class="nav-method method-POST">POST</span>Announcements</a>
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
+        <a href="#helpdesk"        class="nav-link"><span class="nav-method method-POST">POST</span>Helpdesk</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
         <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
@@ -6536,6 +6537,26 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
           ], "Same body as create; only the fields sent change. Moving an item to another stage puts it at the end of that stage. Set <code>published</code> to false to take it out of Coming soon.")}
+        </div>
+      </section>
+
+      <!-- Helpdesk -->
+      <section class="section" id="helpdesk">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Helpdesk</h2>
+        <div class="section-desc">
+          <p>Raise a ticket with the Makerble support team (the Helpdesk), as Autopilot's <strong>Raise a ticket</strong> and <strong>Send to support</strong> do. The ticket is raised on the signed-in person's behalf, so it appears under their name and they get the Helpdesk's emails about it; anyone who has never used the Help Centre gets an account made for them. The response gives the ticket's number and its page in the Help Centre.</p>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">✓</span>
+          <span><strong>Before you raise a ticket:</strong> don't include details of people you support. Say what you were doing, what you expected, what happened instead and what you have tried.</span>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("POST", "/helpdesk_tickets", "Raise a Helpdesk ticket", true, [], [
+            { code: "201", cls: "response-2xx", desc: "The ticket you raised: its <code>key</code> (e.g. MC-321) and <code>url</code>, its page in the Help Centre" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. an unknown <code>type</code>, no summary, or an organisation you're not part of" },
+            { code: "503", cls: "response-5xx", desc: "The Helpdesk couldn't be reached. Nothing was raised; try again later" }
+          ], "Body: <code>type</code> (<code>bug</code>, <code>technical_support</code>, <code>feature</code> or <code>other</code>), <code>summary</code> (one line, up to 120 characters), <code>what_happened</code> (up to 5,000 characters), <code>charity_id</code> (which of your organisations it's about; needed only if you belong to more than one).")}
         </div>
       </section>
 
