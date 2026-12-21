@@ -5036,13 +5036,16 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/formula_trackers", "List an Organisation's Formula Trackers", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "metric_type", type: "string", required: false, desc: "With <code>metric_id</code>: <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FilteredMetric</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", type: "integer", required: false, desc: "With <code>metric_type</code>: only the Formula Trackers whose formula uses this metric, or a filtered version of it" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated list of Formula Trackers, each with <code>expression</code>, <code>formula_text</code>, <code>display_format</code>, <code>decimal_places</code>, <code>unit_label</code> and <code>result_kind</code>" },
-            { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" }
-          ])}
+            { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Unknown Organisation, or a metric its formulas can't use" }
+          ], "Send <code>metric_type</code> and <code>metric_id</code> to see which Formula Trackers depend on a metric, as its About page shows under \"Formula Trackers this metric is in\": for example before changing or archiving it.")}
           ${endpointCard("GET", "/formula_trackers/operands", "List the trackers a formula can use", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
             { name: "page", type: "integer", required: false, desc: "Page number" },

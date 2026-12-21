@@ -21698,6 +21698,11 @@ paths:
       description: |
         The Formula Trackers of an Organisation (Charity). Visible to the Organisation's editors and
         reporters, and to managers (editors) of its Projects.
+
+        Send `metric_type` and `metric_id` to list only the Formula Trackers whose formula uses that
+        metric, or a filtered version of it: what a metric's About page shows under "Formula Trackers
+        this metric is in". Use it before changing or archiving a metric. A metric the Organisation's
+        formulas can't use answers 404.
       operationId: listFormulaTrackers
       security: [{tokenAuth: []}]
       parameters:
@@ -21707,6 +21712,22 @@ paths:
           schema:
             type: integer
           description: The Organisation (Charity) ID
+        - name: metric_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Change, Indicator, CohortTracker, WorkflowTracker, FilteredMetric, FormulaTracker]
+          description: |
+            With metric_id, the kind of metric a formula uses: Change (Activity or Engagement tracker),
+            Indicator (Achievement or Numerical tracker), CohortTracker, WorkflowTracker, FilteredMetric
+            (a filtered version) or FormulaTracker.
+        - name: metric_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: With metric_type, the metric's ID. Lists only the Formula Trackers that use it.
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
