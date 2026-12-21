@@ -996,6 +996,9 @@ function buildDocsPage() {
         <div class="nav-section-label">Site content</div>
         <a href="#guidance-panels" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Guidance Panels</a>
         <a href="#autopilot-next-steps" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Next Steps</a>
+        <a href="#autopilot-welcome-messages" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Welcome Messages</a>
+        <a href="#autopilot-example-prompts" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Example Prompts</a>
+        <a href="#autopilot-maker-cards" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Autopilot Maker Cards</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Integrations</div>
@@ -1012,6 +1015,7 @@ function buildDocsPage() {
         <a href="#helpdesk"        class="nav-link"><span class="nav-method method-POST">POST</span>Helpdesk</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#capabilities" class="nav-link"><span class="nav-method method-POST">POST</span>Capabilities</a>
         <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
         <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
@@ -1187,13 +1191,13 @@ function buildDocsPage() {
         <div class="section-eyebrow">Reference</div>
         <h2 class="section-title">Pagination</h2>
         <div class="section-desc">
-          <p>All list endpoints support cursor-free offset pagination. The maximum <code>per_page</code> is 200.</p>
+          <p>All list endpoints support cursor-free offset pagination. <code>per_page</code> is a whole number from 1 to 200; any other value returns <code>422</code> with an <code>error</code> message.</p>
         </div>
         <table class="info-table" style="margin-top:20px">
           <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Max</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td>page</td><td>integer</td><td>1</td><td>—</td><td>Page number</td></tr>
-            <tr><td>per_page</td><td>integer</td><td>10</td><td>200</td><td>Records per page</td></tr>
+            <tr><td>per_page</td><td>integer</td><td>10</td><td>200</td><td>Records per page (minimum 1)</td></tr>
             <tr><td>last_sync_datetime</td><td>string</td><td>—</td><td>—</td><td>ISO 8601 datetime — return only records updated after this value. Useful for incremental sync.</td></tr>
           </tbody>
         </table>
@@ -5043,13 +5047,16 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/formula_trackers", "List an Organisation's Formula Trackers", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "metric_type", type: "string", required: false, desc: "With <code>metric_id</code>: <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FilteredMetric</code> or <code>FormulaTracker</code>" },
+            { name: "metric_id", type: "integer", required: false, desc: "With <code>metric_type</code>: only the Formula Trackers whose formula uses this metric, or a filtered version of it" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Paginated list of Formula Trackers, each with <code>expression</code>, <code>formula_text</code>, <code>display_format</code>, <code>decimal_places</code>, <code>unit_label</code> and <code>result_kind</code>" },
-            { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" }
-          ])}
+            { code: "403", cls: "response-4xx", desc: "No editor or reporter role in the Organisation" },
+            { code: "404", cls: "response-4xx", desc: "Unknown Organisation, or a metric its formulas can't use" }
+          ], "Send <code>metric_type</code> and <code>metric_id</code> to see which Formula Trackers depend on a metric, as its About page shows under \"Formula Trackers this metric is in\": for example before changing or archiving it.")}
           ${endpointCard("GET", "/formula_trackers/operands", "List the trackers a formula can use", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
@@ -5984,6 +5991,163 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Autopilot Welcome Messages (CP-9537) -->
+      <section class="section" id="autopilot-welcome-messages">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Welcome Messages</h2>
+        <div class="section-desc">
+          <p>The headline and byline at the top of the Autopilot New Chat page, for example <strong>What would you like to get done?</strong> over <strong>Ask a question, create something new, or get more from your work on Makerble.</strong> Each person sees one of the messages that are on (<code>active</code>), and it stays the same for them all day; with none on, everyone sees that default. Each has <code>headline</code> (up to 120 characters), <code>byline</code> (up to 200, optional), <code>position</code> (the order in Site Overview) and <code>active</code>. <code>{time_of_day}</code> in either line shows as "this morning", "this afternoon" or "this evening" in the reader's own time; it is the only token allowed.</p>
+          <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot welcome messages, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_welcome_messages", "List the Autopilot welcome messages", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of welcome messages, in position order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_welcome_messages/{id}", "Get an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The welcome message" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" }
+          ])}
+          ${endpointCard("POST", "/autopilot_welcome_messages", "Add an Autopilot welcome message", true, [
+            { name: "autopilot_welcome_message[headline]", in: "body", type: "string", required: true, desc: "Up to 120 characters, e.g. <code>What would you like to get done {time_of_day}?</code>" },
+            { name: "autopilot_welcome_message[byline]", in: "body", type: "string", required: false, desc: "Up to 200 characters" },
+            { name: "autopilot_welcome_message[position]", in: "body", type: "integer", required: false, desc: "The order in Site Overview" },
+            { name: "autopilot_welcome_message[active]", in: "body", type: "boolean", required: false, desc: "<code>false</code> stops it being shown" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The welcome message that was added" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_welcome_messages/{id}", "Change an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" },
+            { name: "autopilot_welcome_message[...]", in: "body", type: "object", required: false, desc: "Any of the settings above; only those given change" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed welcome message" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("DELETE", "/autopilot_welcome_messages/{id}", "Delete an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted; the New Chat page stops showing it straight away" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Example Prompts (CP-9537) -->
+      <section class="section" id="autopilot-example-prompts">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Example Prompts</h2>
+        <div class="section-desc">
+          <p>The suggested questions Autopilot offers as buttons on its New Chat page and in an empty chat window, for example <strong>Find quiet participants</strong>, which sends <strong>Which participants haven't attended an event recently?</strong> Each person is offered up to three (four in the chat window) of the prompts that are on (<code>active</code>) and aimed at them, the same ones all day. Each has <code>name</code> (the button, up to 80 characters), <code>prompt</code> (what it sends, up to 1000), <code>context</code> (notes for whoever edits it), <code>category</code> (<code>find_out</code>, <code>create</code> or <code>improve</code>, optional), <code>user_roles</code>, <code>component_ids</code>, <code>position</code>, <code>active</code> and <code>usage_count</code> (how many chats have been started from it).</p>
+          <p><strong>Who sees a prompt:</strong> with no <code>user_roles</code> it is aimed at everyone; with some, at anyone who holds at least one of them in their organisation. With <code>component_ids</code>, an organisation that has a contract or order sees it only if one of those components is in its current contracts or its orders. <code>GET /autopilot_example_prompts/options</code> lists the categories, the user roles (each with its key and its name in Makerble) and the components.</p>
+          <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot example prompts, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_example_prompts", "List the Autopilot example prompts", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of example prompts, in position order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_example_prompts/options", "List what an example prompt's settings may hold", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>categories</code> and <code>user_roles</code> (each a <code>key</code> and <code>label</code>), and <code>components</code> (each an <code>id</code> and <code>name</code>)" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" }
+          ])}
+          ${endpointCard("GET", "/autopilot_example_prompts/{id}", "Get an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The example prompt" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" }
+          ])}
+          ${endpointCard("POST", "/autopilot_example_prompts", "Add an Autopilot example prompt", true, [
+            { name: "autopilot_example_prompt[name]", in: "body", type: "string", required: true, desc: "The button, up to 80 characters, e.g. <code>Find quiet participants</code>" },
+            { name: "autopilot_example_prompt[prompt]", in: "body", type: "string", required: true, desc: "What the button sends to Autopilot, up to 1000 characters" },
+            { name: "autopilot_example_prompt[context]", in: "body", type: "string", required: false, desc: "Notes for whoever edits the prompt" },
+            { name: "autopilot_example_prompt[category]", in: "body", type: "string", required: false, desc: "<code>find_out</code>, <code>create</code> or <code>improve</code>; empty for none" },
+            { name: "autopilot_example_prompt[user_roles]", in: "body", type: "array", required: false, desc: "Keys from <code>options.user_roles</code>; empty means everyone" },
+            { name: "autopilot_example_prompt[component_ids]", in: "body", type: "array", required: false, desc: "IDs from <code>options.components</code>; empty means any organisation" },
+            { name: "autopilot_example_prompt[position]", in: "body", type: "integer", required: false, desc: "The order in Site Overview" },
+            { name: "autopilot_example_prompt[active]", in: "body", type: "boolean", required: false, desc: "<code>false</code> stops it being offered" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The example prompt that was added" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_example_prompts/{id}", "Change an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" },
+            { name: "autopilot_example_prompt[...]", in: "body", type: "object", required: false, desc: "Any of the settings above; only those given change. <code>user_roles: []</code> or <code>component_ids: []</code> aims it at everyone again" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed example prompt" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("DELETE", "/autopilot_example_prompts/{id}", "Delete an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted; Autopilot stops offering it straight away. Chats started from it are kept" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Maker Cards (CP-9537) -->
+      <section class="section" id="autopilot-maker-cards">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Maker Cards</h2>
+        <div class="section-desc">
+          <p>The cards for each maker Autopilot can hand over to (SurveyMaker, SpaceMaker and so on) on its New Chat page, in name order. Each person sees the cards for the makers they may use that are aimed at them, four at a time with arrows to page through the rest. Each card has <code>name</code> and <code>maker_name</code> (the maker, which can't be changed here), <code>user_description</code> (one sentence under the name, up to 120 characters), <code>icon</code> (a Font Awesome 4 icon name without the <code>fa-</code> prefix, e.g. <code>list-alt</code>), <code>icon_image_url</code> (an uploaded icon shown instead of <code>icon</code>), <code>starter_prompt</code> (what the card sends to Autopilot; the maker's name when empty), <code>menu_module</code> and <code>menu_tint</code> (the Create menu section whose colour the card takes, and that colour), <code>user_roles</code> and <code>component_ids</code>.</p>
+          <p><strong>Who sees a card:</strong> with no <code>user_roles</code> it is aimed at everyone; with some, at anyone who holds at least one of them in their organisation. With <code>component_ids</code>, an organisation that has a contract or order sees it only if one of those components is in its current contracts or its orders. A card only hides or shows a suggestion: it never changes who may use a maker. <code>GET /autopilot_maker_cards/options</code> lists the Create menu sections (each with its colour), the user roles (each with its key and its name in Makerble) and the components.</p>
+          <p>There is one card for each maker, so there is no create or delete. <strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot maker cards, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_maker_cards", "List the Autopilot Maker Cards", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Maker Cards, in name order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_maker_cards/options", "List what a Maker Card's settings may hold", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>menu_modules</code> (each a <code>key</code>, <code>label</code> and <code>tint</code>), <code>user_roles</code> (each a <code>key</code> and <code>label</code>) and <code>components</code> (each an <code>id</code> and <code>name</code>)" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" }
+          ])}
+          ${endpointCard("GET", "/autopilot_maker_cards/{id}", "Get an Autopilot Maker Card", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Maker Card's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Maker Card" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No Maker Card with that ID" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_maker_cards/{id}", "Change an Autopilot Maker Card", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Maker Card's ID" },
+            { name: "autopilot_maker_card[user_description]", in: "body", type: "string", required: false, desc: "One sentence under the maker's name, up to 120 characters" },
+            { name: "autopilot_maker_card[icon]", in: "body", type: "string", required: false, desc: "A Font Awesome 4 icon name without the <code>fa-</code> prefix" },
+            { name: "autopilot_maker_card[starter_prompt]", in: "body", type: "string", required: false, desc: "What the card sends to Autopilot; empty for the maker's name" },
+            { name: "autopilot_maker_card[menu_module]", in: "body", type: "string", required: false, desc: "A key from <code>options.menu_modules</code>; the card takes that section's colour" },
+            { name: "autopilot_maker_card[user_roles]", in: "body", type: "array", required: false, desc: "Keys from <code>options.user_roles</code>; empty means everyone" },
+            { name: "autopilot_maker_card[component_ids]", in: "body", type: "array", required: false, desc: "IDs from <code>options.components</code>; empty means any organisation" },
+            { name: "autopilot_maker_card[icon_image]", in: "body", type: "file", required: false, desc: "<code>multipart/form-data</code> only: a PNG, JPEG, WebP or SVG of 1 MB at most, shown instead of <code>icon</code>" },
+            { name: "autopilot_maker_card[remove_icon_image]", in: "body", type: "boolean", required: false, desc: "<code>true</code> removes the uploaded icon image" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Maker Card. Only the settings given change; a blank one is cleared" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No Maker Card with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+        </div>
+      </section>
+
       <!-- API keys -->
       <section class="section" id="api-keys">
         <div class="section-eyebrow">Integrations</div>
@@ -6755,18 +6919,68 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Capabilities -->
+      <section class="section" id="capabilities">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Capabilities</h2>
+        <div class="section-desc">
+          <p>A capability names one piece of Makerble functionality once (such as Contacts, Events or Area of work) and links everything about it: its <code>pages</code> (where people create, manage and view it), its Intro (<code>intro_key</code>), its promotional and monochrome icons, its menu-apps (with the main one), Features, Feature Tours and Feature Launches, the announcements of those launches, its own social posts, its <code>user_guide_articles</code> (each in a category such as <code>create</code> or <code>manage</code>), its <code>deep_links</code> (each with its <code>url</code>), its visual assets (an AppCards image and GIF, four AppCards Vimeo videos, <code>app_usage_animations</code> and titled Vimeo <code>videos</code>), the Create menu button it overrides (<code>create_menu_item_id</code>, with <code>create_menu_headline</code>, <code>create_menu_description</code> and <code>create_menu_imagery</code>), and the <code>llm_tools</code>, <code>api_endpoints</code> and <code>mcp_tools</code> that work with it.</p>
+          <p><code>has</code> and <code>missing</code> say which completeness checks a capability passes: <code>intro</code>, <code>tour</code>, <code>user_guide</code>, <code>deep_links</code>, <code>appcards</code>, <code>api</code> and <code>mcp</code>. This is Site Overview › Platform Content › Capabilities. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/capabilities", "List capabilities", true, [
+            { name: "search", type: "string", required: false, desc: "Only capabilities whose name contains this text, ignoring case" },
+            { name: "missing", type: "string", required: false, desc: "Only capabilities failing this check: <code>intro</code>, <code>tour</code>, <code>user_guide</code>, <code>deep_links</code>, <code>appcards</code>, <code>api</code> or <code>mcp</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated capabilities, each with everything linked to it" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+          ${endpointCard("GET", "/capabilities/{id}", "Get a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The capability, with its icons' addresses once there are any" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+          ${endpointCard("POST", "/capabilities", "Create a capability", true, [], [
+            { code: "201", cls: "response-2xx", desc: "Capability created" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. a name already taken, an Intro already linked to another capability, or an LLM tool, API endpoint or deep link that doesn't exist" }
+          ], "Body: <code>name</code> (required, unique), <code>intro_key</code>, <code>main_menu_app_id</code> (one of its menu-apps), <code>promotional_icon</code> and <code>monochrome_icon</code> (SVG, PNG or WebP up to 500 KB: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>pages</code> (each <code>kind</code> <code>create</code>, <code>manage</code> or <code>view</code>, <code>path</code> and <code>note</code>), <code>menu_app_ids</code>, <code>feature_ids</code>, <code>feature_tour_ids</code>, <code>feature_launch_ids</code>, <code>user_guide_articles</code> (each <code>category</code>, <code>title</code> and https <code>url</code>), <code>deep_links</code> (each <code>category</code> and a <code>name</code> from List Deep Links), <code>llm_tools</code>, <code>api_endpoints</code> (each \"VERB /api/v2/path\"), <code>mcp_tools</code>, <code>appcards_image</code> (PNG, JPG, WebP or SVG up to 5 MB) and <code>appcards_gif</code> (a GIF up to 15 MB), sent like the icons, <code>appcards_zero_loop_colour_url</code>, <code>appcards_zero_loop_white_url</code>, <code>appcards_looping_colour_url</code> and <code>appcards_looping_white_url</code> (Vimeo links), <code>app_usage_animations</code> (existing CSS animation names, e.g. <code>checklists_journey</code>), <code>videos</code> (each <code>title</code> and Vimeo <code>vimeo_url</code>), <code>create_menu_item_id</code> (a Create menu item, e.g. <code>contact</code>; one capability per item), <code>create_menu_headline</code>, <code>create_menu_description</code> and <code>create_menu_imagery</code> (<code>appcards:&lt;video&gt;</code>, <code>animation:&lt;name&gt;</code> or <code>video:&lt;id&gt;</code>, from what the capability has; null shows its Intro).")}
+          ${endpointCard("PATCH", "/capabilities/{id}", "Update a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Capability updated" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed" }
+          ], "Only the fields sent change. A list of ids or names replaces the whole list; send <code>[]</code> to clear it. In <code>pages</code>, <code>user_guide_articles</code>, <code>deep_links</code> and <code>videos</code>, a row without <code>id</code> is added, a row with <code>id</code> is changed and <code>{id, _destroy: true}</code> removes it; rows not sent are kept. <code>remove_promotional_icon</code>, <code>remove_monochrome_icon</code>, <code>remove_appcards_image</code> and <code>remove_appcards_gif</code> take a file away.")}
+          ${endpointCard("DELETE", "/capabilities/{id}", "Delete a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted, with its pages, user guide articles, deep links and its own social posts" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ], "The menu-apps, Features, Feature Tours, Feature Launches and Intro it links to are kept.")}
+        </div>
+      </section>
+
       <!-- Social Posts -->
       <section class="section" id="social-posts">
         <div class="section-eyebrow">Integrations</div>
         <h2 class="section-title">Social Posts</h2>
         <div class="section-desc">
-          <p>A social post is a feature launch's post for Makerble's own LinkedIn company page, Instagram or X: at most one per <code>channel</code> (<code>linkedin</code>, <code>instagram</code> or <code>x</code>) for each launch. Social posts are only ever about Makerble's feature launches, never an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
+          <p>A social post is a post for Makerble's own LinkedIn company page, Instagram or X, about one of Makerble's feature launches (at most one per <code>channel</code>, <code>linkedin</code>, <code>instagram</code> or <code>x</code>, for each launch) or a capability (any number, with media <code>image</code> or <code>none</code>). Social posts are never about an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
           <p><strong>Channel rules</strong>, checked on every save: X allows 280 characters, counting a link as 23 (as X does). Instagram is for Major feature launches only, needs media and allows 2,200 characters. A caption's link isn't clickable, so an Instagram post with a link must say the settings' <code>instagram_link_wording</code> ("link in bio" to start with). LinkedIn allows 3,000 characters and an image or GIF, not a video.</p>
           <p>A new post's <code>planned_at</code> defaults to 10:00 UK time on the start date of the launch's first announcement, and its <code>link_url</code> to the blog post for a Major launch, otherwise the launch's deep link. A post must have a <code>planned_at</code> before it can be approved, and changing an approved post sends it back to draft. With <code>publish_mode</code> <code>once_approved</code> (the default) only approved posts are published; <code>automatically</code> publishes drafts too. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/social_posts", "List social posts", true, [
             { name: "feature_launch_id", type: "integer", required: false, desc: "Only this feature launch's posts" },
+            { name: "capability_id", type: "integer", required: false, desc: "Only the posts about this capability itself" },
             { name: "channel", type: "string", required: false, desc: "<code>linkedin</code>, <code>instagram</code> or <code>x</code>" },
             { name: "status", type: "string", required: false, desc: "<code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>" },
             { name: "week", type: "string", required: false, desc: "Only posts planned in the week (Monday to Sunday) holding this date, e.g. 2026-12-07" },
@@ -6789,7 +7003,7 @@ function buildDocsPage() {
             { code: "201", cls: "response-2xx", desc: "Social post created as a draft" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. the launch already has a post for that channel, the copy is too long for the channel, or an Instagram post has no media" }
-          ], "Body: <code>feature_launch_id</code> (required), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
+          ], "Body: <code>feature_launch_id</code> or <code>capability_id</code> (one of them, not both), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
           ${endpointCard("PATCH", "/social_posts/{id}", "Update a social post", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
           ], [

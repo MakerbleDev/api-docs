@@ -213,8 +213,10 @@ tags:
     description: One record per Makerble feature holding its launch content, used by announcements and the feature launch emails; written by Makerble staff
   - name: Weekly Email
     description: The weekly email of feature announcements, prepared and approved by Makerble staff
+  - name: Capabilities
+    description: One record per piece of Makerble functionality, linking its pages, Intro, icons, tours, launches, user guide articles, deep links and platform tools; written by Makerble staff
   - name: Social Posts
-    description: A feature launch's posts for Makerble's own LinkedIn company page, Instagram and X, reviewed and approved by Makerble staff
+    description: Posts about a feature launch or a capability for Makerble's own LinkedIn company page, Instagram and X, reviewed and approved by Makerble staff
   - name: Feature Tours
     description: Short tours introducing one feature to people who already use Makerble, offered from a page's Intro or an announcement; written by Makerble staff
   - name: Staff Unavailability
@@ -448,6 +450,20 @@ tags:
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
       Access at Admin level change them; every change is kept as a version.
+  - name: Autopilot Welcome Messages
+    description: |
+      The headline and byline at the top of the Autopilot New Chat page. Makerble staff with System Access
+      at Marketing or Admin level change them; every change is kept as a version.
+  - name: Autopilot Example Prompts
+    description: |
+      The suggested questions on the Autopilot New Chat page and in an empty Autopilot chat window, and who
+      each is shown to. Makerble staff with System Access at Marketing or Admin level change them; every
+      change is kept as a version.
+  - name: Autopilot Maker Cards
+    description: |
+      The cards for each maker (such as SurveyMaker) on the Autopilot New Chat page: their colour, icon,
+      description, the message they send, and who each is shown to. Makerble staff with System Access at
+      Marketing or Admin level change them; every change is kept as a version.
   - name: API keys
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
@@ -2522,19 +2538,202 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
+  /capabilities:
+    get:
+      tags: [Capabilities]
+      summary: List capabilities
+      description: |
+        Lists capabilities. A capability names one piece of Makerble functionality once (such as "Contacts" or
+        "Events") and links everything about it:
+        - its pages (where people create, manage and view it);
+        - its Intro, promotional and monochrome icons;
+        - its menu-apps (one flagged as main), Features, Feature Tours and Feature Launches, and through those
+          launches its announcements;
+        - its social posts, user guide articles (grouped by category) and deep links;
+        - its visual assets: AppCards image, GIF and videos, App Usage animations and Videos;
+        - the Create menu item whose button it overrides, with the headline, description and imagery;
+        - the LLM tools, API v2 endpoints and MCP tools that work with it.
+
+        `has` and `missing` say which of the completeness checks a capability passes: intro, tour, user_guide,
+        deep_links, appcards (its AppCards image), api and mcp. Send `missing` to list only the capabilities missing one, and `search` to find them by
+        name. This is Site Overview › Platform Content › Capabilities. System Access users (Makerble staff) only.
+        Anyone else gets 403.
+      operationId: listCapabilities
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+        - name: search
+          in: query
+          required: false
+          description: Only capabilities whose name contains this text, ignoring case.
+          schema:
+            type: string
+        - name: missing
+          in: query
+          required: false
+          description: Only capabilities that fail this completeness check.
+          schema:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
+      responses:
+        "200":
+          description: Paginated capabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCapabilities'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Capabilities]
+      summary: Create a capability
+      description: |
+        Creates a capability, as Site Overview › Capabilities does. Only `name` is required, and it must be unique.
+        Each link is given by the id named on its field. System Access users only.
+      operationId: createCapability
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+            example:
+              name: Contacts
+              intro_key: contacts
+              pages:
+                - kind: manage
+                  path: /beneficiaries
+                - kind: create
+                  path: /beneficiaries?new=1
+                  note: The New contact popup
+              feature_launch_ids: [12]
+              user_guide_articles:
+                - category: create
+                  title: Add a contact
+                  url: https://makerble.atlassian.net/wiki/spaces/MCPD/pages/1/Add+a+contact
+              deep_links:
+                - category: create
+                  name: create_contact
+              api_endpoints: [GET /api/v2/beneficiaries, POST /api/v2/beneficiaries]
+              mcp_tools: [makerble_list_contacts, makerble_create_contact]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+      responses:
+        "201":
+          description: The created capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /capabilities/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Capabilities]
+      summary: Get a capability
+      description: One capability, with everything linked to it. System Access users only.
+      operationId: getCapability
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Capabilities]
+      summary: Update a capability
+      description: |
+        Changes only the fields sent. A list of ids or names (`menu_app_ids`, `mcp_tools` and the like) replaces the
+        whole list when sent; send an empty list to clear it. `pages`, `user_guide_articles` and `deep_links` add the
+        rows sent without an `id`, change those sent with one, and remove those sent with `_destroy: true`; rows not
+        sent are kept. An icon sent replaces the saved one, and `remove_promotional_icon` or `remove_monochrome_icon`
+        takes one away. System Access users only.
+      operationId: updateCapability
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+            example:
+              menu_app_ids: [3, 8]
+              main_menu_app_id: 3
+              deep_links:
+                - id: 41
+                  _destroy: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+      responses:
+        "200":
+          description: The updated capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Capabilities]
+      summary: Delete a capability
+      description: |
+        Deletes the capability, with its pages, user guide articles, deep links and its own social posts. The menu-apps,
+        Features, Feature Tours, Feature Launches and Intro it links to are kept. System Access users only.
+      operationId: deleteCapability
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /social_posts:
     get:
       tags: [Social Posts]
       summary: List social posts
       description: |
-        Lists social posts: a feature launch's posts for Makerble's own LinkedIn company page, Instagram and X, at most
-        one per channel for each launch. They are only ever about Makerble's feature launches, never an organisation's
-        data. Each has its copy (`body`), media, link, planned date and time, and a status: draft, approved, scheduled,
+        Lists social posts for Makerble's own LinkedIn company page, Instagram and X. Each is about one of Makerble's
+        feature launches (at most one per channel for each launch) or a capability, never an organisation's data.
+        Each has its copy (`body`), media, link, planned date and time, and a status: draft, approved, scheduled,
         published or failed. Posts are listed by planned time, those without one last.
 
-        Narrow the list with `feature_launch_id`, `channel`, `status` or `week` (any date in the week; weeks start on
-        Monday), as Site Overview › Social posts shows them. System Access users (Makerble staff) only. Anyone else
-        gets 403.
+        Narrow the list with `feature_launch_id`, `capability_id`, `channel`, `status` or `week` (any date in the
+        week; weeks start on Monday), as Site Overview › Social posts shows them. System Access users (Makerble
+        staff) only. Anyone else gets 403.
       operationId: listSocialPosts
       security: [{tokenAuth: []}]
       parameters:
@@ -2545,6 +2744,12 @@ paths:
           in: query
           required: false
           description: Only the posts for this feature launch.
+          schema:
+            type: integer
+        - name: capability_id
+          in: query
+          required: false
+          description: Only the posts about this Capability itself, not those of its feature launches.
           schema:
             type: integer
         - name: channel
@@ -21740,6 +21945,11 @@ paths:
       description: |
         The Formula Trackers of an Organisation (Charity). Visible to the Organisation's editors and
         reporters, and to managers (editors) of its Projects.
+
+        Send `metric_type` and `metric_id` to list only the Formula Trackers whose formula uses that
+        metric, or a filtered version of it: what a metric's About page shows under "Formula Trackers
+        this metric is in". Use it before changing or archiving a metric. A metric the Organisation's
+        formulas can't use answers 404.
       operationId: listFormulaTrackers
       security: [{tokenAuth: []}]
       parameters:
@@ -21749,6 +21959,22 @@ paths:
           schema:
             type: integer
           description: The Organisation (Charity) ID
+        - name: metric_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Change, Indicator, CohortTracker, WorkflowTracker, FilteredMetric, FormulaTracker]
+          description: |
+            With metric_id, the kind of metric a formula uses: Change (Activity or Engagement tracker),
+            Indicator (Achievement or Numerical tracker), CohortTracker, WorkflowTracker, FilteredMetric
+            (a filtered version) or FormulaTracker.
+        - name: metric_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: With metric_type, the metric's ID. Lists only the Formula Trackers that use it.
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -26014,6 +26240,424 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /autopilot_welcome_messages:
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: List the Autopilot welcome messages
+      description: |
+        The headline and byline pairs at the top of the Autopilot New Chat page, in `position` order. Each
+        person sees one of the messages that are on (`active`), and it stays the same for them all day.
+        `{time_of_day}` in either line shows as "this morning", "this afternoon" or "this evening" in the
+        reader's own time. This is Site Overview › AI Agents › Autopilot welcome messages. Only Makerble
+        staff with System Access at Marketing or Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotWelcomeMessages
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of welcome messages, in position order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotWelcomeMessages'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Welcome Messages]
+      summary: Add an Autopilot welcome message
+      description: |
+        Adds a headline and byline for the Autopilot New Chat page. `{time_of_day}` is the only token either
+        line may use. The change is kept as a version, attributed to you.
+      operationId: createAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                headline: What would you like to get done {time_of_day}?
+                byline: Tell me what you're working on and let's make some progress.
+                position: 5
+                active: true
+      responses:
+        "201":
+          description: The welcome message that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_welcome_messages/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: Get an Autopilot welcome message
+      operationId: getAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Welcome Messages]
+      summary: Change an Autopilot welcome message
+      description: |
+        Changes only the settings given. Set `active` to `false` to stop showing it without deleting it, or
+        change `position` to reorder it. The change is kept as a version, attributed to you.
+      operationId: updateAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                active: false
+      responses:
+        "200":
+          description: The changed welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Welcome Messages]
+      summary: Delete an Autopilot welcome message
+      description: The New Chat page stops showing it straight away. Its history is kept.
+      operationId: deleteAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /autopilot_example_prompts:
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: List the Autopilot example prompts
+      description: |
+        The suggested questions Autopilot offers on its New Chat page and in an empty chat window, in
+        `position` order. Each person is offered up to three (four in the chat window, mixed with makers) of
+        the prompts that are on (`active`) and aimed at them, the same ones all day. A prompt is aimed at
+        everyone unless it has `user_roles`, when it is shown to anyone with at least one of them in their
+        organisation. With `component_ids`, an organisation that has a contract or order sees it only if one of
+        those components is in its current contracts or its orders. This is Site Overview › AI Agents ›
+        Autopilot example prompts. Only Makerble staff with System Access at Marketing or Admin level, with
+        their own token (otherwise `403`).
+      operationId: listAutopilotExamplePrompts
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of example prompts, in position order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotExamplePrompts'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Example Prompts]
+      summary: Add an Autopilot example prompt
+      description: |
+        Adds a suggested question. `GET /autopilot_example_prompts/options` lists the categories, user roles and
+        components it can be given. The change is kept as a version, attributed to you.
+      operationId: createAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotExamplePromptRequest'
+            example:
+              autopilot_example_prompt:
+                name: Find quiet participants
+                prompt: Which participants haven't attended an event recently?
+                category: find_out
+                user_roles: [event_manager, event_worker]
+                component_ids: [3]
+                position: 4
+                active: true
+      responses:
+        "201":
+          description: The example prompt that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_example_prompts/options:
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: List what an example prompt's settings may hold
+      description: |
+        The categories (Find out, Create, Improve), the user roles (each with its back-end key and its name in
+        Makerble, e.g. `charity_editor`, "Charity Editor (Organisation Admin)") and the components an example
+        prompt can be given. System Access at Marketing or Admin level only.
+      operationId: getAutopilotExamplePromptOptions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The allowed values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePromptOptions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_example_prompts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: Get an Autopilot example prompt
+      operationId: getAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The example prompt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Example Prompts]
+      summary: Change an Autopilot example prompt
+      description: |
+        Changes only the settings given. `user_roles: []` or `component_ids: []` aims it at everyone again. Set
+        `active` to `false` to stop offering it without deleting it, or change `position` to reorder it. The
+        change is kept as a version, attributed to you.
+      operationId: updateAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotExamplePromptRequest'
+            example:
+              autopilot_example_prompt:
+                user_roles: []
+                active: false
+      responses:
+        "200":
+          description: The changed example prompt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Example Prompts]
+      summary: Delete an Autopilot example prompt
+      description: Autopilot stops offering it straight away. Chats started from it are kept.
+      operationId: deleteAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /autopilot_maker_cards:
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: List the Autopilot Maker Cards
+      description: |
+        A card for each maker Autopilot can hand over to, in name order. On the Autopilot New Chat page each
+        person sees the cards for the makers they may use that are aimed at them, four at a time with arrows to
+        page through the rest. A card is aimed at everyone unless it has `user_roles`, when it is shown to anyone
+        with at least one of them in their organisation. With `component_ids`, an organisation that has a
+        contract or order sees it only if one of those components is in its current contracts or its orders.
+        This never changes who may use a maker. `menu_module` colours the card like that section of the Create
+        menu. This is Site Overview › AI Agents › Autopilot maker cards. Only Makerble staff with System Access
+        at Marketing or Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotMakerCards
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of Maker Cards, in name order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotMakerCards'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_maker_cards/options:
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: List what a Maker Card's settings may hold
+      description: |
+        The Create menu sections (each with the colour it gives a card), the user roles (each with its back-end
+        key and its name in Makerble, e.g. `charity_editor`, "Charity Editor (Organisation Admin)") and the
+        components a Maker Card can be given. System Access at Marketing or Admin level only.
+      operationId: getAutopilotMakerCardOptions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The allowed values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCardOptions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_maker_cards/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: Get an Autopilot Maker Card
+      operationId: getAutopilotMakerCard
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The Maker Card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCard'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Maker Cards]
+      summary: Change an Autopilot Maker Card
+      description: |
+        Changes only the settings given; a blank `menu_module`, `icon`, `user_description` or `starter_prompt`
+        clears it. `user_roles: []` or `component_ids: []` aims the card at everyone again. To upload an icon
+        image (PNG, JPEG, WebP or SVG, 1 MB at most) shown instead of the Font Awesome `icon`, send the request
+        as `multipart/form-data` with the file in `autopilot_maker_card[icon_image]`; `remove_icon_image: true`
+        removes it. The maker itself (its name and what Autopilot is told about it) can't be changed here. The
+        change is kept as a version, attributed to you.
+      operationId: updateAutopilotMakerCard
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotMakerCardRequest'
+            example:
+              autopilot_maker_card:
+                menu_module: surveys
+                user_description: Drafts a survey or form for you
+                user_roles: [charity_editor, project_editor]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AutopilotMakerCardRequest'
+      responses:
+        "200":
+          description: The changed Maker Card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCard'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
   /ai_assistant_link:
     get:
       tags: [AI assistants]
@@ -27367,8 +28011,9 @@ components:
       schema:
         type: integer
         default: 10
+        minimum: 1
         maximum: 200
-      description: Records per page (default 10, max 200)
+      description: Records per page, a whole number from 1 (default 10, max 200). A value below 1 or not a whole number returns 422.
     LastSyncDatetime:
       name: last_sync_datetime
       in: query
@@ -29341,16 +29986,482 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/FeatureLaunch'
+    CapabilityPage:
+      type: object
+      description: A path where people create, manage or view the capability
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum: [create, manage, view]
+          description: create (a page, a popup or an option within another flow), manage (the index page) or view.
+        path:
+          type: string
+          example: /beneficiaries
+        note:
+          type: string
+          nullable: true
+          description: What the path is, for example "The New contact popup".
+        position:
+          type: integer
+          nullable: true
+      required: [id, kind, path, note, position]
+    CapabilityUserGuideArticle:
+      type: object
+      description: A Makerble User Guide article about the capability
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+          enum: [create, edit, manage, view, add_to, close_reopen, delete]
+          description: >-
+            How to create, edit, manage, view, add to something, close/deactivate and reopen/reactivate, or delete it.
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        position:
+          type: integer
+          nullable: true
+      required: [id, category, title, url, position]
+    CapabilityDeepLink:
+      type: object
+      description: A deep link that opens one of the capability's pages
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+          enum: [create, manage, view]
+          description: Link to create, link to manage or link to view.
+        name:
+          type: string
+          description: The deep link's name (from GET /deep_links), for example create_contact.
+        url:
+          type: string
+          format: uri
+          description: The deep link itself, which opens the page for whoever follows it.
+        position:
+          type: integer
+          nullable: true
+      required: [id, category, name, url, position]
+    CapabilityVideo:
+      type: object
+      description: A Vimeo video about the capability
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        vimeo_url:
+          type: string
+        position:
+          type: integer
+          nullable: true
+      required: [id, title, vimeo_url, position]
+    CapabilityAssetUpload:
+      description: >-
+        The AppCards image (PNG, JPG, WebP or SVG up to 5 MB) or GIF (up to 15 MB), as a multipart file or as base64
+        data with a filename.
+      oneOf:
+        - type: string
+          format: binary
+        - type: object
+          properties:
+            filename:
+              type: string
+            data:
+              type: string
+              format: byte
+          required: [filename, data]
+    Capability:
+      type: object
+      description: One piece of Makerble functionality and everything linked to it
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          example: Contacts
+        intro_key:
+          type: string
+          nullable: true
+          description: Its Intro (from GET /guidance_panels), or null. Some capabilities have none, such as Area of work.
+        main_menu_app_id:
+          type: integer
+          nullable: true
+          description: The menu-app flagged as main, when it has several.
+        main_menu_app_effective_id:
+          type: integer
+          nullable: true
+          description: Its main menu-app, which is the flagged one or, when it has only one, that one.
+        promotional_icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The multicolour icon used in the Create menu and on the Intro.
+        monochrome_icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The icon used where it appears on a Sub Menu.
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityPage'
+        menu_app_ids:
+          type: array
+          items:
+            type: integer
+        feature_ids:
+          type: array
+          items:
+            type: integer
+          description: The Features that switch it on for an organisation.
+        feature_tour_ids:
+          type: array
+          items:
+            type: integer
+          description: Its Feature Tours (from GET /feature_tours).
+        feature_launch_ids:
+          type: array
+          items:
+            type: integer
+          description: Its Feature Launches (from GET /feature_launches).
+        announcement_ids:
+          type: array
+          items:
+            type: integer
+          description: The announcements of its Feature Launches. They can't be linked directly.
+        social_post_ids:
+          type: array
+          items:
+            type: integer
+          description: The social posts about it (from GET /social_posts?capability_id=). Its launches' posts are not included.
+        user_guide_articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityUserGuideArticle'
+        deep_links:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityDeepLink'
+        llm_tools:
+          type: array
+          items:
+            type: string
+          description: The classes of Makerble's own agent tools that work with it, for example GetBeneficiaryDetails.
+        api_endpoints:
+          type: array
+          items:
+            type: string
+          description: Its API v2 endpoints, each as "VERB /api/v2/path".
+          example: [GET /api/v2/beneficiaries]
+        mcp_tools:
+          type: array
+          items:
+            type: string
+          example: [makerble_list_contacts]
+        appcards_image_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its AppCards static image.
+        appcards_gif_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its AppCards zero loop colour GIF.
+        appcards_zero_loop_colour_url:
+          type: string
+          nullable: true
+          description: Its AppCards zero loop colour video, a Vimeo link.
+        appcards_zero_loop_white_url:
+          type: string
+          nullable: true
+        appcards_looping_colour_url:
+          type: string
+          nullable: true
+        appcards_looping_white_url:
+          type: string
+          nullable: true
+        app_usage_animations:
+          type: array
+          items:
+            type: string
+          description: The CSS animations that show it in use, for example checklists_journey.
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityVideo'
+        create_menu_item_id:
+          type: string
+          nullable: true
+          description: The Create menu item whose button it overrides, for example contact.
+        create_menu_headline:
+          type: string
+          nullable: true
+          description: The button's headline in place of the Create menu's own, or null to keep it.
+        create_menu_description:
+          type: string
+          nullable: true
+          description: The button's description in place of the Create menu's own, or null to keep it.
+        create_menu_imagery:
+          type: string
+          nullable: true
+          description: >-
+            What the Create menu's explainer shows for the button: "appcards:<video>" (zero_loop_colour,
+            zero_loop_white, looping_colour or looping_white), "animation:<name>" or "video:<id>". Null shows its Intro.
+        has:
+          type: array
+          items:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
+          description: The completeness checks it passes.
+        missing:
+          type: array
+          items:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
+          description: The completeness checks it fails.
+        created_by_id:
+          type: integer
+          nullable: true
+        updated_by_id:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, name, intro_key, main_menu_app_id, main_menu_app_effective_id, promotional_icon_url, monochrome_icon_url,
+                 pages, menu_app_ids, feature_ids, feature_tour_ids, feature_launch_ids, announcement_ids, social_post_ids,
+                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, appcards_image_url, appcards_gif_url,
+                 appcards_zero_loop_colour_url, appcards_zero_loop_white_url, appcards_looping_colour_url,
+                 appcards_looping_white_url, app_usage_animations, videos, create_menu_item_id, create_menu_headline,
+                 create_menu_description, create_menu_imagery, has, missing, created_by_id, updated_by_id, created_at,
+                 updated_at]
+    CapabilityIconUpload:
+      description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
+      oneOf:
+        - type: string
+          format: binary
+        - type: object
+          properties:
+            filename:
+              type: string
+            data:
+              type: string
+              format: byte
+          required: [filename, data]
+    CapabilityInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          description: The functionality's name as people see it in Makerble. Must be unique.
+        intro_key:
+          type: string
+          nullable: true
+          description: The key of its Intro (from GET /guidance_panels). One capability per Intro.
+        main_menu_app_id:
+          type: integer
+          nullable: true
+          description: Which of its menu-apps is main. Needed only when it has several.
+        promotional_icon:
+          $ref: '#/components/schemas/CapabilityIconUpload'
+        monochrome_icon:
+          $ref: '#/components/schemas/CapabilityIconUpload'
+        remove_promotional_icon:
+          type: boolean
+        remove_monochrome_icon:
+          type: boolean
+        pages:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              kind:
+                type: string
+                enum: [create, manage, view]
+              path:
+                type: string
+              note:
+                type: string
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        menu_app_ids:
+          type: array
+          items:
+            type: integer
+        feature_ids:
+          type: array
+          items:
+            type: integer
+        feature_tour_ids:
+          type: array
+          items:
+            type: integer
+        feature_launch_ids:
+          type: array
+          items:
+            type: integer
+        user_guide_articles:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              category:
+                type: string
+                enum: [create, edit, manage, view, add_to, close_reopen, delete]
+              title:
+                type: string
+                maxLength: 200
+              url:
+                type: string
+                format: uri
+                description: An https address.
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        deep_links:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true). Each deep link at most once.
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              category:
+                type: string
+                enum: [create, manage, view]
+              name:
+                type: string
+                description: A deep link's name from GET /deep_links.
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        llm_tools:
+          type: array
+          items:
+            type: string
+          description: Class names of tools in Makerble's app/tools, for example GetBeneficiaryDetails.
+        api_endpoints:
+          type: array
+          items:
+            type: string
+          description: API v2 routes that exist, each as "VERB /api/v2/path", for example "GET /api/v2/beneficiaries".
+        mcp_tools:
+          type: array
+          items:
+            type: string
+            pattern: '^makerble_[a-z0-9]+(_[a-z0-9]+)+$'
+        appcards_image:
+          $ref: '#/components/schemas/CapabilityAssetUpload'
+        appcards_gif:
+          $ref: '#/components/schemas/CapabilityAssetUpload'
+        remove_appcards_image:
+          type: boolean
+        remove_appcards_gif:
+          type: boolean
+        appcards_zero_loop_colour_url:
+          type: string
+          nullable: true
+          description: A Vimeo link (https://vimeo.com/<id>, https://vimeo.com/<id>/<hash> or https://player.vimeo.com/video/<id>?h=<hash>).
+        appcards_zero_loop_white_url:
+          type: string
+          nullable: true
+        appcards_looping_colour_url:
+          type: string
+          nullable: true
+        appcards_looping_white_url:
+          type: string
+          nullable: true
+        app_usage_animations:
+          type: array
+          items:
+            type: string
+          description: Names of existing CSS animations, for example checklists_journey.
+        videos:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+                maxLength: 200
+              vimeo_url:
+                type: string
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        create_menu_item_id:
+          type: string
+          nullable: true
+          description: A Create menu item's id, for example contact. One capability per item.
+        create_menu_headline:
+          type: string
+          nullable: true
+          maxLength: 150
+        create_menu_description:
+          type: string
+          nullable: true
+          maxLength: 600
+        create_menu_imagery:
+          type: string
+          nullable: true
+          description: >-
+            One of its own: "appcards:<video>" for an AppCards video it has, "animation:<name>" for one of its
+            app_usage_animations, or "video:<id>" for one of its saved videos.
+    PaginatedCapabilities:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Capability'
     SocialPost:
       type: object
-      description: A feature launch's post for one of Makerble's social channels
+      description: A post for one of Makerble's social channels, about a feature launch or a Capability
       properties:
         id:
           type: integer
         feature_launch_id:
           type: integer
+          nullable: true
+          description: The feature launch it is about, or null when it is about a capability.
         feature_launch_name:
           type: string
+          nullable: true
+        capability_id:
+          type: integer
+          nullable: true
+          description: The Capability it is about, or null when it is about a feature launch.
+        capability_name:
+          type: string
+          nullable: true
         channel:
           type: string
           enum: [linkedin, instagram, x]
@@ -29404,7 +30515,7 @@ components:
         updated_at:
           type: string
           format: date-time
-      required: [id, feature_launch_id, feature_launch_name, channel, body, media, media_alt, media_url, link_url, planned_at, status,
+      required: [id, feature_launch_id, feature_launch_name, capability_id, capability_name, channel, body, media, media_alt, media_url, link_url, planned_at, status,
                  approved_by_id, approved_at, created_by_id, updated_by_id, created_at, updated_at]
     SocialPostInput:
       type: object
@@ -29453,11 +30564,16 @@ components:
           properties:
             feature_launch_id:
               type: integer
-              description: The feature launch (from GET /feature_launches) the post is for.
+              description: The feature launch (from GET /feature_launches) the post is for. Send this or capability_id.
+            capability_id:
+              type: integer
+              description: >-
+                The Capability the post is for, when it isn't about a feature launch. Send this or feature_launch_id.
+                A capability's post can have any number per channel, and its media is an uploaded image or none.
             channel:
               type: string
               enum: [linkedin, instagram, x]
-          required: [feature_launch_id, channel, body]
+          required: [channel, body]
     PaginatedSocialPosts:
       allOf:
         - $ref: '#/components/schemas/PaginationEnvelope'
@@ -41208,6 +42324,335 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/AutopilotNextStep'
+
+    AutopilotWelcomeMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        headline:
+          type: string
+          maxLength: 120
+          example: What would you like to get done {time_of_day}?
+          description: The heading of the New Chat page. `{time_of_day}` shows as "this morning", "this afternoon" or "this evening".
+        byline:
+          type: string
+          nullable: true
+          maxLength: 200
+          example: Tell me what you're working on and let's make some progress.
+          description: The line under the headline
+        position:
+          type: integer
+          example: 2
+          description: The order in Site Overview
+        active:
+          type: boolean
+          example: true
+          description: Whether people can be shown it
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotWelcomeMessageRequest:
+      type: object
+      required: [autopilot_welcome_message]
+      properties:
+        autopilot_welcome_message:
+          type: object
+          properties:
+            headline:
+              type: string
+            byline:
+              type: string
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    PaginatedAutopilotWelcomeMessages:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+
+    AutopilotExamplePrompt:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 7
+        name:
+          type: string
+          maxLength: 80
+          example: Find quiet participants
+          description: What the button says
+        prompt:
+          type: string
+          maxLength: 1000
+          example: Which participants haven't attended an event recently?
+          description: What the button sends to Autopilot
+        context:
+          type: string
+          nullable: true
+          description: Notes for whoever edits the prompt
+        category:
+          type: string
+          nullable: true
+          enum: [find_out, create, improve, null]
+          description: The kind of help it shows off (Find out, Create or Improve)
+        user_roles:
+          type: array
+          items:
+            type: string
+          example: [event_manager, event_worker]
+          description: Keys from `options.user_roles`. Empty means everyone.
+        component_ids:
+          type: array
+          items:
+            type: integer
+          example: [3]
+          description: IDs from `options.components`. Empty means any organisation.
+        position:
+          type: integer
+          example: 4
+        active:
+          type: boolean
+          example: true
+        usage_count:
+          type: integer
+          example: 12
+          description: How many chats have been started from it
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotExamplePromptRequest:
+      type: object
+      required: [autopilot_example_prompt]
+      properties:
+        autopilot_example_prompt:
+          type: object
+          properties:
+            name:
+              type: string
+            prompt:
+              type: string
+            context:
+              type: string
+            category:
+              type: string
+              enum: [find_out, create, improve, '']
+            user_roles:
+              type: array
+              items:
+                type: string
+            component_ids:
+              type: array
+              items:
+                type: integer
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    AutopilotExamplePromptOptions:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        user_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        components:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 3
+              name:
+                type: string
+                example: Events
+
+    AutopilotKeyLabel:
+      type: object
+      properties:
+        key:
+          type: string
+          example: charity_editor
+        label:
+          type: string
+          example: Charity Editor (Organisation Admin)
+
+    PaginatedAutopilotExamplePrompts:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+
+    AutopilotKeyLabel:
+      type: object
+      properties:
+        key:
+          type: string
+          example: charity_editor
+        label:
+          type: string
+          example: Charity Editor (Organisation Admin)
+
+    AutopilotMakerCard:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: SurveyMaker
+          description: The maker's name, shown on the card
+        maker_name:
+          type: string
+          example: SurveyMaker
+        user_description:
+          type: string
+          nullable: true
+          maxLength: 120
+          example: Drafts a survey or form for you
+          description: One sentence under the name
+        icon:
+          type: string
+          nullable: true
+          example: list-alt
+          description: A Font Awesome 4 icon name without the fa- prefix
+        icon_image_url:
+          type: string
+          nullable: true
+          description: An uploaded icon shown instead of `icon`
+        starter_prompt:
+          type: string
+          nullable: true
+          example: Help me make a survey
+          description: What the card sends to Autopilot (the maker's name when empty)
+        menu_module:
+          type: string
+          nullable: true
+          example: surveys
+          description: A key from `options.menu_modules`; the card takes that Create menu section's colour
+        menu_tint:
+          type: string
+          nullable: true
+          example: '#d3f0e3'
+          description: The card's background colour
+        user_roles:
+          type: array
+          items:
+            type: string
+          example: [charity_editor]
+          description: Keys from `options.user_roles`. Empty means everyone.
+        component_ids:
+          type: array
+          items:
+            type: integer
+          example: [3]
+          description: IDs from `options.components`. Empty means any organisation.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotMakerCardRequest:
+      type: object
+      required: [autopilot_maker_card]
+      properties:
+        autopilot_maker_card:
+          type: object
+          properties:
+            user_description:
+              type: string
+            icon:
+              type: string
+            starter_prompt:
+              type: string
+            menu_module:
+              type: string
+            icon_image:
+              type: string
+              format: binary
+              description: multipart/form-data only
+            remove_icon_image:
+              type: boolean
+            user_roles:
+              type: array
+              items:
+                type: string
+            component_ids:
+              type: array
+              items:
+                type: integer
+
+    AutopilotMakerCardOptions:
+      type: object
+      properties:
+        menu_modules:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                example: surveys
+              label:
+                type: string
+                example: Surveys
+              tint:
+                type: string
+                example: '#d3f0e3'
+        user_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        components:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 3
+              name:
+                type: string
+                example: Events
+
+    PaginatedAutopilotMakerCards:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotMakerCard'
 
     GuidancePanel:
       type: object
