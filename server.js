@@ -3220,6 +3220,15 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "The Survey, or a Project, isn't one you can use; the error names it. Nothing is added" },
             { code: "422", cls: "response-4xx", desc: "No <code>project_ids</code>, or a Project is closed or its Project Category doesn't allow other Surveys. Nothing is added" }
           ], "The same as Add survey to project(s) on a Survey's page. When the Survey has Shared Intervals in a Project's organisation, shared waves are turned on automatically for that Project's survey campaign.")}
+          ${endpointCard("POST", "/surveys/{id}/project_categories", "Add a Survey to Project Templates", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Survey's (Story Category's) id: one you can see in your library" },
+            { name: "project_category_ids", in: "body", type: "array", required: true, desc: "The Project Templates (Project Categories) to add it to, from <code>project_categories</code> in Get the Create Project form. You must be an Admin of each one's organisation" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code> has <code>survey_id</code>, <code>added_project_category_ids</code> and <code>existing_project_category_ids</code> (Project Templates that already had it)" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "The Survey, or a Project Template, isn't one you can use; the error names it. Nothing is changed" },
+            { code: "422", cls: "response-4xx", desc: "No <code>project_category_ids</code>" }
+          ], "The same as adding a Survey on a Project Template's settings page: every Project made from it gets the Survey, now and in future. More than 50 Projects get it within a few minutes.")}
           ${endpointCard("PATCH", "/surveys/{id}", "Change a Survey", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
             { name: "name", in: "body", type: "string", required: false, desc: "A new name; one your organisation already uses for another Survey is 422" },

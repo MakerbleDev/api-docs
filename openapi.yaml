@@ -17975,6 +17975,86 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /surveys/{id}/project_categories:
+    post:
+      tags: [Library, Story Categories]
+      summary: Add a Survey to Project Templates
+      operationId: addSurveyToProjectTemplates
+      description: |
+        Adds a Survey (Story Category) to Project Templates (Project Categories), as adding a Survey
+        on a Project Template's settings page does. Every Project made from each Project Template gets
+        the Survey: the Projects it already covers now, and new Projects made from it later. Use this
+        rather than Add a Survey to Projects when a Survey is always meant for a particular type of project.
+
+        - The Survey must be one you can see in your library: your organisation's own, or the
+          public library. Otherwise `404`.
+        - You must be an Admin of each Project Template's organisation. Otherwise `404`, naming the
+          Project Template.
+        - Get Project Template ids from `project_categories` in Get the Create Project form.
+
+        Every Project Template is checked first, so if one is refused none is changed. A Project
+        Template that already has the Survey is listed in `existing_project_category_ids`, and its
+        Projects still get the Survey. When the Project Templates cover more than 50 Projects, those
+        Projects get the Survey within a few minutes rather than at once.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The Survey's (Story Category's) id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_category_ids]
+              properties:
+                project_category_ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: integer
+                  description: The Project Templates (Project Categories) to add it to
+            example:
+              project_category_ids: [57, 58]
+      responses:
+        "200":
+          description: The Survey is on every Project Template given
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      survey_id:
+                        type: integer
+                      added_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates the Survey was added to now
+                      existing_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates that already had it
+              example:
+                data:
+                  survey_id: 812
+                  added_project_category_ids: [57]
+                  existing_project_category_ids: [58]
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /surveys/{id}:
     patch:
       tags: [Library, Story Categories]
