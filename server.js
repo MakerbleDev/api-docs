@@ -996,6 +996,7 @@ function buildDocsPage() {
         <div class="nav-section-label">Site content</div>
         <a href="#guidance-panels" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Guidance Panels</a>
         <a href="#autopilot-next-steps" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Next Steps</a>
+        <a href="#autopilot-welcome-messages" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Welcome Messages</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Integrations</div>
@@ -5959,6 +5960,57 @@ function buildDocsPage() {
             { code: "204", cls: "response-2xx", desc: "Deleted; Autopilot stops offering it straight away" },
             { code: "403", cls: "response-4xx", desc: "Not System Access at Admin level" },
             { code: "404", cls: "response-4xx", desc: "No next step with that ID" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Welcome Messages (CP-9537) -->
+      <section class="section" id="autopilot-welcome-messages">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Welcome Messages</h2>
+        <div class="section-desc">
+          <p>The headline and byline at the top of the Autopilot New Chat page, for example <strong>What would you like to get done?</strong> over <strong>Ask a question, create something new, or get more from your work on Makerble.</strong> Each person sees one of the messages that are on (<code>active</code>), and it stays the same for them all day; with none on, everyone sees that default. Each has <code>headline</code> (up to 120 characters), <code>byline</code> (up to 200, optional), <code>position</code> (the order in Site Overview) and <code>active</code>. <code>{time_of_day}</code> in either line shows as "this morning", "this afternoon" or "this evening" in the reader's own time; it is the only token allowed.</p>
+          <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot welcome messages, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_welcome_messages", "List the Autopilot welcome messages", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of welcome messages, in position order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_welcome_messages/{id}", "Get an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The welcome message" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" }
+          ])}
+          ${endpointCard("POST", "/autopilot_welcome_messages", "Add an Autopilot welcome message", true, [
+            { name: "autopilot_welcome_message[headline]", in: "body", type: "string", required: true, desc: "Up to 120 characters, e.g. <code>What would you like to get done {time_of_day}?</code>" },
+            { name: "autopilot_welcome_message[byline]", in: "body", type: "string", required: false, desc: "Up to 200 characters" },
+            { name: "autopilot_welcome_message[position]", in: "body", type: "integer", required: false, desc: "The order in Site Overview" },
+            { name: "autopilot_welcome_message[active]", in: "body", type: "boolean", required: false, desc: "<code>false</code> stops it being shown" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The welcome message that was added" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_welcome_messages/{id}", "Change an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" },
+            { name: "autopilot_welcome_message[...]", in: "body", type: "object", required: false, desc: "Any of the settings above; only those given change" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed welcome message" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("DELETE", "/autopilot_welcome_messages/{id}", "Delete an Autopilot welcome message", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The welcome message's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted; the New Chat page stops showing it straight away" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" }
           ])}
         </div>
       </section>
