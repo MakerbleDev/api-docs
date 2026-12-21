@@ -452,6 +452,11 @@ tags:
     description: |
       The headline and byline at the top of the Autopilot New Chat page. Makerble staff with System Access
       at Marketing or Admin level change them; every change is kept as a version.
+  - name: Autopilot Example Prompts
+    description: |
+      The suggested questions on the Autopilot New Chat page and in an empty Autopilot chat window, and who
+      each is shown to. Makerble staff with System Access at Marketing or Admin level change them; every
+      change is kept as a version.
   - name: API keys
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
@@ -26131,6 +26136,170 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /autopilot_example_prompts:
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: List the Autopilot example prompts
+      description: |
+        The suggested questions Autopilot offers on its New Chat page and in an empty chat window, in
+        `position` order. Each person is offered up to three (four in the chat window, mixed with makers) of
+        the prompts that are on (`active`) and aimed at them, the same ones all day. A prompt is aimed at
+        everyone unless it has `user_roles`, when it is shown to anyone with at least one of them in their
+        organisation. With `component_ids`, an organisation that has a contract or order sees it only if one of
+        those components is in its current contracts or its orders. This is Site Overview › AI Agents ›
+        Autopilot example prompts. Only Makerble staff with System Access at Marketing or Admin level, with
+        their own token (otherwise `403`).
+      operationId: listAutopilotExamplePrompts
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of example prompts, in position order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotExamplePrompts'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Example Prompts]
+      summary: Add an Autopilot example prompt
+      description: |
+        Adds a suggested question. `GET /autopilot_example_prompts/options` lists the categories, user roles and
+        components it can be given. The change is kept as a version, attributed to you.
+      operationId: createAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotExamplePromptRequest'
+            example:
+              autopilot_example_prompt:
+                name: Find quiet participants
+                prompt: Which participants haven't attended an event recently?
+                category: find_out
+                user_roles: [event_manager, event_worker]
+                component_ids: [3]
+                position: 4
+                active: true
+      responses:
+        "201":
+          description: The example prompt that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_example_prompts/options:
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: List what an example prompt's settings may hold
+      description: |
+        The categories (Find out, Create, Improve), the user roles (each with its back-end key and its name in
+        Makerble, e.g. `charity_editor`, "Charity Editor (Organisation Admin)") and the components an example
+        prompt can be given. System Access at Marketing or Admin level only.
+      operationId: getAutopilotExamplePromptOptions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The allowed values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePromptOptions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_example_prompts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Example Prompts]
+      summary: Get an Autopilot example prompt
+      operationId: getAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The example prompt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Example Prompts]
+      summary: Change an Autopilot example prompt
+      description: |
+        Changes only the settings given. `user_roles: []` or `component_ids: []` aims it at everyone again. Set
+        `active` to `false` to stop offering it without deleting it, or change `position` to reorder it. The
+        change is kept as a version, attributed to you.
+      operationId: updateAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotExamplePromptRequest'
+            example:
+              autopilot_example_prompt:
+                user_roles: []
+                active: false
+      responses:
+        "200":
+          description: The changed example prompt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Example Prompts]
+      summary: Delete an Autopilot example prompt
+      description: Autopilot stops offering it straight away. Chats started from it are kept.
+      operationId: deleteAutopilotExamplePrompt
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /ai_assistant_link:
     get:
       tags: [AI assistants]
@@ -41334,6 +41503,132 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/AutopilotWelcomeMessage'
+
+    AutopilotExamplePrompt:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 7
+        name:
+          type: string
+          maxLength: 80
+          example: Find quiet participants
+          description: What the button says
+        prompt:
+          type: string
+          maxLength: 1000
+          example: Which participants haven't attended an event recently?
+          description: What the button sends to Autopilot
+        context:
+          type: string
+          nullable: true
+          description: Notes for whoever edits the prompt
+        category:
+          type: string
+          nullable: true
+          enum: [find_out, create, improve, null]
+          description: The kind of help it shows off (Find out, Create or Improve)
+        user_roles:
+          type: array
+          items:
+            type: string
+          example: [event_manager, event_worker]
+          description: Keys from `options.user_roles`. Empty means everyone.
+        component_ids:
+          type: array
+          items:
+            type: integer
+          example: [3]
+          description: IDs from `options.components`. Empty means any organisation.
+        position:
+          type: integer
+          example: 4
+        active:
+          type: boolean
+          example: true
+        usage_count:
+          type: integer
+          example: 12
+          description: How many chats have been started from it
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotExamplePromptRequest:
+      type: object
+      required: [autopilot_example_prompt]
+      properties:
+        autopilot_example_prompt:
+          type: object
+          properties:
+            name:
+              type: string
+            prompt:
+              type: string
+            context:
+              type: string
+            category:
+              type: string
+              enum: [find_out, create, improve, '']
+            user_roles:
+              type: array
+              items:
+                type: string
+            component_ids:
+              type: array
+              items:
+                type: integer
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    AutopilotExamplePromptOptions:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        user_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        components:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 3
+              name:
+                type: string
+                example: Events
+
+    AutopilotKeyLabel:
+      type: object
+      properties:
+        key:
+          type: string
+          example: charity_editor
+        label:
+          type: string
+          example: Charity Editor (Organisation Admin)
+
+    PaginatedAutopilotExamplePrompts:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotExamplePrompt'
 
     GuidancePanel:
       type: object

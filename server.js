@@ -997,6 +997,7 @@ function buildDocsPage() {
         <a href="#guidance-panels" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Guidance Panels</a>
         <a href="#autopilot-next-steps" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Next Steps</a>
         <a href="#autopilot-welcome-messages" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Welcome Messages</a>
+        <a href="#autopilot-example-prompts" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Example Prompts</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Integrations</div>
@@ -6028,6 +6029,66 @@ function buildDocsPage() {
             { code: "204", cls: "response-2xx", desc: "Deleted; the New Chat page stops showing it straight away" },
             { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
             { code: "404", cls: "response-4xx", desc: "No welcome message with that ID" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Example Prompts (CP-9537) -->
+      <section class="section" id="autopilot-example-prompts">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Example Prompts</h2>
+        <div class="section-desc">
+          <p>The suggested questions Autopilot offers as buttons on its New Chat page and in an empty chat window, for example <strong>Find quiet participants</strong>, which sends <strong>Which participants haven't attended an event recently?</strong> Each person is offered up to three (four in the chat window) of the prompts that are on (<code>active</code>) and aimed at them, the same ones all day. Each has <code>name</code> (the button, up to 80 characters), <code>prompt</code> (what it sends, up to 1000), <code>context</code> (notes for whoever edits it), <code>category</code> (<code>find_out</code>, <code>create</code> or <code>improve</code>, optional), <code>user_roles</code>, <code>component_ids</code>, <code>position</code>, <code>active</code> and <code>usage_count</code> (how many chats have been started from it).</p>
+          <p><strong>Who sees a prompt:</strong> with no <code>user_roles</code> it is aimed at everyone; with some, at anyone who holds at least one of them in their organisation. With <code>component_ids</code>, an organisation that has a contract or order sees it only if one of those components is in its current contracts or its orders. <code>GET /autopilot_example_prompts/options</code> lists the categories, the user roles (each with its key and its name in Makerble) and the components.</p>
+          <p><strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot example prompts, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_example_prompts", "List the Autopilot example prompts", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of example prompts, in position order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_example_prompts/options", "List what an example prompt's settings may hold", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>categories</code> and <code>user_roles</code> (each a <code>key</code> and <code>label</code>), and <code>components</code> (each an <code>id</code> and <code>name</code>)" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" }
+          ])}
+          ${endpointCard("GET", "/autopilot_example_prompts/{id}", "Get an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The example prompt" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" }
+          ])}
+          ${endpointCard("POST", "/autopilot_example_prompts", "Add an Autopilot example prompt", true, [
+            { name: "autopilot_example_prompt[name]", in: "body", type: "string", required: true, desc: "The button, up to 80 characters, e.g. <code>Find quiet participants</code>" },
+            { name: "autopilot_example_prompt[prompt]", in: "body", type: "string", required: true, desc: "What the button sends to Autopilot, up to 1000 characters" },
+            { name: "autopilot_example_prompt[context]", in: "body", type: "string", required: false, desc: "Notes for whoever edits the prompt" },
+            { name: "autopilot_example_prompt[category]", in: "body", type: "string", required: false, desc: "<code>find_out</code>, <code>create</code> or <code>improve</code>; empty for none" },
+            { name: "autopilot_example_prompt[user_roles]", in: "body", type: "array", required: false, desc: "Keys from <code>options.user_roles</code>; empty means everyone" },
+            { name: "autopilot_example_prompt[component_ids]", in: "body", type: "array", required: false, desc: "IDs from <code>options.components</code>; empty means any organisation" },
+            { name: "autopilot_example_prompt[position]", in: "body", type: "integer", required: false, desc: "The order in Site Overview" },
+            { name: "autopilot_example_prompt[active]", in: "body", type: "boolean", required: false, desc: "<code>false</code> stops it being offered" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The example prompt that was added" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_example_prompts/{id}", "Change an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" },
+            { name: "autopilot_example_prompt[...]", in: "body", type: "object", required: false, desc: "Any of the settings above; only those given change. <code>user_roles: []</code> or <code>component_ids: []</code> aims it at everyone again" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed example prompt" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
+          ])}
+          ${endpointCard("DELETE", "/autopilot_example_prompts/{id}", "Delete an Autopilot example prompt", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The example prompt's ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted; Autopilot stops offering it straight away. Chats started from it are kept" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" }
           ])}
         </div>
       </section>
