@@ -2508,10 +2508,12 @@ paths:
         - its menu-apps (one flagged as main), Features, Feature Tours and Feature Launches, and through those
           launches its announcements;
         - its social posts, user guide articles (grouped by category) and deep links;
+        - its visual assets: AppCards image, GIF and videos, App Usage animations and Videos;
+        - the Create menu item whose button it overrides, with the headline, description and imagery;
         - the LLM tools, API v2 endpoints and MCP tools that work with it.
 
         `has` and `missing` say which of the completeness checks a capability passes: intro, tour, user_guide,
-        deep_links, api and mcp. Send `missing` to list only the capabilities missing one, and `search` to find them by
+        deep_links, appcards (its AppCards image), api and mcp. Send `missing` to list only the capabilities missing one, and `search` to find them by
         name. This is Site Overview › Platform Content › Capabilities. System Access users (Makerble staff) only.
         Anyone else gets 403.
       operationId: listCapabilities
@@ -2532,7 +2534,7 @@ paths:
           description: Only capabilities that fail this completeness check.
           schema:
             type: string
-            enum: [intro, tour, user_guide, deep_links, api, mcp]
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
       responses:
         "200":
           description: Paginated capabilities
@@ -29954,6 +29956,35 @@ components:
           type: integer
           nullable: true
       required: [id, category, name, url, position]
+    CapabilityVideo:
+      type: object
+      description: A Vimeo video about the capability
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        vimeo_url:
+          type: string
+        position:
+          type: integer
+          nullable: true
+      required: [id, title, vimeo_url, position]
+    CapabilityAssetUpload:
+      description: >-
+        The AppCards image (PNG, JPG, WebP or SVG up to 5 MB) or GIF (up to 15 MB), as a multipart file or as base64
+        data with a filename.
+      oneOf:
+        - type: string
+          format: binary
+        - type: object
+          properties:
+            filename:
+              type: string
+            data:
+              type: string
+              format: byte
+          required: [filename, data]
     Capability:
       type: object
       description: One piece of Makerble functionality and everything linked to it
@@ -30042,17 +30073,67 @@ components:
           items:
             type: string
           example: [makerble_list_contacts]
+        appcards_image_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its AppCards static image.
+        appcards_gif_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Its AppCards zero loop colour GIF.
+        appcards_zero_loop_colour_url:
+          type: string
+          nullable: true
+          description: Its AppCards zero loop colour video, a Vimeo link.
+        appcards_zero_loop_white_url:
+          type: string
+          nullable: true
+        appcards_looping_colour_url:
+          type: string
+          nullable: true
+        appcards_looping_white_url:
+          type: string
+          nullable: true
+        app_usage_animations:
+          type: array
+          items:
+            type: string
+          description: The CSS animations that show it in use, for example checklists_journey.
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityVideo'
+        create_menu_item_id:
+          type: string
+          nullable: true
+          description: The Create menu item whose button it overrides, for example contact.
+        create_menu_headline:
+          type: string
+          nullable: true
+          description: The button's headline in place of the Create menu's own, or null to keep it.
+        create_menu_description:
+          type: string
+          nullable: true
+          description: The button's description in place of the Create menu's own, or null to keep it.
+        create_menu_imagery:
+          type: string
+          nullable: true
+          description: >-
+            What the Create menu's explainer shows for the button: "appcards:<video>" (zero_loop_colour,
+            zero_loop_white, looping_colour or looping_white), "animation:<name>" or "video:<id>". Null shows its Intro.
         has:
           type: array
           items:
             type: string
-            enum: [intro, tour, user_guide, deep_links, api, mcp]
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
           description: The completeness checks it passes.
         missing:
           type: array
           items:
             type: string
-            enum: [intro, tour, user_guide, deep_links, api, mcp]
+            enum: [intro, tour, user_guide, deep_links, appcards, api, mcp]
           description: The completeness checks it fails.
         created_by_id:
           type: integer
@@ -30068,8 +30149,11 @@ components:
           format: date-time
       required: [id, name, intro_key, main_menu_app_id, main_menu_app_effective_id, promotional_icon_url, monochrome_icon_url,
                  pages, menu_app_ids, feature_ids, feature_tour_ids, feature_launch_ids, announcement_ids, social_post_ids,
-                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, has, missing, created_by_id,
-                 updated_by_id, created_at, updated_at]
+                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, appcards_image_url, appcards_gif_url,
+                 appcards_zero_loop_colour_url, appcards_zero_loop_white_url, appcards_looping_colour_url,
+                 appcards_looping_white_url, app_usage_animations, videos, create_menu_item_id, create_menu_headline,
+                 create_menu_description, create_menu_imagery, has, missing, created_by_id, updated_by_id, created_at,
+                 updated_at]
     CapabilityIconUpload:
       description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
       oneOf:
@@ -30196,6 +30280,67 @@ components:
           items:
             type: string
             pattern: '^makerble_[a-z0-9]+(_[a-z0-9]+)+$'
+        appcards_image:
+          $ref: '#/components/schemas/CapabilityAssetUpload'
+        appcards_gif:
+          $ref: '#/components/schemas/CapabilityAssetUpload'
+        remove_appcards_image:
+          type: boolean
+        remove_appcards_gif:
+          type: boolean
+        appcards_zero_loop_colour_url:
+          type: string
+          nullable: true
+          description: A Vimeo link (https://vimeo.com/<id>, https://vimeo.com/<id>/<hash> or https://player.vimeo.com/video/<id>?h=<hash>).
+        appcards_zero_loop_white_url:
+          type: string
+          nullable: true
+        appcards_looping_colour_url:
+          type: string
+          nullable: true
+        appcards_looping_white_url:
+          type: string
+          nullable: true
+        app_usage_animations:
+          type: array
+          items:
+            type: string
+          description: Names of existing CSS animations, for example checklists_journey.
+        videos:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+                maxLength: 200
+              vimeo_url:
+                type: string
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        create_menu_item_id:
+          type: string
+          nullable: true
+          description: A Create menu item's id, for example contact. One capability per item.
+        create_menu_headline:
+          type: string
+          nullable: true
+          maxLength: 150
+        create_menu_description:
+          type: string
+          nullable: true
+          maxLength: 600
+        create_menu_imagery:
+          type: string
+          nullable: true
+          description: >-
+            One of its own: "appcards:<video>" for an AppCards video it has, "animation:<name>" for one of its
+            app_usage_animations, or "video:<id>" for one of its saved videos.
     PaginatedCapabilities:
       allOf:
         - $ref: '#/components/schemas/PaginationEnvelope'
