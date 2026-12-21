@@ -1775,6 +1775,7 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/referral_link_details", "List Signup Pages", true, [
             { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's Signup Pages" },
+            { name: "search", type: "string", required: false, desc: "Only Signup Pages whose name contains this text, in any case, as the search box on Manage Signup Pages finds them" },
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only Signup Pages updated after this" }

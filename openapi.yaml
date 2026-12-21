@@ -11832,6 +11832,15 @@ paths:
           description: Only this Organisation's Signup Pages
           schema:
             type: integer
+        - name: search
+          in: query
+          required: false
+          description: |
+            Only Signup Pages whose name contains this text, in any case, as the search box on
+            **Manage Signup Pages** finds them. `%` and `_` match themselves.
+          schema:
+            type: string
+          example: youth club
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
