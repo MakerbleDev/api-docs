@@ -213,8 +213,10 @@ tags:
     description: One record per Makerble feature holding its launch content, used by announcements and the feature launch emails; written by Makerble staff
   - name: Weekly Email
     description: The weekly email of feature announcements, prepared and approved by Makerble staff
+  - name: Capabilities
+    description: One record per piece of Makerble functionality, linking its pages, Intro, icons, tours, launches, user guide articles, deep links and platform tools; written by Makerble staff
   - name: Social Posts
-    description: A feature launch's posts for Makerble's own LinkedIn company page, Instagram and X, reviewed and approved by Makerble staff
+    description: Posts about a feature launch or a capability for Makerble's own LinkedIn company page, Instagram and X, reviewed and approved by Makerble staff
   - name: Feature Tours
     description: Short tours introducing one feature to people who already use Makerble, offered from a page's Intro or an announcement; written by Makerble staff
   - name: Staff Unavailability
@@ -2494,19 +2496,200 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
+  /capabilities:
+    get:
+      tags: [Capabilities]
+      summary: List capabilities
+      description: |
+        Lists capabilities. A capability names one piece of Makerble functionality once (such as "Contacts" or
+        "Events") and links everything about it:
+        - its pages (where people create, manage and view it);
+        - its Intro, promotional and monochrome icons;
+        - its menu-apps (one flagged as main), Features, Feature Tours and Feature Launches, and through those
+          launches its announcements;
+        - its social posts, user guide articles (grouped by category) and deep links;
+        - the LLM tools, API v2 endpoints and MCP tools that work with it.
+
+        `has` and `missing` say which of the completeness checks a capability passes: intro, tour, user_guide,
+        deep_links, api and mcp. Send `missing` to list only the capabilities missing one, and `search` to find them by
+        name. This is Site Overview › Platform Content › Capabilities. System Access users (Makerble staff) only.
+        Anyone else gets 403.
+      operationId: listCapabilities
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+        - name: search
+          in: query
+          required: false
+          description: Only capabilities whose name contains this text, ignoring case.
+          schema:
+            type: string
+        - name: missing
+          in: query
+          required: false
+          description: Only capabilities that fail this completeness check.
+          schema:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, api, mcp]
+      responses:
+        "200":
+          description: Paginated capabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCapabilities'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Capabilities]
+      summary: Create a capability
+      description: |
+        Creates a capability, as Site Overview › Capabilities does. Only `name` is required, and it must be unique.
+        Each link is given by the id named on its field. System Access users only.
+      operationId: createCapability
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+            example:
+              name: Contacts
+              intro_key: contacts
+              pages:
+                - kind: manage
+                  path: /beneficiaries
+                - kind: create
+                  path: /beneficiaries?new=1
+                  note: The New contact popup
+              feature_launch_ids: [12]
+              user_guide_articles:
+                - category: create
+                  title: Add a contact
+                  url: https://makerble.atlassian.net/wiki/spaces/MCPD/pages/1/Add+a+contact
+              deep_links:
+                - category: create
+                  name: create_contact
+              api_endpoints: [GET /api/v2/beneficiaries, POST /api/v2/beneficiaries]
+              mcp_tools: [makerble_list_contacts, makerble_create_contact]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+      responses:
+        "201":
+          description: The created capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /capabilities/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Capabilities]
+      summary: Get a capability
+      description: One capability, with everything linked to it. System Access users only.
+      operationId: getCapability
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Capabilities]
+      summary: Update a capability
+      description: |
+        Changes only the fields sent. A list of ids or names (`menu_app_ids`, `mcp_tools` and the like) replaces the
+        whole list when sent; send an empty list to clear it. `pages`, `user_guide_articles` and `deep_links` add the
+        rows sent without an `id`, change those sent with one, and remove those sent with `_destroy: true`; rows not
+        sent are kept. An icon sent replaces the saved one, and `remove_promotional_icon` or `remove_monochrome_icon`
+        takes one away. System Access users only.
+      operationId: updateCapability
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+            example:
+              menu_app_ids: [3, 8]
+              main_menu_app_id: 3
+              deep_links:
+                - id: 41
+                  _destroy: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CapabilityInput'
+      responses:
+        "200":
+          description: The updated capability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Capabilities]
+      summary: Delete a capability
+      description: |
+        Deletes the capability, with its pages, user guide articles, deep links and its own social posts. The menu-apps,
+        Features, Feature Tours, Feature Launches and Intro it links to are kept. System Access users only.
+      operationId: deleteCapability
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /social_posts:
     get:
       tags: [Social Posts]
       summary: List social posts
       description: |
-        Lists social posts: a feature launch's posts for Makerble's own LinkedIn company page, Instagram and X, at most
-        one per channel for each launch. They are only ever about Makerble's feature launches, never an organisation's
-        data. Each has its copy (`body`), media, link, planned date and time, and a status: draft, approved, scheduled,
+        Lists social posts for Makerble's own LinkedIn company page, Instagram and X. Each is about one of Makerble's
+        feature launches (at most one per channel for each launch) or a capability, never an organisation's data.
+        Each has its copy (`body`), media, link, planned date and time, and a status: draft, approved, scheduled,
         published or failed. Posts are listed by planned time, those without one last.
 
-        Narrow the list with `feature_launch_id`, `channel`, `status` or `week` (any date in the week; weeks start on
-        Monday), as Site Overview › Social posts shows them. System Access users (Makerble staff) only. Anyone else
-        gets 403.
+        Narrow the list with `feature_launch_id`, `capability_id`, `channel`, `status` or `week` (any date in the
+        week; weeks start on Monday), as Site Overview › Social posts shows them. System Access users (Makerble
+        staff) only. Anyone else gets 403.
       operationId: listSocialPosts
       security: [{tokenAuth: []}]
       parameters:
@@ -2517,6 +2700,12 @@ paths:
           in: query
           required: false
           description: Only the posts for this feature launch.
+          schema:
+            type: integer
+        - name: capability_id
+          in: query
+          required: false
+          description: Only the posts about this Capability itself, not those of its feature launches.
           schema:
             type: integer
         - name: channel
@@ -29703,16 +29892,339 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/FeatureLaunch'
+    CapabilityPage:
+      type: object
+      description: A path where people create, manage or view the capability
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum: [create, manage, view]
+          description: create (a page, a popup or an option within another flow), manage (the index page) or view.
+        path:
+          type: string
+          example: /beneficiaries
+        note:
+          type: string
+          nullable: true
+          description: What the path is, for example "The New contact popup".
+        position:
+          type: integer
+          nullable: true
+      required: [id, kind, path, note, position]
+    CapabilityUserGuideArticle:
+      type: object
+      description: A Makerble User Guide article about the capability
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+          enum: [create, edit, manage, view, add_to, close_reopen, delete]
+          description: >-
+            How to create, edit, manage, view, add to something, close/deactivate and reopen/reactivate, or delete it.
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        position:
+          type: integer
+          nullable: true
+      required: [id, category, title, url, position]
+    CapabilityDeepLink:
+      type: object
+      description: A deep link that opens one of the capability's pages
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+          enum: [create, manage, view]
+          description: Link to create, link to manage or link to view.
+        name:
+          type: string
+          description: The deep link's name (from GET /deep_links), for example create_contact.
+        url:
+          type: string
+          format: uri
+          description: The deep link itself, which opens the page for whoever follows it.
+        position:
+          type: integer
+          nullable: true
+      required: [id, category, name, url, position]
+    Capability:
+      type: object
+      description: One piece of Makerble functionality and everything linked to it
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          example: Contacts
+        intro_key:
+          type: string
+          nullable: true
+          description: Its Intro (from GET /guidance_panels), or null. Some capabilities have none, such as Area of work.
+        main_menu_app_id:
+          type: integer
+          nullable: true
+          description: The menu-app flagged as main, when it has several.
+        main_menu_app_effective_id:
+          type: integer
+          nullable: true
+          description: Its main menu-app, which is the flagged one or, when it has only one, that one.
+        promotional_icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The multicolour icon used in the Create menu and on the Intro.
+        monochrome_icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The icon used where it appears on a Sub Menu.
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityPage'
+        menu_app_ids:
+          type: array
+          items:
+            type: integer
+        feature_ids:
+          type: array
+          items:
+            type: integer
+          description: The Features that switch it on for an organisation.
+        feature_tour_ids:
+          type: array
+          items:
+            type: integer
+          description: Its Feature Tours (from GET /feature_tours).
+        feature_launch_ids:
+          type: array
+          items:
+            type: integer
+          description: Its Feature Launches (from GET /feature_launches).
+        announcement_ids:
+          type: array
+          items:
+            type: integer
+          description: The announcements of its Feature Launches. They can't be linked directly.
+        social_post_ids:
+          type: array
+          items:
+            type: integer
+          description: The social posts about it (from GET /social_posts?capability_id=). Its launches' posts are not included.
+        user_guide_articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityUserGuideArticle'
+        deep_links:
+          type: array
+          items:
+            $ref: '#/components/schemas/CapabilityDeepLink'
+        llm_tools:
+          type: array
+          items:
+            type: string
+          description: The classes of Makerble's own agent tools that work with it, for example GetBeneficiaryDetails.
+        api_endpoints:
+          type: array
+          items:
+            type: string
+          description: Its API v2 endpoints, each as "VERB /api/v2/path".
+          example: [GET /api/v2/beneficiaries]
+        mcp_tools:
+          type: array
+          items:
+            type: string
+          example: [makerble_list_contacts]
+        has:
+          type: array
+          items:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, api, mcp]
+          description: The completeness checks it passes.
+        missing:
+          type: array
+          items:
+            type: string
+            enum: [intro, tour, user_guide, deep_links, api, mcp]
+          description: The completeness checks it fails.
+        created_by_id:
+          type: integer
+          nullable: true
+        updated_by_id:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, name, intro_key, main_menu_app_id, main_menu_app_effective_id, promotional_icon_url, monochrome_icon_url,
+                 pages, menu_app_ids, feature_ids, feature_tour_ids, feature_launch_ids, announcement_ids, social_post_ids,
+                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, has, missing, created_by_id,
+                 updated_by_id, created_at, updated_at]
+    CapabilityIconUpload:
+      description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
+      oneOf:
+        - type: string
+          format: binary
+        - type: object
+          properties:
+            filename:
+              type: string
+            data:
+              type: string
+              format: byte
+          required: [filename, data]
+    CapabilityInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          description: The functionality's name as people see it in Makerble. Must be unique.
+        intro_key:
+          type: string
+          nullable: true
+          description: The key of its Intro (from GET /guidance_panels). One capability per Intro.
+        main_menu_app_id:
+          type: integer
+          nullable: true
+          description: Which of its menu-apps is main. Needed only when it has several.
+        promotional_icon:
+          $ref: '#/components/schemas/CapabilityIconUpload'
+        monochrome_icon:
+          $ref: '#/components/schemas/CapabilityIconUpload'
+        remove_promotional_icon:
+          type: boolean
+        remove_monochrome_icon:
+          type: boolean
+        pages:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              kind:
+                type: string
+                enum: [create, manage, view]
+              path:
+                type: string
+              note:
+                type: string
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        menu_app_ids:
+          type: array
+          items:
+            type: integer
+        feature_ids:
+          type: array
+          items:
+            type: integer
+        feature_tour_ids:
+          type: array
+          items:
+            type: integer
+        feature_launch_ids:
+          type: array
+          items:
+            type: integer
+        user_guide_articles:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true).
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              category:
+                type: string
+                enum: [create, edit, manage, view, add_to, close_reopen, delete]
+              title:
+                type: string
+                maxLength: 200
+              url:
+                type: string
+                format: uri
+                description: An https address.
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        deep_links:
+          type: array
+          description: Rows to add (no id), change (with id) or remove (id with _destroy true). Each deep link at most once.
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              category:
+                type: string
+                enum: [create, manage, view]
+              name:
+                type: string
+                description: A deep link's name from GET /deep_links.
+              position:
+                type: integer
+              _destroy:
+                type: boolean
+        llm_tools:
+          type: array
+          items:
+            type: string
+          description: Class names of tools in Makerble's app/tools, for example GetBeneficiaryDetails.
+        api_endpoints:
+          type: array
+          items:
+            type: string
+          description: API v2 routes that exist, each as "VERB /api/v2/path", for example "GET /api/v2/beneficiaries".
+        mcp_tools:
+          type: array
+          items:
+            type: string
+            pattern: '^makerble_[a-z0-9]+(_[a-z0-9]+)+$'
+    PaginatedCapabilities:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Capability'
     SocialPost:
       type: object
-      description: A feature launch's post for one of Makerble's social channels
+      description: A post for one of Makerble's social channels, about a feature launch or a Capability
       properties:
         id:
           type: integer
         feature_launch_id:
           type: integer
+          nullable: true
+          description: The feature launch it is about, or null when it is about a capability.
         feature_launch_name:
           type: string
+          nullable: true
+        capability_id:
+          type: integer
+          nullable: true
+          description: The Capability it is about, or null when it is about a feature launch.
+        capability_name:
+          type: string
+          nullable: true
         channel:
           type: string
           enum: [linkedin, instagram, x]
@@ -29766,7 +30278,7 @@ components:
         updated_at:
           type: string
           format: date-time
-      required: [id, feature_launch_id, feature_launch_name, channel, body, media, media_alt, media_url, link_url, planned_at, status,
+      required: [id, feature_launch_id, feature_launch_name, capability_id, capability_name, channel, body, media, media_alt, media_url, link_url, planned_at, status,
                  approved_by_id, approved_at, created_by_id, updated_by_id, created_at, updated_at]
     SocialPostInput:
       type: object
@@ -29815,11 +30327,16 @@ components:
           properties:
             feature_launch_id:
               type: integer
-              description: The feature launch (from GET /feature_launches) the post is for.
+              description: The feature launch (from GET /feature_launches) the post is for. Send this or capability_id.
+            capability_id:
+              type: integer
+              description: >-
+                The Capability the post is for, when it isn't about a feature launch. Send this or feature_launch_id.
+                A capability's post can have any number per channel, and its media is an uploaded image or none.
             channel:
               type: string
               enum: [linkedin, instagram, x]
-          required: [feature_launch_id, channel, body]
+          required: [channel, body]
     PaginatedSocialPosts:
       allOf:
         - $ref: '#/components/schemas/PaginationEnvelope'
