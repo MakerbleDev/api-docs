@@ -448,6 +448,10 @@ tags:
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
       Access at Admin level change them; every change is kept as a version.
+  - name: Autopilot Welcome Messages
+    description: |
+      The headline and byline at the top of the Autopilot New Chat page. Makerble staff with System Access
+      at Marketing or Admin level change them; every change is kept as a version.
   - name: API keys
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
@@ -25993,6 +25997,140 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /autopilot_welcome_messages:
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: List the Autopilot welcome messages
+      description: |
+        The headline and byline pairs at the top of the Autopilot New Chat page, in `position` order. Each
+        person sees one of the messages that are on (`active`), and it stays the same for them all day.
+        `{time_of_day}` in either line shows as "this morning", "this afternoon" or "this evening" in the
+        reader's own time. This is Site Overview › AI Agents › Autopilot welcome messages. Only Makerble
+        staff with System Access at Marketing or Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotWelcomeMessages
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of welcome messages, in position order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotWelcomeMessages'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Welcome Messages]
+      summary: Add an Autopilot welcome message
+      description: |
+        Adds a headline and byline for the Autopilot New Chat page. `{time_of_day}` is the only token either
+        line may use. The change is kept as a version, attributed to you.
+      operationId: createAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                headline: What would you like to get done {time_of_day}?
+                byline: Tell me what you're working on and let's make some progress.
+                position: 5
+                active: true
+      responses:
+        "201":
+          description: The welcome message that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_welcome_messages/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: Get an Autopilot welcome message
+      operationId: getAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Welcome Messages]
+      summary: Change an Autopilot welcome message
+      description: |
+        Changes only the settings given. Set `active` to `false` to stop showing it without deleting it, or
+        change `position` to reorder it. The change is kept as a version, attributed to you.
+      operationId: updateAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                active: false
+      responses:
+        "200":
+          description: The changed welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Welcome Messages]
+      summary: Delete an Autopilot welcome message
+      description: The New Chat page stops showing it straight away. Its history is kept.
+      operationId: deleteAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /ai_assistant_link:
     get:
       tags: [AI assistants]
@@ -41138,6 +41276,64 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/AutopilotNextStep'
+
+    AutopilotWelcomeMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        headline:
+          type: string
+          maxLength: 120
+          example: What would you like to get done {time_of_day}?
+          description: The heading of the New Chat page. `{time_of_day}` shows as "this morning", "this afternoon" or "this evening".
+        byline:
+          type: string
+          nullable: true
+          maxLength: 200
+          example: Tell me what you're working on and let's make some progress.
+          description: The line under the headline
+        position:
+          type: integer
+          example: 2
+          description: The order in Site Overview
+        active:
+          type: boolean
+          example: true
+          description: Whether people can be shown it
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotWelcomeMessageRequest:
+      type: object
+      required: [autopilot_welcome_message]
+      properties:
+        autopilot_welcome_message:
+          type: object
+          properties:
+            headline:
+              type: string
+            byline:
+              type: string
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    PaginatedAutopilotWelcomeMessages:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
 
     GuidancePanel:
       type: object
