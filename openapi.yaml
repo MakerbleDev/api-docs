@@ -448,6 +448,10 @@ tags:
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
       Access at Admin level change them; every change is kept as a version.
+  - name: Autopilot Welcome Messages
+    description: |
+      The headline and byline at the top of the Autopilot New Chat page. Makerble staff with System Access
+      at Marketing or Admin level change them; every change is kept as a version.
   - name: Autopilot Example Prompts
     description: |
       The suggested questions on the Autopilot New Chat page and in an empty Autopilot chat window, and who
@@ -1422,7 +1426,8 @@ paths:
       description: |
         Lists the announcements in the signed-in user's Wishlist › What's new: Makerble's own "What's
         new in Makerble" announcements that have gone live (live now, or ended) for an audience the
-        user is in, newest first. Scheduled ones still to start are listed too, by their start date,
+        user is in, most recently written first (by when Makerble created the announcement, not its
+        start date). Scheduled ones still to start are listed too, in the same order,
         when the popup would show them to the user (its audience or roles, and its behaviour rules),
         so they can be read early; reading one early means the popup skips it on its day. An
         Organisation's, Workspace's or Team's own announcements are not listed. Each says whether the user has seen it, in the popup or by opening it in What's new,
@@ -11837,6 +11842,15 @@ paths:
           description: Only this Organisation's Signup Pages
           schema:
             type: integer
+        - name: search
+          in: query
+          required: false
+          description: |
+            Only Signup Pages whose name contains this text, in any case, as the search box on
+            **Manage Signup Pages** finds them. `%` and `_` match themselves.
+          schema:
+            type: string
+          example: youth club
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -17980,6 +17994,86 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /surveys/{id}/project_categories:
+    post:
+      tags: [Library, Story Categories]
+      summary: Add a Survey to Project Templates
+      operationId: addSurveyToProjectTemplates
+      description: |
+        Adds a Survey (Story Category) to Project Templates (Project Categories), as adding a Survey
+        on a Project Template's settings page does. Every Project made from each Project Template gets
+        the Survey: the Projects it already covers now, and new Projects made from it later. Use this
+        rather than Add a Survey to Projects when a Survey is always meant for a particular type of project.
+
+        - The Survey must be one you can see in your library: your organisation's own, or the
+          public library. Otherwise `404`.
+        - You must be an Admin of each Project Template's organisation. Otherwise `404`, naming the
+          Project Template.
+        - Get Project Template ids from `project_categories` in Get the Create Project form.
+
+        Every Project Template is checked first, so if one is refused none is changed. A Project
+        Template that already has the Survey is listed in `existing_project_category_ids`, and its
+        Projects still get the Survey. When the Project Templates cover more than 50 Projects, those
+        Projects get the Survey within a few minutes rather than at once.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The Survey's (Story Category's) id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_category_ids]
+              properties:
+                project_category_ids:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: integer
+                  description: The Project Templates (Project Categories) to add it to
+            example:
+              project_category_ids: [57, 58]
+      responses:
+        "200":
+          description: The Survey is on every Project Template given
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      survey_id:
+                        type: integer
+                      added_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates the Survey was added to now
+                      existing_project_category_ids:
+                        type: array
+                        items:
+                          type: integer
+                        description: Project Templates that already had it
+              example:
+                data:
+                  survey_id: 812
+                  added_project_category_ids: [57]
+                  existing_project_category_ids: [58]
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /surveys/{id}:
     patch:
       tags: [Library, Story Categories]
@@ -21613,6 +21707,11 @@ paths:
       description: |
         The Formula Trackers of an Organisation (Charity). Visible to the Organisation's editors and
         reporters, and to managers (editors) of its Projects.
+
+        Send `metric_type` and `metric_id` to list only the Formula Trackers whose formula uses that
+        metric, or a filtered version of it: what a metric's About page shows under "Formula Trackers
+        this metric is in". Use it before changing or archiving a metric. A metric the Organisation's
+        formulas can't use answers 404.
       operationId: listFormulaTrackers
       security: [{tokenAuth: []}]
       parameters:
@@ -21622,6 +21721,22 @@ paths:
           schema:
             type: integer
           description: The Organisation (Charity) ID
+        - name: metric_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Change, Indicator, CohortTracker, WorkflowTracker, FilteredMetric, FormulaTracker]
+          description: |
+            With metric_id, the kind of metric a formula uses: Change (Activity or Engagement tracker),
+            Indicator (Achievement or Numerical tracker), CohortTracker, WorkflowTracker, FilteredMetric
+            (a filtered version) or FormulaTracker.
+        - name: metric_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: With metric_type, the metric's ID. Lists only the Formula Trackers that use it.
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -22092,6 +22207,14 @@ paths:
             add this flag automatically" column on Manage Flags counts them. A Flag of another Organisation
             finds nothing.
           example: 12
+        - name: story_category_id
+          in: query
+          schema:
+            type: integer
+          description: |
+            Only the Contact Automations whose Send Survey to Contacts or Send 360° Survey action sends this
+            Survey (Story Category). With project_id, this is the list a Survey Campaign's Automations tab shows.
+          example: 34
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -25879,6 +26002,140 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /autopilot_welcome_messages:
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: List the Autopilot welcome messages
+      description: |
+        The headline and byline pairs at the top of the Autopilot New Chat page, in `position` order. Each
+        person sees one of the messages that are on (`active`), and it stays the same for them all day.
+        `{time_of_day}` in either line shows as "this morning", "this afternoon" or "this evening" in the
+        reader's own time. This is Site Overview › AI Agents › Autopilot welcome messages. Only Makerble
+        staff with System Access at Marketing or Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotWelcomeMessages
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of welcome messages, in position order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotWelcomeMessages'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+    post:
+      tags: [Autopilot Welcome Messages]
+      summary: Add an Autopilot welcome message
+      description: |
+        Adds a headline and byline for the Autopilot New Chat page. `{time_of_day}` is the only token either
+        line may use. The change is kept as a version, attributed to you.
+      operationId: createAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                headline: What would you like to get done {time_of_day}?
+                byline: Tell me what you're working on and let's make some progress.
+                position: 5
+                active: true
+      responses:
+        "201":
+          description: The welcome message that was added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /autopilot_welcome_messages/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Welcome Messages]
+      summary: Get an Autopilot welcome message
+      operationId: getAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Welcome Messages]
+      summary: Change an Autopilot welcome message
+      description: |
+        Changes only the settings given. Set `active` to `false` to stop showing it without deleting it, or
+        change `position` to reorder it. The change is kept as a version, attributed to you.
+      operationId: updateAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotWelcomeMessageRequest'
+            example:
+              autopilot_welcome_message:
+                active: false
+      responses:
+        "200":
+          description: The changed welcome message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    delete:
+      tags: [Autopilot Welcome Messages]
+      summary: Delete an Autopilot welcome message
+      description: The New Chat page stops showing it straight away. Its history is kept.
+      operationId: deleteAutopilotWelcomeMessage
+      security: [{tokenAuth: []}]
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /autopilot_example_prompts:
     get:
       tags: [Autopilot Example Prompts]
@@ -29496,6 +29753,10 @@ components:
         auto_prompt:
           type: boolean
           description: Whether the tour is offered once, the first time someone opens its page
+        launch_url:
+          type: string
+          format: uri
+          description: A link that starts the tour, while it is live, for whoever opens it, from its first stop. Use it in a user guide article, an email, an announcement or a chat. Someone signed out signs in first
         created_at:
           type: string
           format: date-time
@@ -41185,6 +41446,64 @@ components:
               items:
                 $ref: '#/components/schemas/AutopilotNextStep'
 
+    AutopilotWelcomeMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        headline:
+          type: string
+          maxLength: 120
+          example: What would you like to get done {time_of_day}?
+          description: The heading of the New Chat page. `{time_of_day}` shows as "this morning", "this afternoon" or "this evening".
+        byline:
+          type: string
+          nullable: true
+          maxLength: 200
+          example: Tell me what you're working on and let's make some progress.
+          description: The line under the headline
+        position:
+          type: integer
+          example: 2
+          description: The order in Site Overview
+        active:
+          type: boolean
+          example: true
+          description: Whether people can be shown it
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotWelcomeMessageRequest:
+      type: object
+      required: [autopilot_welcome_message]
+      properties:
+        autopilot_welcome_message:
+          type: object
+          properties:
+            headline:
+              type: string
+            byline:
+              type: string
+            position:
+              type: integer
+            active:
+              type: boolean
+
+    PaginatedAutopilotWelcomeMessages:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotWelcomeMessage'
+
     AutopilotExamplePrompt:
       type: object
       properties:
@@ -41360,6 +41679,11 @@ components:
           type: string
           enum: [vimeo, storyboard, animation, image, none]
           description: What the panel shows beside its text now. A Vimeo link wins over a storyboard, and a storyboard over the fallback visual
+        icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The Intro's uploaded icon, shown beside the eyebrow in place of the coloured square. Null when there is none
         updated_at:
           type: string
           format: date-time
@@ -41445,6 +41769,9 @@ components:
             feature_tour_id:
               type: integer
               nullable: true
+            remove_icon:
+              type: boolean
+              description: True takes the Intro's icon away. An icon is uploaded as multipart form data (the icon field)
               description: |
                 The feature tour this Intro offers with "Take the tour"; null for none. Any other tour whose
                 `page_key` was this Intro is unlinked, and `notices` names it.
