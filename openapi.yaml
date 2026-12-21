@@ -231,6 +231,8 @@ tags:
     description: '"What''s new in Makerble" popups, written and scheduled by Makerble staff in Site Overview'
   - name: Wishlist
     description: The gift icon's Wishlist - your feature requests and feedback, and what Makerble is building next (Coming soon)
+  - name: Helpdesk
+    description: Raise a ticket with the Makerble support team, as Autopilot's Raise a ticket does
   - name: Saved Filters
     description: Saved Filters for Contacts, Events and Cases, and adding one to a project's toolbar as a shortcut
   - name: Toolkits
@@ -1513,6 +1515,50 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
+  /helpdesk_tickets:
+    post:
+      tags: [Helpdesk]
+      summary: Raise a Helpdesk ticket
+      description: |
+        Raises a ticket with the Makerble support team (the Helpdesk), as Autopilot's Raise a ticket and
+        Send to support do. It is raised on your behalf, so it appears under your name and you get the
+        Helpdesk's emails about it; if you have never used the Help Centre, an account is made for you.
+        `type` is bug (something is broken), technical_support (help using Makerble), feature (something
+        Makerble doesn't do yet) or other. Say what you were doing, what you expected and what happened
+        instead, and what you have tried. Don't include details of the people you support.
+        `charity_id` says which of your organisations it's about. It must be one you belong to; leave it
+        out if you belong to only one. Returns the ticket's number and its page in the Help Centre.
+      operationId: createHelpdeskTicket
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HelpdeskTicketInput'
+            example:
+              type: bug
+              summary: Exporting the Contacts list never finishes
+              what_happened: I pressed Export on the Contacts list. The spinner kept going for ten minutes and no file arrived. I tried again in another browser.
+      responses:
+        "201":
+          description: The ticket you raised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelpdeskTicket'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+        "503":
+          description: The Helpdesk couldn't be reached. Nothing was raised; try again later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Couldn't send this just now."
   /roadmap_items:
     get:
       tags: [Wishlist]
@@ -29644,6 +29690,36 @@ components:
         updated_at:
           type: string
           format: date-time
+    HelpdeskTicketInput:
+      type: object
+      required: [type, summary, what_happened]
+      properties:
+        type:
+          type: string
+          enum: [bug, technical_support, feature, other]
+          description: bug (Report a bug), technical_support (Technical support), feature (Suggest a new feature) or other (Other questions)
+        summary:
+          type: string
+          maxLength: 120
+          description: One line saying what the problem is
+        what_happened:
+          type: string
+          maxLength: 5000
+          description: What you were doing, what you expected, what happened instead and what you have tried
+        charity_id:
+          type: integer
+          description: One of your organisations. Needed only if you belong to more than one.
+    HelpdeskTicket:
+      type: object
+      properties:
+        key:
+          type: string
+          description: The ticket's number in the Helpdesk
+          example: MC-321
+        url:
+          type: string
+          format: uri
+          description: The ticket's page in the Help Centre
     WishInput:
       type: object
       required: [kind, body]
