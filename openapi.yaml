@@ -9824,10 +9824,18 @@ paths:
       tags: [Project Story Categories]
       summary: Change a Survey Campaign's settings
       description: |
-        Turns "Force colleagues to select an interval" on or off, as the Survey Campaign
-        Settings page does. When on and the Survey Campaign has intervals (Waves), every story,
-        survey invitation, shared link and automation for it must name an interval. Requires
-        Project Editor (Project Manager) or Organisation Editor (Organisation Admin) access.
+        Changes one or both of a Survey Campaign's settings. Send at least one of them.
+
+        - `force_interval` turns "Force colleagues to select an interval" on or off, as the Survey
+          Campaign Settings page does. When on and the Survey Campaign has intervals (Waves), every
+          story, survey invitation, shared link and automation for it must name an interval.
+        - `active` deactivates (`false`) or reactivates (`true`) the Survey Campaign, as Deactivate and
+          Reactivate do on its card on Active surveys or a Project's Surveys page. A deactivated Survey
+          Campaign stops collecting responses, shows `is_stopped: true`, and the Progress Board created
+          automatically for that Survey on that Project is archived. Progress Boards built by hand are
+          not changed.
+
+        Requires Project Editor (Project Manager) or Organisation Editor (Organisation Admin) access.
       operationId: updateProjectStoryCategory
       security: [{tokenAuth: []}]
       requestBody:
@@ -9836,10 +9844,21 @@ paths:
           application/json:
             schema:
               type: object
-              required: [force_interval]
+              minProperties: 1
               properties:
-                force_interval: {type: boolean}
-            example: {force_interval: true}
+                force_interval:
+                  type: boolean
+                  description: Force colleagues to select an interval
+                active:
+                  type: boolean
+                  description: false deactivates the Survey Campaign, true reactivates it
+            examples:
+              force_interval:
+                summary: Force an interval
+                value: {force_interval: true}
+              deactivate:
+                summary: Deactivate the Survey Campaign
+                value: {active: false}
       responses:
         "200":
           description: The updated Survey Campaign
