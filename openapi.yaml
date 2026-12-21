@@ -22087,6 +22087,14 @@ paths:
             add this flag automatically" column on Manage Flags counts them. A Flag of another Organisation
             finds nothing.
           example: 12
+        - name: story_category_id
+          in: query
+          schema:
+            type: integer
+          description: |
+            Only the Contact Automations whose Send Survey to Contacts or Send 360° Survey action sends this
+            Survey (Story Category). With project_id, this is the list a Survey Campaign's Automations tab shows.
+          example: 34
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
