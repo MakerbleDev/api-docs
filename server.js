@@ -1015,6 +1015,7 @@ function buildDocsPage() {
         <a href="#helpdesk"        class="nav-link"><span class="nav-method method-POST">POST</span>Helpdesk</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#capabilities" class="nav-link"><span class="nav-method method-POST">POST</span>Capabilities</a>
         <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
         <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
         <a href="#feature-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Feature Tours</a>
@@ -6911,18 +6912,68 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Capabilities -->
+      <section class="section" id="capabilities">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Capabilities</h2>
+        <div class="section-desc">
+          <p>A capability names one piece of Makerble functionality once (such as Contacts, Events or Area of work) and links everything about it: its <code>pages</code> (where people create, manage and view it), its Intro (<code>intro_key</code>), its promotional and monochrome icons, its menu-apps (with the main one), Features, Feature Tours and Feature Launches, the announcements of those launches, its own social posts, its <code>user_guide_articles</code> (each in a category such as <code>create</code> or <code>manage</code>), its <code>deep_links</code> (each with its <code>url</code>), and the <code>llm_tools</code>, <code>api_endpoints</code> and <code>mcp_tools</code> that work with it.</p>
+          <p><code>has</code> and <code>missing</code> say which completeness checks a capability passes: <code>intro</code>, <code>tour</code>, <code>user_guide</code>, <code>deep_links</code>, <code>api</code> and <code>mcp</code>. This is Site Overview › Platform Content › Capabilities. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/capabilities", "List capabilities", true, [
+            { name: "search", type: "string", required: false, desc: "Only capabilities whose name contains this text, ignoring case" },
+            { name: "missing", type: "string", required: false, desc: "Only capabilities failing this check: <code>intro</code>, <code>tour</code>, <code>user_guide</code>, <code>deep_links</code>, <code>api</code> or <code>mcp</code>" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated capabilities, each with everything linked to it" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" }
+          ])}
+          ${endpointCard("GET", "/capabilities/{id}", "Get a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The capability, with its icons' addresses once there are any" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ])}
+          ${endpointCard("POST", "/capabilities", "Create a capability", true, [], [
+            { code: "201", cls: "response-2xx", desc: "Capability created" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. a name already taken, an Intro already linked to another capability, or an LLM tool, API endpoint or deep link that doesn't exist" }
+          ], "Body: <code>name</code> (required, unique), <code>intro_key</code>, <code>main_menu_app_id</code> (one of its menu-apps), <code>promotional_icon</code> and <code>monochrome_icon</code> (SVG, PNG or WebP up to 500 KB: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>pages</code> (each <code>kind</code> <code>create</code>, <code>manage</code> or <code>view</code>, <code>path</code> and <code>note</code>), <code>menu_app_ids</code>, <code>feature_ids</code>, <code>feature_tour_ids</code>, <code>feature_launch_ids</code>, <code>user_guide_articles</code> (each <code>category</code>, <code>title</code> and https <code>url</code>), <code>deep_links</code> (each <code>category</code> and a <code>name</code> from List Deep Links), <code>llm_tools</code>, <code>api_endpoints</code> (each \"VERB /api/v2/path\") and <code>mcp_tools</code>.")}
+          ${endpointCard("PATCH", "/capabilities/{id}", "Update a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Capability updated" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" },
+            { code: "422", cls: "response-4xx", desc: "Validation failed" }
+          ], "Only the fields sent change. A list of ids or names replaces the whole list; send <code>[]</code> to clear it. In <code>pages</code>, <code>user_guide_articles</code> and <code>deep_links</code>, a row without <code>id</code> is added, a row with <code>id</code> is changed and <code>{id, _destroy: true}</code> removes it; rows not sent are kept. <code>remove_promotional_icon</code> and <code>remove_monochrome_icon</code> take an icon away.")}
+          ${endpointCard("DELETE", "/capabilities/{id}", "Delete a capability", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Capability ID" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Deleted, with its pages, user guide articles, deep links and its own social posts" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "404", cls: "response-4xx", desc: "Not found" }
+          ], "The menu-apps, Features, Feature Tours, Feature Launches and Intro it links to are kept.")}
+        </div>
+      </section>
+
       <!-- Social Posts -->
       <section class="section" id="social-posts">
         <div class="section-eyebrow">Integrations</div>
         <h2 class="section-title">Social Posts</h2>
         <div class="section-desc">
-          <p>A social post is a feature launch's post for Makerble's own LinkedIn company page, Instagram or X: at most one per <code>channel</code> (<code>linkedin</code>, <code>instagram</code> or <code>x</code>) for each launch. Social posts are only ever about Makerble's feature launches, never an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
+          <p>A social post is a post for Makerble's own LinkedIn company page, Instagram or X, about one of Makerble's feature launches (at most one per <code>channel</code>, <code>linkedin</code>, <code>instagram</code> or <code>x</code>, for each launch) or a capability (any number, with media <code>image</code> or <code>none</code>). Social posts are never about an organisation's data. Each has its copy (<code>body</code>), <code>media</code> (the launch's <code>still_frame</code>, <code>gif</code> or <code>video</code>, an uploaded <code>image</code>, or <code>none</code>) with <code>media_alt</code> and <code>media_url</code>, a <code>link_url</code>, a <code>planned_at</code> time and a <code>status</code>: <code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>. Makerble staff review them in Site Overview › Social posts.</p>
           <p><strong>Channel rules</strong>, checked on every save: X allows 280 characters, counting a link as 23 (as X does). Instagram is for Major feature launches only, needs media and allows 2,200 characters. A caption's link isn't clickable, so an Instagram post with a link must say the settings' <code>instagram_link_wording</code> ("link in bio" to start with). LinkedIn allows 3,000 characters and an image or GIF, not a video.</p>
           <p>A new post's <code>planned_at</code> defaults to 10:00 UK time on the start date of the launch's first announcement, and its <code>link_url</code> to the blog post for a Major launch, otherwise the launch's deep link. A post must have a <code>planned_at</code> before it can be approved, and changing an approved post sends it back to draft. With <code>publish_mode</code> <code>once_approved</code> (the default) only approved posts are published; <code>automatically</code> publishes drafts too. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/social_posts", "List social posts", true, [
             { name: "feature_launch_id", type: "integer", required: false, desc: "Only this feature launch's posts" },
+            { name: "capability_id", type: "integer", required: false, desc: "Only the posts about this capability itself" },
             { name: "channel", type: "string", required: false, desc: "<code>linkedin</code>, <code>instagram</code> or <code>x</code>" },
             { name: "status", type: "string", required: false, desc: "<code>draft</code>, <code>approved</code>, <code>scheduled</code>, <code>published</code> or <code>failed</code>" },
             { name: "week", type: "string", required: false, desc: "Only posts planned in the week (Monday to Sunday) holding this date, e.g. 2026-12-07" },
@@ -6945,7 +6996,7 @@ function buildDocsPage() {
             { code: "201", cls: "response-2xx", desc: "Social post created as a draft" },
             { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
             { code: "422", cls: "response-4xx", desc: "Validation failed, e.g. the launch already has a post for that channel, the copy is too long for the channel, or an Instagram post has no media" }
-          ], "Body: <code>feature_launch_id</code> (required), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
+          ], "Body: <code>feature_launch_id</code> or <code>capability_id</code> (one of them, not both), <code>channel</code> (required), <code>body</code> (required), <code>media</code>, <code>media_alt</code> (required unless the media is <code>none</code>), <code>image</code> (for <code>image</code>: a file in a <code>multipart/form-data</code> request, or <code>{filename, data}</code> in base64), <code>link_url</code> (https), <code>planned_at</code> (ISO 8601). Send <code>link_url</code> or <code>planned_at</code> as null to leave it empty instead of taking the default.")}
           ${endpointCard("PATCH", "/social_posts/{id}", "Update a social post", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Social post ID" }
           ], [
