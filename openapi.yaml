@@ -448,6 +448,11 @@ tags:
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
       Access at Admin level change them; every change is kept as a version.
+  - name: Autopilot Maker Cards
+    description: |
+      The cards for each maker (such as SurveyMaker) on the Autopilot New Chat page: their colour, icon,
+      description, the message they send, and who each is shown to. Makerble staff with System Access at
+      Marketing or Admin level change them; every change is kept as a version.
   - name: API keys
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
@@ -25874,6 +25879,126 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+  /autopilot_maker_cards:
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: List the Autopilot Maker Cards
+      description: |
+        A card for each maker Autopilot can hand over to, in name order. On the Autopilot New Chat page each
+        person sees the cards for the makers they may use that are aimed at them, four at a time with arrows to
+        page through the rest. A card is aimed at everyone unless it has `user_roles`, when it is shown to anyone
+        with at least one of them in their organisation. With `component_ids`, an organisation that has a
+        contract or order sees it only if one of those components is in its current contracts or its orders.
+        This never changes who may use a maker. `menu_module` colours the card like that section of the Create
+        menu. This is Site Overview › AI Agents › Autopilot maker cards. Only Makerble staff with System Access
+        at Marketing or Admin level, with their own token (otherwise `403`).
+      operationId: listAutopilotMakerCards
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of Maker Cards, in name order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAutopilotMakerCards'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_maker_cards/options:
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: List what a Maker Card's settings may hold
+      description: |
+        The Create menu sections (each with the colour it gives a card), the user roles (each with its back-end
+        key and its name in Makerble, e.g. `charity_editor`, "Charity Editor (Organisation Admin)") and the
+        components a Maker Card can be given. System Access at Marketing or Admin level only.
+      operationId: getAutopilotMakerCardOptions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The allowed values
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCardOptions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+
+  /autopilot_maker_cards/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Autopilot Maker Cards]
+      summary: Get an Autopilot Maker Card
+      operationId: getAutopilotMakerCard
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The Maker Card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCard'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Autopilot Maker Cards]
+      summary: Change an Autopilot Maker Card
+      description: |
+        Changes only the settings given; a blank `menu_module`, `icon`, `user_description` or `starter_prompt`
+        clears it. `user_roles: []` or `component_ids: []` aims the card at everyone again. To upload an icon
+        image (PNG, JPEG, WebP or SVG, 1 MB at most) shown instead of the Font Awesome `icon`, send the request
+        as `multipart/form-data` with the file in `autopilot_maker_card[icon_image]`; `remove_icon_image: true`
+        removes it. The maker itself (its name and what Autopilot is told about it) can't be changed here. The
+        change is kept as a version, attributed to you.
+      operationId: updateAutopilotMakerCard
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutopilotMakerCardRequest'
+            example:
+              autopilot_maker_card:
+                menu_module: surveys
+                user_description: Drafts a survey or form for you
+                user_roles: [charity_editor, project_editor]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AutopilotMakerCardRequest'
+      responses:
+        "200":
+          description: The changed Maker Card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotMakerCard'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
   /ai_assistant_link:
     get:
       tags: [AI assistants]
@@ -41015,6 +41140,151 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/AutopilotNextStep'
+
+    AutopilotKeyLabel:
+      type: object
+      properties:
+        key:
+          type: string
+          example: charity_editor
+        label:
+          type: string
+          example: Charity Editor (Organisation Admin)
+
+    AutopilotMakerCard:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: SurveyMaker
+          description: The maker's name, shown on the card
+        maker_name:
+          type: string
+          example: SurveyMaker
+        user_description:
+          type: string
+          nullable: true
+          maxLength: 120
+          example: Drafts a survey or form for you
+          description: One sentence under the name
+        icon:
+          type: string
+          nullable: true
+          example: list-alt
+          description: A Font Awesome 4 icon name without the fa- prefix
+        icon_image_url:
+          type: string
+          nullable: true
+          description: An uploaded icon shown instead of `icon`
+        starter_prompt:
+          type: string
+          nullable: true
+          example: Help me make a survey
+          description: What the card sends to Autopilot (the maker's name when empty)
+        menu_module:
+          type: string
+          nullable: true
+          example: surveys
+          description: A key from `options.menu_modules`; the card takes that Create menu section's colour
+        menu_tint:
+          type: string
+          nullable: true
+          example: '#d3f0e3'
+          description: The card's background colour
+        user_roles:
+          type: array
+          items:
+            type: string
+          example: [charity_editor]
+          description: Keys from `options.user_roles`. Empty means everyone.
+        component_ids:
+          type: array
+          items:
+            type: integer
+          example: [3]
+          description: IDs from `options.components`. Empty means any organisation.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AutopilotMakerCardRequest:
+      type: object
+      required: [autopilot_maker_card]
+      properties:
+        autopilot_maker_card:
+          type: object
+          properties:
+            user_description:
+              type: string
+            icon:
+              type: string
+            starter_prompt:
+              type: string
+            menu_module:
+              type: string
+            icon_image:
+              type: string
+              format: binary
+              description: multipart/form-data only
+            remove_icon_image:
+              type: boolean
+            user_roles:
+              type: array
+              items:
+                type: string
+            component_ids:
+              type: array
+              items:
+                type: integer
+
+    AutopilotMakerCardOptions:
+      type: object
+      properties:
+        menu_modules:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                example: surveys
+              label:
+                type: string
+                example: Surveys
+              tint:
+                type: string
+                example: '#d3f0e3'
+        user_roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        components:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 3
+              name:
+                type: string
+                example: Events
+
+    PaginatedAutopilotMakerCards:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/AutopilotMakerCard'
 
     GuidancePanel:
       type: object
