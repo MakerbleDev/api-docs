@@ -998,6 +998,7 @@ function buildDocsPage() {
         <a href="#autopilot-next-steps" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Next Steps</a>
         <a href="#autopilot-welcome-messages" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Welcome Messages</a>
         <a href="#autopilot-example-prompts" class="nav-link"><span class="nav-method method-POST">POST</span>Autopilot Example Prompts</a>
+        <a href="#autopilot-maker-cards" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Autopilot Maker Cards</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Integrations</div>
@@ -6089,6 +6090,52 @@ function buildDocsPage() {
             { code: "204", cls: "response-2xx", desc: "Deleted; Autopilot stops offering it straight away. Chats started from it are kept" },
             { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
             { code: "404", cls: "response-4xx", desc: "No example prompt with that ID" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot Maker Cards (CP-9537) -->
+      <section class="section" id="autopilot-maker-cards">
+        <div class="section-eyebrow">Site content</div>
+        <h2 class="section-title">Autopilot Maker Cards</h2>
+        <div class="section-desc">
+          <p>The cards for each maker Autopilot can hand over to (SurveyMaker, SpaceMaker and so on) on its New Chat page, in name order. Each person sees the cards for the makers they may use that are aimed at them, four at a time with arrows to page through the rest. Each card has <code>name</code> and <code>maker_name</code> (the maker, which can't be changed here), <code>user_description</code> (one sentence under the name, up to 120 characters), <code>icon</code> (a Font Awesome 4 icon name without the <code>fa-</code> prefix, e.g. <code>list-alt</code>), <code>icon_image_url</code> (an uploaded icon shown instead of <code>icon</code>), <code>starter_prompt</code> (what the card sends to Autopilot; the maker's name when empty), <code>menu_module</code> and <code>menu_tint</code> (the Create menu section whose colour the card takes, and that colour), <code>user_roles</code> and <code>component_ids</code>.</p>
+          <p><strong>Who sees a card:</strong> with no <code>user_roles</code> it is aimed at everyone; with some, at anyone who holds at least one of them in their organisation. With <code>component_ids</code>, an organisation that has a contract or order sees it only if one of those components is in its current contracts or its orders. A card only hides or shows a suggestion: it never changes who may use a maker. <code>GET /autopilot_maker_cards/options</code> lists the Create menu sections (each with its colour), the user roles (each with its key and its name in Makerble) and the components.</p>
+          <p>There is one card for each maker, so there is no create or delete. <strong>Who can use these endpoints:</strong> only Makerble staff with System Access at Marketing or Admin level, with their own <code>X-User-Email</code> and <code>X-User-Token</code>. Anyone else, an API key and a connected app all get <code>403</code>. The same changes can be made in Site Overview › AI Agents › Autopilot maker cards, and every change is kept as a version.</p>
+          ${endpointCard("GET", "/autopilot_maker_cards", "List the Autopilot Maker Cards", true, [
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Maker Cards, in name order" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level, or called with an API key or connected app" }
+          ])}
+          ${endpointCard("GET", "/autopilot_maker_cards/options", "List what a Maker Card's settings may hold", true, [], [
+            { code: "200", cls: "response-2xx", desc: "<code>menu_modules</code> (each a <code>key</code>, <code>label</code> and <code>tint</code>), <code>user_roles</code> (each a <code>key</code> and <code>label</code>) and <code>components</code> (each an <code>id</code> and <code>name</code>)" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" }
+          ])}
+          ${endpointCard("GET", "/autopilot_maker_cards/{id}", "Get an Autopilot Maker Card", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Maker Card's ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Maker Card" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No Maker Card with that ID" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_maker_cards/{id}", "Change an Autopilot Maker Card", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Maker Card's ID" },
+            { name: "autopilot_maker_card[user_description]", in: "body", type: "string", required: false, desc: "One sentence under the maker's name, up to 120 characters" },
+            { name: "autopilot_maker_card[icon]", in: "body", type: "string", required: false, desc: "A Font Awesome 4 icon name without the <code>fa-</code> prefix" },
+            { name: "autopilot_maker_card[starter_prompt]", in: "body", type: "string", required: false, desc: "What the card sends to Autopilot; empty for the maker's name" },
+            { name: "autopilot_maker_card[menu_module]", in: "body", type: "string", required: false, desc: "A key from <code>options.menu_modules</code>; the card takes that section's colour" },
+            { name: "autopilot_maker_card[user_roles]", in: "body", type: "array", required: false, desc: "Keys from <code>options.user_roles</code>; empty means everyone" },
+            { name: "autopilot_maker_card[component_ids]", in: "body", type: "array", required: false, desc: "IDs from <code>options.components</code>; empty means any organisation" },
+            { name: "autopilot_maker_card[icon_image]", in: "body", type: "file", required: false, desc: "<code>multipart/form-data</code> only: a PNG, JPEG, WebP or SVG of 1 MB at most, shown instead of <code>icon</code>" },
+            { name: "autopilot_maker_card[remove_icon_image]", in: "body", type: "boolean", required: false, desc: "<code>true</code> removes the uploaded icon image" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Maker Card. Only the settings given change; a blank one is cleared" },
+            { code: "403", cls: "response-4xx", desc: "Not System Access at Marketing or Admin level" },
+            { code: "404", cls: "response-4xx", desc: "No Maker Card with that ID" },
+            { code: "422", cls: "response-4xx", desc: "A rule was broken: every message is in <code>errors</code>" }
           ])}
         </div>
       </section>
