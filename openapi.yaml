@@ -1894,8 +1894,12 @@ paths:
 
         - `project_category_ids`: Projects in any of these Project Categories
         - `sub_ratio_ids`: Projects whose answer to a Dropdown question is each of these answers
-        - `custom_field_value_hash`: keyed by Custom Field id. A text field takes the text to find; a number field
-          `{min, max}`; a date or time field `{from, to}`
+        - `custom_field_value_hash`: keyed by Custom Field id, by the field's `data_type`. A text, ward or telephone
+          field takes the text to find; a file field `"true"` (has an attachment) or `"false"` (has none); a number
+          field `{min, max}`; a date or time field `{from, to}`. Either bound of a range may be left out.
+
+        Only the Custom Field types the Projects filter can match are listed, and only Dropdown questions with answers.
+        This returns one organisation's choices, so it is not paged.
 
         `organisation_id` is needed only if you belong to more than one organisation.
       operationId: listProjectFilterFields
