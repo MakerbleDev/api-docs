@@ -29327,6 +29327,10 @@ components:
         auto_prompt:
           type: boolean
           description: Whether the tour is offered once, the first time someone opens its page
+        launch_url:
+          type: string
+          format: uri
+          description: A link that starts the tour, while it is live, for whoever opens it, from its first stop. Use it in a user guide article, an email, an announcement or a chat. Someone signed out signs in first
         created_at:
           type: string
           format: date-time
@@ -41065,6 +41069,11 @@ components:
           type: string
           enum: [vimeo, storyboard, animation, image, none]
           description: What the panel shows beside its text now. A Vimeo link wins over a storyboard, and a storyboard over the fallback visual
+        icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The Intro's uploaded icon, shown beside the eyebrow in place of the coloured square. Null when there is none
         updated_at:
           type: string
           format: date-time
@@ -41150,6 +41159,9 @@ components:
             feature_tour_id:
               type: integer
               nullable: true
+            remove_icon:
+              type: boolean
+              description: True takes the Intro's icon away. An icon is uploaded as multipart form data (the icon field)
               description: |
                 The feature tour this Intro offers with "Take the tour"; null for none. Any other tour whose
                 `page_key` was this Intro is unlinked, and `notices` names it.
