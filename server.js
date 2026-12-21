@@ -1191,13 +1191,13 @@ function buildDocsPage() {
         <div class="section-eyebrow">Reference</div>
         <h2 class="section-title">Pagination</h2>
         <div class="section-desc">
-          <p>All list endpoints support cursor-free offset pagination. The maximum <code>per_page</code> is 200.</p>
+          <p>All list endpoints support cursor-free offset pagination. <code>per_page</code> is a whole number from 1 to 200; any other value returns <code>422</code> with an <code>error</code> message.</p>
         </div>
         <table class="info-table" style="margin-top:20px">
           <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Max</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td>page</td><td>integer</td><td>1</td><td>—</td><td>Page number</td></tr>
-            <tr><td>per_page</td><td>integer</td><td>10</td><td>200</td><td>Records per page</td></tr>
+            <tr><td>per_page</td><td>integer</td><td>10</td><td>200</td><td>Records per page (minimum 1)</td></tr>
             <tr><td>last_sync_datetime</td><td>string</td><td>—</td><td>—</td><td>ISO 8601 datetime — return only records updated after this value. Useful for incremental sync.</td></tr>
           </tbody>
         </table>
