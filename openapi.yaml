@@ -41192,7 +41192,7 @@ components:
             items:
               type: string
           example:
-            survey: [survey_not_on_projects, project_categories_ask_ratio_sets]
+            survey: [survey_not_on_projects, organisation_has_project_templates, project_categories_ask_ratio_sets]
             checklist: []
 
     PaginatedAutopilotNextSteps:
