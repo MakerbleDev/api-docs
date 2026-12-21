@@ -2624,10 +2624,14 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found" }
           ], "Opening a Story this way is recorded in its <strong>Access Log</strong>, the audit trail of who has viewed it, under your name and marked as via the API (or via MCP when the Makerble MCP server sends <code>X-Makerble-Client: makerble-mcp</code>). Views less than 30 minutes apart are counted together. Use <code>GET /stories</code> when you only need to find or scan Stories.")}
           ${endpointCard("POST", "/stories", "Create a Story", true, [], [
-            { code: "200", cls: "response-2xx", desc: "Story created" },
-            { code: "422", cls: "response-4xx", desc: "Validation failed" }
+            { code: "201", cls: "response-2xx", desc: "Story created" },
+            { code: "403", cls: "response-4xx", desc: "You can't add stories to this Project, or a Contact, Survey, activity or Metric isn't from it" },
+            { code: "422", cls: "response-4xx", desc: "story.project_id or story.story_category_id is missing" }
           ], `Creates a Story tagged to zero, one, or multiple Contacts. Required: <code>story.project_id</code>, <code>story.story_category_id</code>, <code>story.story_group: "change_created"</code>, <code>story.story_format: "old"</code>.
-          <br/><br/>Use <code>story_indicator_beneficiaries</code> for indicator responses, <code>story_changes</code> for metric totals, and <code>custom_fields</code> for survey text/date/time fields.
+          <br/><br/><code>beneficiary_ids</code> lists the Contacts the Story is about: several, one, or <code>[]</code> for a Story about no Contact (a project-level update). <code>story.created_at</code> is the Date Happened, <code>YYYY-MM-DD</code>.
+          <br/><br/>Use <code>story_indicator_beneficiaries</code> for indicator responses, and <code>custom_fields</code> for survey text, date, time and number fields.
+          <br/><br/><strong>Manual Headcount</strong> (numbers without naming Contacts): <code>story_changes</code> records how many people took part in an activity, e.g. <code>[{change_id, number: 12}]</code>; <code>story_indicator_anonymous</code> records how many people gave each Metric answer, <code>[{indicator_id, indicator_type, number, sub_ratio_id or value}]</code>.
+          <br/><br/><strong>Files:</strong> send a <code>multipart/form-data</code> request to fill an Attachment field (<code>custom_fields[&lt;id&gt;]</code> = the file) or attach photos to the Story (<code>story[medias_attributes][0][file]</code>).
           <br/><br/>For binary indicators: include <code>binray_indicator_value: "on"</code> if ticked — omit the record entirely if not ticked. Activity Changes cannot be tagged to individual Contacts.`)}
           ${endpointCard("POST", "/draft_stories", "Save an Answer In Progress (draft Story)", true, [], [
             { code: "201", cls: "response-2xx", desc: "Saved. Returns <code>draft_story_id</code>" },

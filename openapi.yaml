@@ -8473,10 +8473,13 @@ paths:
         | `story.story_group` | Always `"change_created"` |
         | `story.story_format` | Always `"old"` |
         | `story.created_at` | Date Happened in `YYYY-MM-DD` |
-        | `story_changes` | Activity/Participation totals — `[{change_id, number}]` |
+        | `beneficiary_ids` | The Contacts the Story is about: several, one, or `[]` for a Story about no Contact (a project-level update) |
+        | `story_changes` | Manual Headcount per activity: how many people took part, e.g. 12 attended — `[{change_id, number}]`. Counts with or without Contacts tagged |
         | `story_change_beneficiaries` | Per-contact Participation records — `[{change_id, beneficiary_id}]` |
         | `story_indicator_beneficiaries` | Per-contact indicator responses (see schema) |
-        | `custom_fields` | `{custom_field_id: value}` for text/date/time fields |
+        | `story_indicator_anonymous` | Manual Headcount per Metric answer: how many people gave it, without naming them — `[{indicator_id, indicator_type, number, sub_ratio_id or value}]` |
+        | `custom_fields` | `{custom_field_id: value}` for text/date/time/number fields. Attachment fields take a file in a `multipart/form-data` request |
+        | `story.medias_attributes` | Photos or files attached to the Story, in a `multipart/form-data` request — `story[medias_attributes][0][file]` |
 
         > For binary indicators: include `binray_indicator_value: "on"` if ticked; omit the record entirely if not.
         > Activity Changes: include in `story_changes` only — cannot be tagged to beneficiaries.
@@ -8485,6 +8488,9 @@ paths:
       requestBody:
         required: true
         content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoryCreateRequest'
           application/json:
             schema:
               $ref: '#/components/schemas/StoryCreateRequest'
@@ -36338,12 +36344,22 @@ components:
             is_public:
               type: boolean
               default: false
+            medias_attributes:
+              type: array
+              description: "Photos or files attached to the Story; send as multipart/form-data"
+              items:
+                type: object
+                properties:
+                  file:
+                    type: string
+                    format: binary
         story_privacy:
           type: string
           enum: [only_charity_colleagues, public, specific_individuals_only]
           default: only_charity_colleagues
         beneficiary_ids:
           type: array
+          description: "Contacts the Story is about; [] for a Story about no Contact"
           items:
             type: integer
         case_ids:
@@ -36352,6 +36368,7 @@ components:
             type: integer
         story_changes:
           type: array
+          description: "Manual Headcount per activity: how many people took part"
           items:
             type: object
             properties:
@@ -36359,6 +36376,29 @@ components:
                 type: integer
               number:
                 type: number
+        story_indicator_anonymous:
+          type: array
+          description: "Manual Headcount per Metric answer, without naming Contacts"
+          items:
+            type: object
+            required: [indicator_id, indicator_type, number]
+            properties:
+              indicator_id:
+                type: integer
+              indicator_type:
+                type: string
+                enum: [scale, binary, value]
+              number:
+                type: integer
+                description: "How many people"
+              sub_ratio_id:
+                type: integer
+                nullable: true
+                description: "Scale only — the answer choice they gave"
+              value:
+                type: number
+                nullable: true
+                description: "Value only — the value they gave"
         story_change_beneficiaries:
           type: array
           items:
@@ -36375,7 +36415,7 @@ components:
         custom_fields:
           type: object
           additionalProperties: true
-          description: "Dictionary of custom_field_id → value"
+          description: "Dictionary of custom_field_id → value. An Attachment field takes a file (multipart/form-data)"
 
     StoryIndicatorBeneficiaryInput:
       type: object
