@@ -15329,6 +15329,139 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
+  /project_categories:
+    get:
+      tags: [Projects]
+      summary: List an organisation's Project Templates
+      operationId: listProjectTemplates
+      description: |
+        The organisation's Project Templates (Project Categories), in name order. A Project Template
+        decides which fields the Create Project form asks for, and applies settings and Surveys to
+        every Project made from it. Any colleague in the organisation can use it; another
+        organisation is a 404. `projects_count` counts the Projects you can see.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 42
+          description: The organisation
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The organisation's Project Templates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: {type: integer}
+                  page_size: {type: integer}
+                  page_count: {type: integer}
+                  total_count: {type: integer}
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectTemplateSummary'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 57
+                    name: Youth clubs
+                    charity_id: 42
+                    projects_count: 14
+                    created_at: "2026-03-02T09:15:00.000Z"
+                    updated_at: "2026-11-20T16:40:00.000Z"
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /project_categories/{id}:
+    get:
+      tags: [Projects]
+      summary: Get a Project Template
+      operationId: getProjectTemplate
+      description: |
+        One Project Template (Project Category), as its profile page shows it: the settings that are
+        on, with the links they give out, and the fields of its form in order. To create a Project,
+        use Get the Create Project form, which gives the parameter that sets each field. A Project
+        Template you can't see is a 404.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 57
+          description: The Project Template
+      responses:
+        "200":
+          description: The Project Template
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProjectTemplate'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /project_categories/{id}/projects:
+    get:
+      tags: [Projects]
+      summary: List the Projects made using a Project Template
+      operationId: listProjectTemplateProjects
+      description: |
+        The Projects made using this Project Template (Project Category), open and closed, in name
+        order. A colleague of the organisation sees all of them. Someone who is only on particular
+        Projects sees those.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 57
+          description: The Project Template
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The Projects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: {type: integer}
+                  page_size: {type: integer}
+                  page_count: {type: integer}
+                  total_count: {type: integer}
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectTemplateProject'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
   /requirement_sets:
     get:
       tags: [Reports]
@@ -18255,7 +18388,7 @@ paths:
           public library. Otherwise `404`.
         - You must be an Admin of each Project Template's organisation. Otherwise `404`, naming the
           Project Template.
-        - Get Project Template ids from `project_categories` in Get the Create Project form.
+        - Get Project Template ids from List an organisation's Project Templates.
 
         Every Project Template is checked first, so if one is refused none is changed. A Project
         Template that already has the Survey is listed in `existing_project_category_ids`, and its
@@ -32158,6 +32291,71 @@ components:
                 type: array
                 items:
                   type: integer
+    ProjectTemplateSummary:
+      type: object
+      properties:
+        id: {type: integer, example: 57}
+        name: {type: string, example: Youth clubs}
+        charity_id: {type: integer, description: The organisation, example: 42}
+        projects_count: {type: integer, description: The Projects made using it that you can see, example: 14}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    ProjectTemplate:
+      allOf:
+        - $ref: '#/components/schemas/ProjectTemplateSummary'
+        - type: object
+          properties:
+            settings:
+              type: array
+              description: Only the settings that are on
+              items:
+                type: object
+                properties:
+                  key: {type: string, example: allow_anyone_to_create_project}
+                  label: {type: string, description: The setting's name in the app, example: Allow signed-out-people to create projects}
+                  ticked: {type: boolean, description: "`false` for content such as the default surveys, which isn't a tick box"}
+                  values:
+                    type: array
+                    items: {type: string}
+                    description: What was typed or chosen with it, such as Survey names
+                  links:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        label: {type: string, example: Link for guests to create projects}
+                        url: {type: string, format: uri}
+            fields:
+              type: array
+              description: The fields of the Create Project form, in order
+              items:
+                type: object
+                properties:
+                  label: {type: string, example: Project Name}
+                  kind: {type: string, enum: [standard, custom_field, dropdown, section]}
+                  field_id: {type: integer, nullable: true}
+                  data_type: {type: string, nullable: true, description: The kind of answer a `custom_field` takes, example: text}
+                  required: {type: boolean}
+                  description: {type: string, nullable: true, description: The text under a `section` title}
+    ProjectTemplateProject:
+      type: object
+      properties:
+        id: {type: integer, example: 310}
+        name: {type: string, example: Swim club}
+        is_closed: {type: boolean}
+        managers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              name: {type: string}
+        contacts_count: {type: integer}
+        surveys_count: {type: integer}
+        event_formats_count: {type: integer}
+        last_story_update: {type: string, format: date-time, nullable: true}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
     RequirementSet:
       type: object
       description: A funder's reporting requirements for a programme, and the metrics that answer each

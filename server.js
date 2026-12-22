@@ -1370,6 +1370,34 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not an Organisation you work in" }
           ], "What the <b>Create Project</b> form offers in an Organisation. Use it before <code>POST /projects</code> to choose a Project Type and Project Category and see which fields the category asks for.")}
+          ${endpointCard("GET", "/project_categories", "List an organisation's Project Templates", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The organisation" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "How many per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601: only those updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each Project Template's <code>id</code>, <code>name</code>, <code>charity_id</code>, <code>projects_count</code> (the Projects you can see), <code>created_at</code> and <code>updated_at</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "Not an organisation you work in" },
+            { code: "422", cls: "response-4xx", desc: "No <code>charity_id</code>" }
+          ], "Project Templates (Project Categories) decide which fields the Create Project form asks for, and apply settings and Surveys to every Project made from them.")}
+          ${endpointCard("GET", "/project_categories/{id}", "Get a Project Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Project Template as above, in <code>data</code>, with <code>settings</code> (only those that are on: <code>key</code>, <code>label</code>, <code>ticked</code>, <code>values</code>, <code>links</code>) and <code>fields</code> (the form in order: <code>label</code>, <code>kind</code>, <code>field_id</code>, <code>data_type</code>, <code>required</code>, <code>description</code>)" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ])}
+          ${endpointCard("GET", "/project_categories/{id}/projects", "List the Projects made using a Project Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "How many per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601: only those updated after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Each Project's <code>id</code>, <code>name</code>, <code>is_closed</code>, <code>managers</code>, <code>contacts_count</code>, <code>surveys_count</code>, <code>event_formats_count</code>, <code>last_story_update</code>, <code>created_at</code> and <code>updated_at</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
+          ], "Open and closed Projects, in name order. A colleague of the organisation sees all of them; someone who is only on particular Projects sees those.")}
           ${endpointCard("POST", "/projects", "Create a Project", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation to create the Project in" },
             { name: "project[name]", type: "string", required: true, desc: "The Project's name" },
