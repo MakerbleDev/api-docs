@@ -33309,9 +33309,11 @@ components:
           enum: [User, Charity]
         created_by:
           type: object
+          description: The user who created the table. Its id and name are null for a synced table, which nobody created.
           properties:
             id:
               type: integer
+              nullable: true
             name:
               type: string
               nullable: true
@@ -33341,6 +33343,21 @@ components:
         can_edit:
           type: boolean
           description: Whether the user may change or delete the table
+        synced:
+          type: boolean
+          description: >-
+            Whether Makerble generated the table from a Contact Form or a Signup Page and keeps it in step. Changes to
+            the name or columns of a synced table are overwritten the next time its form, page or a linked survey changes
+        origin:
+          type: object
+          nullable: true
+          description: What a synced table is generated from, or null
+          properties:
+            type:
+              type: string
+              enum: [contact_form, signup_page]
+            id:
+              type: integer
         columns:
           type: array
           items:
