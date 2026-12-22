@@ -30221,6 +30221,20 @@ components:
           description: >-
             What the Create menu's explainer shows for the button: "appcards:<video>" (zero_loop_colour,
             zero_loop_white, looping_colour or looping_white), "animation:<name>" or "video:<id>". Null shows its Intro.
+        immersive_icon_url:
+          type: string
+          format: uri
+          nullable: true
+          description: The 3D icon the button shows in the Create menu's Immersive view. Null shows its Create menu icon.
+        immersive_title:
+          type: string
+          nullable: true
+          description: The button's name in the Immersive view, for example "Create a form". Null shows its Create menu name.
+        immersive_descriptions:
+          type: array
+          items:
+            type: string
+          description: The messages the button shows as bullet points in the Immersive view, in order.
         has:
           type: array
           items:
@@ -30250,7 +30264,8 @@ components:
                  user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, appcards_image_url, appcards_gif_url,
                  appcards_zero_loop_colour_url, appcards_zero_loop_white_url, appcards_looping_colour_url,
                  appcards_looping_white_url, app_usage_animations, videos, create_menu_item_id, create_menu_headline,
-                 create_menu_description, create_menu_imagery, has, missing, created_by_id, updated_by_id, created_at,
+                 create_menu_description, create_menu_imagery, immersive_icon_url, immersive_title,
+                 immersive_descriptions, has, missing, created_by_id, updated_by_id, created_at,
                  updated_at]
     CapabilityIconUpload:
       description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
@@ -30439,6 +30454,34 @@ components:
           description: >-
             One of its own: "appcards:<video>" for an AppCards video it has, "animation:<name>" for one of its
             app_usage_animations, or "video:<id>" for one of its saved videos.
+        immersive_icon:
+          description: >-
+            The 3D icon for the Create menu's Immersive view: an SVG, PNG or WebP file of up to 2 MB, as a multipart file
+            or as base64 data with a filename.
+          oneOf:
+            - type: string
+              format: binary
+            - type: object
+              properties:
+                filename:
+                  type: string
+                data:
+                  type: string
+                  format: byte
+              required: [filename, data]
+        remove_immersive_icon:
+          type: boolean
+        immersive_title:
+          type: string
+          nullable: true
+          maxLength: 60
+        immersive_descriptions:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            maxLength: 200
+          description: Replaces the whole list. Send an empty list to clear it.
     PaginatedCapabilities:
       allOf:
         - $ref: '#/components/schemas/PaginationEnvelope'
