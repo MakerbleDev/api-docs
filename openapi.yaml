@@ -30305,7 +30305,7 @@ components:
         create_menu_item_id:
           type: string
           nullable: true
-          description: The Create menu item whose button it overrides, for example contact.
+          description: The Create menu item whose button it overrides, for example contact. use-a-template, create-a-register and explore are only on the Start tab that a new organisation sees.
         create_menu_headline:
           type: string
           nullable: true
