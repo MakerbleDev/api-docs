@@ -37024,6 +37024,11 @@ components:
               type: string
               enum: [identity, progress]
               example: progress
+            updated_by_id:
+              type: integer
+              nullable: true
+              description: The user who last changed the Dropdown (the Updated by column on Manage Dropdowns)
+              example: 42
 
     SubRatio:
       allOf:
