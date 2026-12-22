@@ -1010,6 +1010,7 @@ function buildDocsPage() {
         <a href="#usage"           class="nav-link"><span class="nav-method method-GET">GET</span>Usage</a>
         <a href="#onboarding"      class="nav-link"><span class="nav-method method-POST">POST</span>Onboarding</a>
         <a href="#setup-guide"     class="nav-link"><span class="nav-method method-GET">GET</span>Setup guide</a>
+        <a href="#autopilot-access" class="nav-link"><span class="nav-method method-GET">GET</span>Autopilot access</a>
         <a href="#announcements"   class="nav-link"><span class="nav-method method-POST">POST</span>Announcements</a>
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
         <a href="#helpdesk"        class="nav-link"><span class="nav-method method-POST">POST</span>Helpdesk</a>
@@ -6607,6 +6608,35 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The whole Setup guide after the change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation, or its Setup guide is switched off" },
             { code: "422", cls: "response-4xx", desc: "No such item, or not_relevant isn't true or false" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Autopilot access -->
+      <section class="section" id="autopilot-access">
+        <div class="section-eyebrow">Organisation</div>
+        <h2 class="section-title">Autopilot access</h2>
+        <div class="section-desc">
+          <p>AI Autopilot is a chat that sets Makerble up for you. These endpoints say whether you can use it, turn it on for everyone in an Organisation and ask an Organisation Admin to. This is <strong>Create › AI Autopilot chat</strong>.</p>
+          <p>Only an Organisation Admin can turn it on or off, and only for their own Organisation. Anyone else can ask one of their Organisation Admins, who gets an email.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/autopilot_access", "See whether you have AI Autopilot", true, [], [
+            { code: "200", cls: "response-2xx", desc: "available; organisations: each one's id, name, enabled and can_change; administrators you can ask: each one's id, name, organisation_id and organisation_name" }
+          ])}
+          ${endpointCard("PATCH", "/autopilot_access", "Turn AI Autopilot on or off for an Organisation", true, [
+            { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The Organisation (Charity) ID, from <code>organisations</code>" },
+            { name: "enabled", in: "body", type: "boolean", required: true, desc: "<code>true</code> turns it on for everyone in the Organisation; <code>false</code> turns it off" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Your access after the change, as GET gives it" },
+            { code: "404", cls: "response-4xx", desc: "You aren't an Organisation Admin of that Organisation" },
+            { code: "422", cls: "response-4xx", desc: "enabled isn't true or false" }
+          ])}
+          ${endpointCard("POST", "/autopilot_access/request_admin", "Ask an Organisation Admin to turn AI Autopilot on", true, [
+            { name: "administrator_id", in: "body", type: "integer", required: true, desc: "An <code>id</code> from <code>administrators</code>. It is not a User ID." }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "message: who was emailed" },
+            { code: "404", cls: "response-4xx", desc: "Not one of the Organisation Admins you can ask" }
           ])}
         </div>
       </section>

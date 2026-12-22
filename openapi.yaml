@@ -446,6 +446,8 @@ tags:
     description: |
       The Show/Hide Guidance introduction at the top of each Manage page. Makerble staff with System
       Access change the wording and video; every change is kept as a version.
+  - name: Autopilot Access
+    description: Whether you have AI Autopilot, turning it on for an Organisation, and asking an Organisation Admin to
   - name: Autopilot Next Steps
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
@@ -24707,6 +24709,103 @@ paths:
                     icon: volunteers
         "401":
           $ref: '#/components/responses/Unauthorized'
+  /autopilot_access:
+    get:
+      tags: [Autopilot Access]
+      summary: See whether you have AI Autopilot
+      description: |
+        Whether you can use AI Autopilot (`available`), your Organisations with whether it is on in each
+        (`enabled`) and whether you may change that (`can_change`: Organisation Admins only), and the
+        Organisation Admins you can ask to turn it on where it is off (`administrators`). Both lists are
+        short, so they aren't paginated.
+
+        This is Create › AI Autopilot chat.
+      operationId: getAutopilotAccess
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: Your access to AI Autopilot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotAccess'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Autopilot Access]
+      summary: Turn AI Autopilot on or off for an Organisation
+      description: |
+        Turns "Search or ask Autopilot" on or off for everyone in the Organisation, as in Organisation
+        Preferences. Organisation Admins of that Organisation only; anyone else gets 404. Answers with
+        your access after the change.
+      operationId: updateAutopilotAccess
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organisation_id, enabled]
+              properties:
+                organisation_id:
+                  type: integer
+                enabled:
+                  type: boolean
+            example:
+              organisation_id: 42
+              enabled: true
+      responses:
+        "200":
+          description: Your access after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutopilotAccess'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /autopilot_access/request_admin:
+    post:
+      tags: [Autopilot Access]
+      summary: Ask an Organisation Admin to turn AI Autopilot on
+      description: |
+        Emails one of your Organisation Admins to ask them to turn AI Autopilot on. `administrator_id` is
+        an id from `administrators` in GET /autopilot_access; any other gets 404.
+      operationId: requestAutopilotAccess
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [administrator_id]
+              properties:
+                administrator_id:
+                  type: integer
+            example:
+              administrator_id: 7
+      responses:
+        "200":
+          description: The email is on its way
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Emailed Amy Admin to ask them to turn AI Autopilot on.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /organisations/{organisation_id}/setup_guide:
     parameters:
       - $ref: '#/components/parameters/OrganisationId'
@@ -30206,7 +30305,7 @@ components:
         create_menu_item_id:
           type: string
           nullable: true
-          description: The Create menu item whose button it overrides, for example contact.
+          description: The Create menu item whose button it overrides, for example contact. use-a-template, create-a-register and explore are only on the Start tab that a new organisation sees.
         create_menu_headline:
           type: string
           nullable: true
@@ -30267,6 +30366,47 @@ components:
                  create_menu_description, create_menu_imagery, immersive_icon_url, immersive_title,
                  immersive_descriptions, has, missing, created_by_id, updated_by_id, created_at,
                  updated_at]
+    AutopilotAccess:
+      type: object
+      description: Whether someone can use AI Autopilot, and how they can get it
+      required: [available, organisations, administrators]
+      properties:
+        available:
+          type: boolean
+          description: Whether they can use AI Autopilot, in at least one Organisation.
+        organisations:
+          type: array
+          description: Their Organisations, by name.
+          items:
+            type: object
+            required: [id, name, enabled, can_change]
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              enabled:
+                type: boolean
+                description: Whether AI Autopilot is on in the Organisation.
+              can_change:
+                type: boolean
+                description: Whether they may turn it on or off, as an Organisation Admin.
+        administrators:
+          type: array
+          description: The Organisation Admins they can ask, in the Organisations where it is off.
+          items:
+            type: object
+            required: [id, name, organisation_id, organisation_name]
+            properties:
+              id:
+                type: integer
+                description: The id to send to POST /autopilot_access/request_admin. It is not a User id.
+              name:
+                type: string
+              organisation_id:
+                type: integer
+              organisation_name:
+                type: string
     CapabilityIconUpload:
       description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
       oneOf:
