@@ -15394,8 +15394,8 @@ paths:
       description: |
         One Project Template (Project Category), as its profile page shows it: the settings that are
         on, with the links they give out, and the fields of its form in order. To create a Project,
-        use Get the Create Project form, which gives the parameter that sets each field. A Project
-        Template you can't see is a 404.
+        use Get the Create Project form, which gives the parameter that sets each field. Only the
+        organisation's Organisation Admins and Project Creators can use it; anyone else gets a 404.
       security: [{tokenAuth: []}]
       parameters:
         - name: id
@@ -15427,8 +15427,8 @@ paths:
       operationId: listProjectTemplateProjects
       description: |
         The Projects made using this Project Template (Project Category), open and closed, in name
-        order. A colleague of the organisation sees all of them. Someone who is only on particular
-        Projects sees those.
+        order. Only the organisation's Organisation Admins and Project Creators can use it; anyone
+        else gets a 404.
       security: [{tokenAuth: []}]
       parameters:
         - name: id

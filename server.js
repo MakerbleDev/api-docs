@@ -1387,7 +1387,7 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The Project Template as above, in <code>data</code>, with <code>settings</code> (only those that are on: <code>key</code>, <code>label</code>, <code>ticked</code>, <code>values</code>, <code>links</code>) and <code>fields</code> (the form in order: <code>label</code>, <code>kind</code>, <code>field_id</code>, <code>data_type</code>, <code>required</code>, <code>description</code>)" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
-          ])}
+          ], "Only the organisation's Organisation Admins and Project Creators can use it.")}
           ${endpointCard("GET", "/project_categories/{id}/projects", "List the Projects made using a Project Template", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
@@ -1397,7 +1397,7 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Each Project's <code>id</code>, <code>name</code>, <code>is_closed</code>, <code>managers</code>, <code>contacts_count</code>, <code>surveys_count</code>, <code>event_formats_count</code>, <code>last_story_update</code>, <code>created_at</code> and <code>updated_at</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
-          ], "Open and closed Projects, in name order. A colleague of the organisation sees all of them; someone who is only on particular Projects sees those.")}
+          ], "Open and closed Projects, in name order. Only the organisation's Organisation Admins and Project Creators can use it.")}
           ${endpointCard("POST", "/projects", "Create a Project", true, [
             { name: "charity_id", type: "integer", required: true, desc: "The Organisation to create the Project in" },
             { name: "project[name]", type: "string", required: true, desc: "The Project's name" },
