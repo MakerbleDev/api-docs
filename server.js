@@ -2555,13 +2555,14 @@ function buildDocsPage() {
           ], [{ code: "200", cls: "response-2xx", desc: "Surveys deployed to specific Projects, with their display settings (including hide_unanswered_questions and allow_respondent_finish_later)" }])}
           ${endpointCard("PATCH", "/project_story_categories/{id}", "Change a Survey Campaign's settings", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" },
-            { name: "force_interval", in: "body", type: "boolean", required: true, desc: "\"Force colleagues to select an interval\": when true and the campaign has Waves, every story, survey invitation, shared link and automation for it must name an interval" }
+            { name: "force_interval", in: "body", type: "boolean", required: false, desc: "\"Force colleagues to select an interval\": when true and the campaign has Waves, every story, survey invitation, shared link and automation for it must name an interval" },
+            { name: "active", in: "body", type: "boolean", required: false, desc: "<code>false</code> deactivates the Survey Campaign (it stops collecting responses and its automatically created Progress Board is archived); <code>true</code> reactivates it" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The updated Survey Campaign, with <code>force_interval</code>" },
+            { code: "200", cls: "response-2xx", desc: "The updated Survey Campaign, with <code>force_interval</code> and <code>is_stopped</code>" },
             { code: "403", cls: "response-4xx", desc: "Not a Project Editor or Organisation Editor" },
             { code: "404", cls: "response-4xx", desc: "Survey Campaign not found, or another organisation's" },
-            { code: "422", cls: "response-4xx", desc: "<code>force_interval</code> missing or not true/false" }
-          ], "New Survey Campaigns have <code>force_interval: true</code>; existing ones were left at <code>false</code>.")}
+            { code: "422", cls: "response-4xx", desc: "Neither <code>force_interval</code> nor <code>active</code> sent, or one is not true/false" }
+          ], "Send <code>force_interval</code>, <code>active</code> or both. New Survey Campaigns have <code>force_interval: true</code>; existing ones were left at <code>false</code>. <code>active</code> does what Deactivate and Reactivate do on a Survey Campaign's card on Active surveys.")}
           ${endpointCard("DELETE", "/project_story_categories/{id}", "Remove a Survey from a Project", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" }
           ], [
