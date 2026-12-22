@@ -2347,6 +2347,7 @@ function buildDocsPage() {
         <h2 class="section-title">Custom Tables</h2>
         <div class="section-desc">
           <p>A Custom Table is a saved column layout for the Contacts list on <strong>Manage Contacts</strong>: one row per Contact, with the columns an Organisation chooses (basic Contact fields, Bio Form questions, survey answers, progress trackers and relationships). A table belongs to its creator (<code>owner: User</code>, only they see it) or is shared with colleagues (<code>owner: Charity</code>): with everyone (<code>visibility: charity_colleagues</code>, Organisation editors only), with chosen colleagues (<code>individual_list</code>) or with chosen Teams (<code>specific_teams</code> and <code>team_ids</code>). A Team table is seen by the Teams' members and leaders, its creator and Organisation editors. Organisation editors may share with any of the Organisation's Teams; anyone else only with Teams they lead or belong to. Its creator, or an Organisation editor for a shared table, can change it. A table you can't see returns 404; one you can see but not change returns 403.</p>
+          <p>Makerble generates a table for each Contact Form and Signup Page and keeps it in step (<code>synced: true</code>, with <code>origin</code> naming the form or page). Every colleague can see it. Organisation editors can change it, but its name and columns are overwritten the next time the form, the page or a linked Survey changes.</p>
           <p><strong>Workflow:</strong> call <code>GET /custom_tables/available_columns</code> for the Organisation, pick columns from it, send them unchanged (in order) in <code>columns</code> on <code>POST /custom_tables</code>, then read values with <code>GET /custom_tables/{id}/rows</code>.</p>
         </div>
         <div class="endpoint-list">
@@ -2356,7 +2357,7 @@ function buildDocsPage() {
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code>, <code>synced</code>, <code>origin</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
           ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
