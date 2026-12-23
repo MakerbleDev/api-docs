@@ -1646,6 +1646,26 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Paginated list of Toolkits" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "The Toolkits on Explore Toolkits. With Marketing or Admin system access you also see listed Toolkits awaiting approval, as Site Overview › Manage Toolkits shows them.")}
+          ${endpointCard("POST", "/toolkits", "Create a Toolkit with its contents", true, [
+            { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it; you must be one of its editors" },
+            { name: "name", type: "string", required: true, desc: "Unique across Makerble" },
+            { name: "description", type: "string", required: false, desc: "Also <code>strapline</code>, <code>headline</code>, <code>seo_title</code> and <code>seo_description</code>" },
+            { name: "activity", type: "object", required: false, desc: "A logic model summary, <code>{title, benefit, example}</code>. Also <code>engagement</code>, <code>ability</code>, <code>behaviour</code> and <code>growth</code>" },
+            { name: "items", type: "array", required: false, desc: "What it contains, in order: <code>{item_type, item_id, description}</code>. <code>item_type</code> is <code>impact_framework</code>, <code>survey</code>, <code>contact_form</code>, <code>metric</code>, <code>activity_tracker</code>, <code>outcome</code> or <code>idea</code>" },
+            { name: "new_ideas", type: "array", required: false, desc: "Ideas to make with it: <code>{title, description, metric_ids, outcome_ids, activity_tracker_ids}</code>" },
+            { name: "faqs", type: "array", required: false, desc: "<code>{question, answer}</code>" },
+            { name: "causes", type: "array", required: false, desc: "Names. Also <code>sub_causes</code>, <code>organisation_types</code> and <code>solution</code> (one name)" },
+            { name: "project_type_id", type: "integer", required: false, desc: "The Project Type its projects use. Makerble staff can make one with <code>new_project_type</code>" },
+            { name: "approved", type: "boolean", required: false, desc: "Makerble staff only: list it on Explore Toolkits" },
+            { name: "force", type: "boolean", required: false, desc: "Make new Ideas although near-identical ones exist" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Toolkit: <code>id</code>, <code>type</code>, <code>name</code>, <code>owner</code>, <code>description</code>, <code>contents</code> and <code>approved</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "<code>new_project_type</code> from a user who isn't Makerble staff" },
+            { code: "404", cls: "response-4xx", desc: "The Organisation or an item isn't one you can use; the error names it" },
+            { code: "409", cls: "response-4xx", desc: "The name is in use, or a new Idea is a near-duplicate" },
+            { code: "422", cls: "response-4xx", desc: "Something in it isn't valid; the error names it" }
+          ], "Make the Surveys, Contact Forms and Impact Frameworks first with their own endpoints, or reuse existing ones. It needs at least one item or new Idea, and nothing is created unless everything is. The Toolkit stays private to your Organisation unless you are Makerble staff and send <code>approved</code>.")}
           ${endpointCard("GET", "/toolkits/{id}", "Get a Toolkit", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Toolkit ID" }
           ], [
