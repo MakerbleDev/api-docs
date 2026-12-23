@@ -7231,6 +7231,12 @@ paths:
           description: Only this Organisation's tables
           schema:
             type: integer
+        - name: starred
+          in: query
+          required: false
+          description: Pass `true` for only the tables you have starred
+          schema:
+            type: boolean
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -7402,6 +7408,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /custom_tables/{id}/star:
+    put:
+      tags: [Custom Tables]
+      summary: Star a Custom Table
+      description: |
+        Lists the table under Starred tables in your own Table menu on Manage Contacts. Anyone who can see a table
+        can star it, and nobody else's stars change. Starring a starred table changes nothing. The table's
+        `updated_at` stays the same, so `last_synced_datetime` doesn't pick up a change of star.
+      operationId: starCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Custom Table, starred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Custom Tables]
+      summary: Unstar a Custom Table
+      description: Takes your star off the table. The table itself and everyone else's stars are untouched.
+      operationId: unstarCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Custom Table, unstarred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
 
@@ -33867,6 +33917,9 @@ components:
         can_edit:
           type: boolean
           description: Whether the user may change or delete the table
+        starred:
+          type: boolean
+          description: Whether you have starred the table. Stars are personal, and a new table is unstarred
         synced:
           type: boolean
           description: >-
