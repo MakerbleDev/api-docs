@@ -4562,6 +4562,153 @@ paths:
                 $ref: '#/components/schemas/ToolkitList'
         "401":
           $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Toolkits]
+      summary: Create a Toolkit with its contents
+      operationId: createToolkit
+      description: |
+        Creates a Toolkit (Collection): its page copy, the Surveys, Contact Forms, Impact Frameworks and
+        metrics it contains, new Ideas (Tips), FAQs and tags. Make the parts first with their own create
+        endpoints, or reuse existing ones, then send their ids as `items` in the order the Toolkit shows them.
+        Each item must be in your organisation's library or the public library.
+
+        `causes`, `sub_causes` (each under one of the causes), `solution` and `organisation_types` are names
+        from Makerble's own lists; one that doesn't exist answers `422`, naming it. `project_type_id` is the
+        Project Type that projects started from the Toolkit use. Only Makerble staff can make one with
+        `new_project_type` (`403` for anyone else).
+
+        A Toolkit needs at least one item or new Idea. Nothing is created unless everything is. A Toolkit
+        name already in use anywhere in Makerble answers `409`. So does a new Idea with a near-identical title to one you
+        could reuse, unless you send `force: true`. The Toolkit stays private to your organisation unless you
+        are Makerble staff and send `approved: true`, which also lists it on Explore Toolkits.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organisation_id, name]
+              properties:
+                organisation_id:
+                  type: integer
+                  description: The organisation (Charity) that will own it; you must be one of its editors
+                name: {type: string, maxLength: 255}
+                description: {type: string}
+                strapline: {type: string, maxLength: 255}
+                headline: {type: string, maxLength: 255}
+                seo_title: {type: string, maxLength: 255}
+                seo_description: {type: string}
+                activity:
+                  $ref: '#/components/schemas/ToolkitSummary'
+                engagement:
+                  $ref: '#/components/schemas/ToolkitSummary'
+                ability:
+                  $ref: '#/components/schemas/ToolkitSummary'
+                behaviour:
+                  $ref: '#/components/schemas/ToolkitSummary'
+                growth:
+                  $ref: '#/components/schemas/ToolkitSummary'
+                items:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [item_type, item_id]
+                    properties:
+                      item_type:
+                        type: string
+                        enum: [impact_framework, survey, contact_form, metric, activity_tracker, outcome, idea]
+                      item_id: {type: integer}
+                      description: {type: string}
+                new_ideas:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [title, description]
+                    properties:
+                      title: {type: string, maxLength: 255}
+                      description: {type: string}
+                      metric_ids: {type: array, items: {type: integer}}
+                      outcome_ids: {type: array, items: {type: integer}}
+                      activity_tracker_ids: {type: array, items: {type: integer}}
+                faqs:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [question, answer]
+                    properties:
+                      question: {type: string, maxLength: 255}
+                      answer: {type: string}
+                causes: {type: array, items: {type: string}}
+                sub_causes: {type: array, items: {type: string}}
+                solution: {type: string}
+                organisation_types: {type: array, items: {type: string}}
+                project_type_id: {type: integer}
+                new_project_type:
+                  type: object
+                  description: Makerble staff only. It takes the Toolkit's name
+                  required: [strapline, description]
+                  properties:
+                    strapline: {type: string, maxLength: 255}
+                    description: {type: string, maxLength: 255}
+                    contacts: {type: string, description: What its Contacts are}
+                    create_a_project_for: {type: string}
+                    trays:
+                      type: array
+                      maxItems: 10
+                      description: At most 100 Apps across all the trays, each App once
+                      items:
+                        type: object
+                        required: [name]
+                        properties:
+                          name: {type: string, maxLength: 100}
+                          apps: {type: array, items: {type: string}}
+                    panels:
+                      type: array
+                      maxItems: 20
+                      items:
+                        type: object
+                        required: [headline, explanation]
+                        properties:
+                          headline: {type: string, maxLength: 255}
+                          explanation: {type: string}
+                approved:
+                  type: boolean
+                  description: Makerble staff only
+                force:
+                  $ref: '#/components/schemas/ForceCreate'
+            example:
+              organisation_id: 913
+              name: "Youth Mentoring"
+              strapline: "Everyone needs someone in their corner"
+              growth: {title: "Lasting change", benefit: "Show what mentoring leads to", example: "In education or work"}
+              items:
+                - {item_type: impact_framework, item_id: 5120}
+                - {item_type: survey, item_id: 7733, description: "Ask it at the match"}
+              new_ideas:
+                - title: "Keeping mentors past their first three months"
+                  description: "Call each mentor after their first session."
+                  metric_ids: [5521]
+              faqs:
+                - {question: "Who is it for?", answer: "Organisations matching young people with a mentor."}
+              causes: ["Children & Young People"]
+              solution: "Case Management & Service Delivery"
+      responses:
+        "201":
+          $ref: '#/components/responses/LibraryItemCreated'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/LibraryCreateForbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/LibraryDuplicates'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
 
   /toolkits/{id}:
     get:
@@ -7233,6 +7380,12 @@ paths:
           description: Only this Organisation's tables
           schema:
             type: integer
+        - name: starred
+          in: query
+          required: false
+          description: Pass `true` for only the tables you have starred
+          schema:
+            type: boolean
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/LastSyncDatetime'
@@ -7404,6 +7557,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+  /custom_tables/{id}/star:
+    put:
+      tags: [Custom Tables]
+      summary: Star a Custom Table
+      description: |
+        Lists the table under Starred tables in your own Table menu on Manage Contacts. Anyone who can see a table
+        can star it, and nobody else's stars change. Starring a starred table changes nothing. The table's
+        `updated_at` stays the same, so `last_synced_datetime` doesn't pick up a change of star.
+      operationId: starCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Custom Table, starred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Custom Tables]
+      summary: Unstar a Custom Table
+      description: Takes your star off the table. The table itself and everyone else's stars are untouched.
+      operationId: unstarCustomTable
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Custom Table, unstarred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomTable'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
 
@@ -33493,6 +33690,13 @@ components:
           items:
             $ref: '#/components/schemas/LibrarySearchResult'
 
+    ToolkitSummary:
+      type: object
+      description: One of the five logic model summaries on a Toolkit's page
+      properties:
+        title: {type: string, maxLength: 255}
+        benefit: {type: string, maxLength: 255}
+        example: {type: string, maxLength: 255, description: The name of a metric in the Toolkit}
     ForceCreate:
       type: boolean
       default: false
@@ -34054,6 +34258,9 @@ components:
         can_edit:
           type: boolean
           description: Whether the user may change or delete the table
+        starred:
+          type: boolean
+          description: Whether you have starred the table. Stars are personal, and a new table is unstarred
         synced:
           type: boolean
           description: >-

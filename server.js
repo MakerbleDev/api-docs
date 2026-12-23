@@ -1647,6 +1647,26 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Paginated list of Toolkits" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "The Toolkits on Explore Toolkits. With Marketing or Admin system access you also see listed Toolkits awaiting approval, as Site Overview › Manage Toolkits shows them.")}
+          ${endpointCard("POST", "/toolkits", "Create a Toolkit with its contents", true, [
+            { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it; you must be one of its editors" },
+            { name: "name", type: "string", required: true, desc: "Unique across Makerble" },
+            { name: "description", type: "string", required: false, desc: "Also <code>strapline</code>, <code>headline</code>, <code>seo_title</code> and <code>seo_description</code>" },
+            { name: "activity", type: "object", required: false, desc: "A logic model summary, <code>{title, benefit, example}</code>. Also <code>engagement</code>, <code>ability</code>, <code>behaviour</code> and <code>growth</code>" },
+            { name: "items", type: "array", required: false, desc: "What it contains, in order: <code>{item_type, item_id, description}</code>. <code>item_type</code> is <code>impact_framework</code>, <code>survey</code>, <code>contact_form</code>, <code>metric</code>, <code>activity_tracker</code>, <code>outcome</code> or <code>idea</code>" },
+            { name: "new_ideas", type: "array", required: false, desc: "Ideas to make with it: <code>{title, description, metric_ids, outcome_ids, activity_tracker_ids}</code>" },
+            { name: "faqs", type: "array", required: false, desc: "<code>{question, answer}</code>" },
+            { name: "causes", type: "array", required: false, desc: "Names. Also <code>sub_causes</code>, <code>organisation_types</code> and <code>solution</code> (one name)" },
+            { name: "project_type_id", type: "integer", required: false, desc: "The Project Type its projects use. Makerble staff can make one with <code>new_project_type</code>" },
+            { name: "approved", type: "boolean", required: false, desc: "Makerble staff only: list it on Explore Toolkits" },
+            { name: "force", type: "boolean", required: false, desc: "Make new Ideas although near-identical ones exist" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Toolkit: <code>id</code>, <code>type</code>, <code>name</code>, <code>owner</code>, <code>description</code>, <code>contents</code> and <code>approved</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "<code>new_project_type</code> from a user who isn't Makerble staff" },
+            { code: "404", cls: "response-4xx", desc: "The Organisation or an item isn't one you can use; the error names it" },
+            { code: "409", cls: "response-4xx", desc: "The name is in use, or a new Idea is a near-duplicate" },
+            { code: "422", cls: "response-4xx", desc: "Something in it isn't valid; the error names it" }
+          ], "Make the Surveys, Contact Forms and Impact Frameworks first with their own endpoints, or reuse existing ones. It needs at least one item or new Idea, and nothing is created unless everything is. The Toolkit stays private to your Organisation unless you are Makerble staff and send <code>approved</code>.")}
           ${endpointCard("GET", "/toolkits/{id}", "Get a Toolkit", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Toolkit ID" }
           ], [
@@ -2384,11 +2404,12 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/custom_tables", "List Custom Tables", true, [
             { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's tables" },
+            { name: "starred", type: "boolean", required: false, desc: "<code>true</code> for only the tables you have starred" },
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code>, <code>synced</code>, <code>origin</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code>, <code>starred</code>, <code>synced</code>, <code>origin</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
           ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
@@ -2401,7 +2422,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/custom_tables/{id}", "Get a Custom Table", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
+            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>starred</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
           ])}
@@ -2449,6 +2470,20 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "You can see the table but may not delete it" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
           ], "Deletes the table only; Contacts and their data are untouched.")}
+          ${endpointCard("PUT", "/custom_tables/{id}/star", "Star a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table, with <code>starred: true</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Lists the table under <b>Starred tables</b> in your own Table menu on Manage Contacts. Anyone who can see a table can star it, and nobody else's stars change. A star doesn't change the table's <code>updated_at</code>.")}
+          ${endpointCard("DELETE", "/custom_tables/{id}/star", "Unstar a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table, with <code>starred: false</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Takes your star off. The table and everyone else's stars are untouched.")}
         </div>
       </section>
 
