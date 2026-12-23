@@ -2383,11 +2383,12 @@ function buildDocsPage() {
         <div class="endpoint-list">
           ${endpointCard("GET", "/custom_tables", "List Custom Tables", true, [
             { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's tables" },
+            { name: "starred", type: "boolean", required: false, desc: "<code>true</code> for only the tables you have starred" },
             { name: "page", type: "integer", required: false, desc: "Page number (default 1)" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" },
             { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — return only tables updated after this" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code>, <code>synced</code>, <code>origin</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
+            { code: "200", cls: "response-2xx", desc: "Paginated list of Custom Tables, each with its <code>columns</code>, <code>can_edit</code>, <code>starred</code>, <code>synced</code>, <code>origin</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" }
           ], "Your own tables and the Organisation tables shared with you, in your Organisations.")}
           ${endpointCard("GET", "/custom_tables/available_columns", "List the columns a Custom Table can have", true, [
@@ -2400,7 +2401,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/custom_tables/{id}", "Get a Custom Table", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
+            { code: "200", cls: "response-2xx", desc: "The table: <code>name</code>, <code>owner</code>, <code>visibility</code>, <code>individual_list</code>, <code>team_ids</code>, <code>teams</code>, <code>can_edit</code>, <code>starred</code>, <code>columns</code> and <code>saved_filter_ids</code> (the saved Contacts filters it offers as preset views in its Table menu, among those you can see)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
           ])}
@@ -2448,6 +2449,20 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "You can see the table but may not delete it" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
           ], "Deletes the table only; Contacts and their data are untouched.")}
+          ${endpointCard("PUT", "/custom_tables/{id}/star", "Star a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table, with <code>starred: true</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Lists the table under <b>Starred tables</b> in your own Table menu on Manage Contacts. Anyone who can see a table can star it, and nobody else's stars change. A star doesn't change the table's <code>updated_at</code>.")}
+          ${endpointCard("DELETE", "/custom_tables/{id}/star", "Unstar a Custom Table", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom Table ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Custom Table, with <code>starred: false</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" }
+          ], "Takes your star off. The table and everyone else's stars are untouched.")}
         </div>
       </section>
 
