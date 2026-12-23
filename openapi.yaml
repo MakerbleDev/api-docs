@@ -4576,25 +4576,28 @@ paths:
                   description: Makerble staff only. It takes the Toolkit's name
                   required: [strapline, description]
                   properties:
-                    strapline: {type: string}
-                    description: {type: string}
+                    strapline: {type: string, maxLength: 255}
+                    description: {type: string, maxLength: 255}
                     contacts: {type: string, description: What its Contacts are}
                     create_a_project_for: {type: string}
                     trays:
                       type: array
+                      maxItems: 10
+                      description: At most 100 Apps across all the trays, each App once
                       items:
                         type: object
                         required: [name]
                         properties:
-                          name: {type: string}
+                          name: {type: string, maxLength: 100}
                           apps: {type: array, items: {type: string}}
                     panels:
                       type: array
+                      maxItems: 20
                       items:
                         type: object
                         required: [headline, explanation]
                         properties:
-                          headline: {type: string}
+                          headline: {type: string, maxLength: 255}
                           explanation: {type: string}
                 approved:
                   type: boolean
