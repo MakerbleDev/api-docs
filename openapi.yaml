@@ -29177,6 +29177,14 @@ components:
             `checklists`. The button then opens that page in the person's own organisation and closes the popup; give it a
             label that says where it goes ("Explore Checklists"). For someone who can't open the page, it only closes the
             popup. A live `feature_tour_id` takes priority. Send null to clear it.
+        visual_deep_link:
+          type: string
+          nullable: true
+          description: |
+            Makerble's own only. Where clicking the animation, video or image goes: the `name` of a deep link from List Deep
+            Links, usually the feature's create link, such as `create_event_catalogue`. When it is null, clicking the visual
+            follows `button_deep_link`, then the feature launch's `deep_link`. For someone who can't open the page, the
+            visual isn't a link. Send null to clear it.
         placement:
           type: string
           enum: [popup, during_build]
@@ -29464,6 +29472,10 @@ components:
           type: string
           nullable: true
           description: The deep link the button opens, or null when it only closes the popup.
+        visual_deep_link:
+          type: string
+          nullable: true
+          description: The deep link that clicking its animation, video or image opens, or null when it follows the button's.
         placement:
           type: string
           enum: [popup, during_build]
@@ -42618,7 +42630,7 @@ components:
           type: number
           minimum: 2
           maximum: 8
-          description: How long the finished picture holds before the loop starts again; 2.5 if left out
+          description: How long the finished picture holds before the loop starts again; 2.5 if left out, or 3 with an `end_card`
         camera:
           type: string
           enum: [push]
@@ -42632,6 +42644,24 @@ components:
           description: >-
             Illustration storyboards only. `[x, y, width, height]` of the first illustration, inside its
             `view_box`: the piece the small Intro panel shows
+        end_card:
+          type: object
+          required: [headline, button]
+          description: >-
+            A call to action the animation ends on, after the last step, before the loop restarts. The player adds
+            "on Makerble" under the headline. The button is part of the picture; set `visual_deep_link` to make the whole
+            animation open the feature
+          properties:
+            headline:
+              type: string
+              maxLength: 40
+              pattern: '^Make your '
+              example: Make your events bookable
+            button:
+              type: string
+              maxLength: 40
+              description: The feature's create button wording
+              example: + Create an Event Catalogue
         steps:
           type: array
           minItems: 1
@@ -43138,6 +43168,10 @@ components:
           nullable: true
         storyboard:
           $ref: '#/components/schemas/GuidancePanelStoryboard'
+        visual_deep_link:
+          type: string
+          nullable: true
+          description: The deep link that clicking the Intro's animation, video or image opens, or null when it isn't a link
         fallback_visual:
           type: string
           nullable: true
@@ -43233,6 +43267,14 @@ components:
               type: string
             storyboard:
               $ref: '#/components/schemas/GuidancePanelStoryboard'
+            visual_deep_link:
+              type: string
+              nullable: true
+              description: |
+                Where clicking the Intro's animation, video or image goes: the `name` of a deep link from List Deep Links,
+                usually the feature's create link, such as `create_event_catalogue`. It opens in the same tab, in the
+                person's own organisation. For someone who can't open the page, the visual isn't a link. Send null to
+                clear it.
             feature_tour_id:
               type: integer
               nullable: true
