@@ -1016,6 +1016,7 @@ function buildDocsPage() {
         <a href="#helpdesk"        class="nav-link"><span class="nav-method method-POST">POST</span>Helpdesk</a>
         <a href="#welcome-tours"   class="nav-link"><span class="nav-method method-POST">POST</span>Welcome Tours</a>
         <a href="#feature-launches" class="nav-link"><span class="nav-method method-POST">POST</span>Feature Launches</a>
+        <a href="#new-organisations" class="nav-link"><span class="nav-method method-GET">GET</span>New organisations</a>
         <a href="#capabilities" class="nav-link"><span class="nav-method method-POST">POST</span>Capabilities</a>
         <a href="#social-posts" class="nav-link"><span class="nav-method method-POST">POST</span>Social Posts</a>
         <a href="#weekly-email" class="nav-link"><span class="nav-method method-POST">POST</span>Weekly Email</a>
@@ -6983,6 +6984,26 @@ function buildDocsPage() {
       </section>
 
       <!-- Capabilities -->
+      <section class="section" id="new-organisations">
+        <h2 class="section-title">New organisations</h2>
+        <div class="section-desc">
+          <p>The organisations created recently, oldest first, each with the person who created it (its <code>creator</code>): first name, last name, email and whether they are Makerble staff (<code>in_house</code>). Makerble staff use it to welcome new organisations, for example to draft an email offering a walkthrough call.</p>
+          <p>Each organisation also has its <code>description</code>, its <code>website_url</code> (from its organisation details, if given), its <code>pipeline_stage</code> on the Pipeline in Site Overview, and <code>possible_duplicate_of_ids</code>: older organisations with the same name, ignoring case and spaces. By default it lists organisations created in the last 7 days and at least 30 minutes ago. System Access users (Makerble staff) only; anyone else gets <code>403</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/new_organisations", "List new organisations", true, [
+            { name: "created_after", type: "string", required: false, desc: "Only organisations created after this ISO 8601 date and time, at most 30 days ago (default 7 days ago)" },
+            { name: "min_age_minutes", type: "integer", required: false, desc: "Only organisations created at least this many minutes ago, 0 to 1440 (default 30)" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated new organisations, each with its creator" },
+            { code: "403", cls: "response-4xx", desc: "The user doesn't have System Access" },
+            { code: "422", cls: "response-4xx", desc: "<code>created_after</code> or <code>min_age_minutes</code> can't be read or is out of range" }
+          ])}
+        </div>
+      </section>
+
       <section class="section" id="capabilities">
         <div class="section-eyebrow">Integrations</div>
         <h2 class="section-title">Capabilities</h2>

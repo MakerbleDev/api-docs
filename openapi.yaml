@@ -213,6 +213,8 @@ tags:
     description: One record per Makerble feature holding its launch content, used by announcements and the feature launch emails; written by Makerble staff
   - name: Weekly Email
     description: The weekly email of feature announcements, prepared and approved by Makerble staff
+  - name: New Organisations
+    description: Organisations created recently, with their creators, for Makerble staff welcoming them
   - name: Capabilities
     description: One record per piece of Makerble functionality, linking its pages, Intro, icons, tours, launches, user guide articles, deep links and platform tools; written by Makerble staff
   - name: Social Posts
@@ -2538,6 +2540,78 @@ paths:
           $ref: '#/components/responses/ForbiddenError'
         "404":
           $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /new_organisations:
+    get:
+      tags: [New Organisations]
+      summary: List new organisations
+      description: |
+        Lists the organisations created recently, oldest first, with the person who created each one (its creator).
+        Makerble staff use it to welcome new organisations: a scheduled task drafts an email offering a walkthrough
+        call to each creator.
+
+        By default it lists organisations created in the last 7 days and at least 30 minutes ago, so nobody is
+        contacted while still setting up. `created_after` (at most 30 days ago) and `min_age_minutes` (0 to 1440)
+        change the window.
+
+        Each organisation has its website (from its organisation details, if given), its stage on the Pipeline in
+        Site Overview, and `possible_duplicate_of_ids`: older organisations with the same name, ignoring case and
+        spaces. `creator.in_house` is true for a Makerble staff member, whose organisations are usually demos.
+
+        System Access users (Makerble staff) only. Anyone else gets 403.
+      operationId: listNewOrganisations
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: created_after
+          in: query
+          required: false
+          description: Only organisations created after this ISO 8601 date and time, at most 30 days ago. Default 7 days ago.
+          schema:
+            type: string
+            format: date-time
+            example: "2026-12-16T09:00:00Z"
+        - name: min_age_minutes
+          in: query
+          required: false
+          description: Only organisations created at least this many minutes ago, from 0 to 1440. Default 30.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1440
+            default: 30
+      responses:
+        "200":
+          description: Paginated new organisations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewOrganisations'
+              example:
+                page: 1
+                page_size: 1
+                page_count: 1
+                total_count: 1
+                data:
+                  - id: 1546
+                    name: Hope Trust
+                    created_at: "2026-12-23T10:00:00.000Z"
+                    description: Employability programmes in Leeds
+                    website_url: https://hopetrust.org
+                    pipeline_stage: 1. Not Contacted
+                    possible_duplicate_of_ids: []
+                    creator:
+                      id: 9120
+                      first_name: Asha
+                      last_name: Patel
+                      email: asha@hopetrust.org
+                      in_house: false
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
   /capabilities:
@@ -30755,6 +30829,63 @@ components:
             type: string
             maxLength: 200
           description: Replaces the whole list. Send an empty list to clear it.
+    NewOrganisation:
+      type: object
+      description: An organisation created recently, with its creator
+      required: [id, name, created_at, description, website_url, pipeline_stage, possible_duplicate_of_ids, creator]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        description:
+          type: string
+          nullable: true
+          description: The organisation's description, as its Organisation Admin wrote it
+        website_url:
+          type: string
+          nullable: true
+          description: The website given in the organisation's details
+        pipeline_stage:
+          type: string
+          nullable: true
+          description: Its stage on the Pipeline in Site Overview, such as "1. Not Contacted"
+        possible_duplicate_of_ids:
+          type: array
+          items:
+            type: integer
+          description: Older organisations with the same name, ignoring case and spaces
+        creator:
+          type: object
+          nullable: true
+          description: The person who created the organisation
+          required: [id, first_name, last_name, email, in_house]
+          properties:
+            id:
+              type: integer
+            first_name:
+              type: string
+              nullable: true
+            last_name:
+              type: string
+              nullable: true
+            email:
+              type: string
+            in_house:
+              type: boolean
+              description: True for a Makerble staff member
+    PaginatedNewOrganisations:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/NewOrganisation'
     PaginatedCapabilities:
       allOf:
         - $ref: '#/components/schemas/PaginationEnvelope'
