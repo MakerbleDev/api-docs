@@ -986,6 +986,7 @@ function buildDocsPage() {
         <div class="nav-section-label">Events</div>
         <a href="#events"          class="nav-link"><span class="nav-method method-GET">GET</span>Events</a>
         <a href="#event-formats"   class="nav-link"><span class="nav-method method-GET">GET</span>Event Formats</a>
+        <a href="#guest-statuses"  class="nav-link"><span class="nav-method method-GET">GET</span>Guest Statuses</a>
         <a href="#event-catalogues" class="nav-link"><span class="nav-method method-GET">GET</span>Event Catalogues</a>
         <a href="#contacts-portal" class="nav-link"><span class="nav-method method-POST">POST</span>Contacts' Portal</a>
         <a href="#staff-capacity" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Staff Capacity</a>
@@ -5779,16 +5780,34 @@ function buildDocsPage() {
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
             { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
             { name: "event_surveys", in: "body", type: "object[]", required: false, desc: "Default event surveys new events of this format copy: <code>[{ survey_id, timing }]</code>, timing during_event, one_day_after or after_event. Replaces the list; [] clears it. Each Survey must be used in one of the format's projects" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "The Activity Tracker that counts the format's events: yours, the organisation's or one of its projects', or null" },
+            { name: "new_activity_tracker_name", in: "body", type: "string", required: false, desc: "Creates an Activity Tracker with this name and uses it. Not with activity_tracker_id" },
+            { name: "event_fields", in: "body", type: "object[]", required: false, desc: "The additional fields on the form for creating an event, in order: <code>[{ field_class, field_id, is_mandatory, choice, choice_value }]</code>. field_class is CustomField or RatioSet (a Dropdown); choice is single_choice, limited_choice (with choice_value) or unlimited_choice. Replaces the list; [] clears it. The name and dates always stay" },
+            { name: "booking_form_field_ids", in: "body", type: "integer[]", required: false, desc: "The custom fields on the Guest Booking Form, in order. Replaces the list. Needs enable_guest_booking_form on" },
+            { name: "guest_information_field_ids", in: "body", type: "integer[]", required: false, desc: "The Bio Form fields shown beside each guest. Replaces the list. Needs enable_guest_fields on" },
+            { name: "show_guest_age", in: "body", type: "boolean", required: false, desc: "Show each guest's age with the guest information" },
             { name: "default_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest starts with when added to an event without one being chosen: one of the Event Format's own. Left out: on create, Invited where the format uses it, otherwise its first Guest Status; on edit, it stays as it is while it's still one of the format's, otherwise the first. Can't be the cancellation Guest Status while guests can cancel." }
           ], [
             { code: "201", cls: "response-2xx", desc: "Created — returns the Event Format with its settings" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
             { code: "422", cls: "response-4xx", desc: "A setting is invalid — errors lists each problem" }
           ])}
+          ${endpointCard("GET", "/event_categories/field_options", "List the fields Event Formats can use", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The Organisation" },
+            { name: "used_for", type: "string", required: true, desc: "<code>event_fields</code> (the form for creating an event), <code>booking_form</code> or <code>guest_information</code>. Ids are not interchangeable between them" },
+            { name: "search", type: "string", required: false, desc: "Only fields whose name contains this" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list by name — each with field_class, id, name and field_data_type" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you are not in" },
+            { code: "422", cls: "response-4xx", desc: "used_for is missing or unknown" }
+          ])}
           ${endpointCard("GET", "/event_categories/{id}", "Get an Event Format", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Event Format (Event Category) ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, default_guest_status_id, project_ids, appointment settings, Add to Calendar email settings and default event_surveys" },
+            { code: "200", cls: "response-2xx", desc: "The Event Format with is_organisation_default, its settings, Guest Statuses, default_guest_status_id, project_ids, appointment settings, Add to Calendar email settings, default event_surveys, activity_tracker_id, event_fields, booking_form_field_ids, guest_information_field_ids and show_guest_age" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" }
           ])}
@@ -5814,6 +5833,12 @@ function buildDocsPage() {
             { name: "send_add_to_calendar_email", in: "body", type: "boolean", required: false, desc: "Send an 'Add to Calendar' email to each guest added to an event of this format. Needs the organisation's email messaging turned on" },
             { name: "allow_guests_to_cancel", in: "body", type: "boolean", required: false, desc: "Let guests cancel from that email. Only kept while send_add_to_calendar_email is true" },
             { name: "cancellation_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest who cancels is moved to: one of the Event Format's own. Required when allow_guests_to_cancel is true" },
+            { name: "activity_tracker_id", in: "body", type: "integer", required: false, desc: "The Activity Tracker that counts the format's events: yours, the organisation's or one of its projects', or null" },
+            { name: "new_activity_tracker_name", in: "body", type: "string", required: false, desc: "Creates an Activity Tracker with this name and uses it. Not with activity_tracker_id" },
+            { name: "event_fields", in: "body", type: "object[]", required: false, desc: "The additional fields on the form for creating an event, in order: <code>[{ field_class, field_id, is_mandatory, choice, choice_value }]</code>. field_class is CustomField or RatioSet (a Dropdown); choice is single_choice, limited_choice (with choice_value) or unlimited_choice. Replaces the list; [] clears it. The name and dates always stay" },
+            { name: "booking_form_field_ids", in: "body", type: "integer[]", required: false, desc: "The custom fields on the Guest Booking Form, in order. Replaces the list. Needs enable_guest_booking_form on" },
+            { name: "guest_information_field_ids", in: "body", type: "integer[]", required: false, desc: "The Bio Form fields shown beside each guest. Replaces the list. Needs enable_guest_fields on" },
+            { name: "show_guest_age", in: "body", type: "boolean", required: false, desc: "Show each guest's age with the guest information" },
             { name: "default_guest_status_id", in: "body", type: "integer", required: false, desc: "The Guest Status a guest starts with when added to an event without one being chosen: one of the Event Format's own. Left out: on create, Invited where the format uses it, otherwise its first Guest Status; on edit, it stays as it is while it's still one of the format's, otherwise the first. Can't be the cancellation Guest Status while guests can cancel." },
             { name: "is_organisation_default", in: "body", type: "boolean", required: false, desc: "true makes this the organisation's default Event Format, added to a project whenever events are turned on there (it moves from any other); false stops it being the default" }
           ], [
@@ -5847,6 +5872,36 @@ function buildDocsPage() {
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of the owning organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or belongs to an organisation you are not in" },
             { code: "422", cls: "response-4xx", desc: "Has events or is added to projects — error gives the reason and counts" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Guest Statuses -->
+      <section class="section" id="guest-statuses">
+        <div class="section-eyebrow">Events</div>
+        <h2 class="section-title">Guest Statuses</h2>
+        <div class="section-desc">
+          <p>Guest Statuses (Event States in the API) say where a guest stands with an event, such as Invited, Attended or Cancelled. Each Event Format chooses which ones its events use, with <code>guest_status_ids</code>. Only an Organisation Admin can list or create an organisation's Guest Statuses.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/guest_statuses", "List Guest Statuses", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this Organisation's Guest Statuses" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list — each with id, name, color and charity_id" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin (of charity_id, if given)" }
+          ])}
+          ${endpointCard("POST", "/guest_statuses", "Create a Guest Status", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The Organisation it belongs to" },
+            { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Arrived late" },
+            { name: "color", in: "body", type: "string", required: false, desc: "A hex colour, e.g. #A5D6A7. Left out, it gets a random light one" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "Created — returns the Guest Status" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of charity_id" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you are not in" },
+            { code: "422", cls: "response-4xx", desc: "No name, or the colour isn't a hex colour" }
           ])}
         </div>
       </section>
