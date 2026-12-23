@@ -410,6 +410,8 @@ tags:
       ever added to a Project through one of its Outcomes.
   - name: Event Formats
     description: Event Categories — templates for an organisation's events (e.g. Workshops, Classes, Meetings)
+  - name: Guest Statuses
+    description: Event States — where a guest stands with an event (e.g. Invited, Attended, Cancelled). Each Event Format chooses which ones its events use
   - name: Event Catalogues
     description: Public, bookable lists of an organisation's upcoming events, and who can see them on the Contacts' Portal
   - name: Contacts' Portal
@@ -12490,6 +12492,10 @@ paths:
         - `cancellation_guest_status_id`: the Guest Status a guest who cancels is moved to. Required
           when `allow_guests_to_cancel` is true, and must be one of `guest_status_ids`.
 
+        **Activity Tracker and fields** (all optional): `activity_tracker_id` or `new_activity_tracker_name`,
+        `event_fields`, `booking_form_field_ids`, `guest_information_field_ids` and `show_guest_age`. Find
+        the ids with **List the fields Event Formats can use**. A list you send replaces the current one.
+
         **Appointment settings** (all optional):
         - `appointment_type`: `one_to_one` (shown as "Appointment": one Contact, with one or more staff members), `group`, or `null` for "Not an appointment" (the default).
           An appointment is with one Contact, and can have more than one staff member.
@@ -12530,6 +12536,183 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventFormatDetail'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not an Organisation Admin of `charity_id`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can manage Event Formats."
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /guest_statuses:
+    get:
+      tags: [Guest Statuses]
+      summary: List Guest Statuses
+      operationId: listGuestStatuses
+      description: |
+        Lists the Guest Statuses (Event States in the API) of the organisations you are an
+        **Organisation Admin** of. Use it to find the ids for an Event Format's `guest_status_ids`.
+        Anyone else gets `403`, as does a `charity_id` of an organisation you don't administer.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Only this Organisation's (Charity's) Guest Statuses
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of Guest Statuses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  page_size: { type: integer }
+                  page_count: { type: integer }
+                  total_count: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GuestStatus'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not an Organisation Admin (of the organisation in `charity_id`, if given)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can list Guest Statuses."
+    post:
+      tags: [Guest Statuses]
+      summary: Create a Guest Status
+      operationId: createGuestStatus
+      description: |
+        Creates a Guest Status for an organisation. Only an **Organisation Admin** of `charity_id` may
+        create one. Events use it once its id is in their Event Format's `guest_status_ids`.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [charity_id, name]
+              properties:
+                charity_id:
+                  type: integer
+                  description: The Organisation (Charity) it belongs to
+                name:
+                  type: string
+                color:
+                  type: string
+                  description: A hex colour. Left out, it gets a random light one.
+            example:
+              charity_id: 123
+              name: "Arrived late"
+              color: "#A5D6A7"
+      responses:
+        "201":
+          description: The Guest Status was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestStatus'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not an Organisation Admin of `charity_id`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can create Guest Statuses."
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /event_categories/field_options:
+    get:
+      tags: [Event Formats]
+      summary: List the fields Event Formats can use
+      operationId: listEventFormatFieldOptions
+      description: |
+        Lists the fields an organisation's Event Formats can use, by name, with the ids that
+        **Create an Event Format** and **Edit an Event Format** take. `used_for` says which part of the
+        Event Format they are for; ids are not interchangeable between them:
+        - `event_fields`: the form for creating an event. Custom fields, and Dropdowns (`RatioSet`).
+        - `booking_form`: the Guest Booking Form. Custom fields, for `booking_form_field_ids`.
+        - `guest_information`: Bio Form fields (`CurrentField`), for `guest_information_field_ids`.
+
+        Only an **Organisation Admin** of `charity_id` may list them.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: The Organisation (Charity)
+        - name: used_for
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [event_fields, booking_form, guest_information]
+          description: The part of the Event Format the fields are for
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Only fields whose name contains this
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: Paginated list of fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  page_size: { type: integer }
+                  page_count: { type: integer }
+                  total_count: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        field_class: { type: string, enum: [CustomField, RatioSet, CurrentField] }
+                        id: { type: integer }
+                        name: { type: string }
+                        field_data_type: { type: string, nullable: true }
+              example:
+                page: 1
+                page_size: 2
+                page_count: 1
+                total_count: 2
+                data:
+                  - { field_class: RatioSet, id: 88, name: "Topics", field_data_type: "list" }
+                  - { field_class: CustomField, id: 412, name: "Venue", field_data_type: "text" }
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
@@ -12632,6 +12815,10 @@ paths:
 
         `default_guest_status_id` (optional), as on Create. If you leave it out it stays as it is while
         it's still one of the Event Format's Guest Statuses, and otherwise becomes the first.
+
+        **Activity Tracker and fields** (all optional): `activity_tracker_id` or `new_activity_tracker_name`,
+        `event_fields`, `booking_form_field_ids`, `guest_information_field_ids` and `show_guest_age`. Find
+        the ids with **List the fields Event Formats can use**. A list you send replaces the current one.
 
         **Appointment settings** (all optional):
         - `appointment_type`: `one_to_one` (shown as "Appointment": one Contact, with one or more staff members), `group`, or `null` for "Not an appointment" (the default).
@@ -41433,6 +41620,38 @@ components:
         default_guest_status_id:
           type: integer
           description: The Guest Status a guest (Contact) starts with when they're added to an event without one being chosen. Must be one of the Event Format's own Guest Statuses. Left out, it stays as it is; a new Event Format gets Invited when it has it, otherwise its first Guest Status. Can't be the cancellation Guest Status while guests can cancel.
+        activity_tracker_id:
+          type: integer
+          nullable: true
+          description: The Activity Tracker that counts the format's events. Yours, the organisation's or one of its projects'. null for none. Don't send it with new_activity_tracker_name.
+        new_activity_tracker_name:
+          type: string
+          description: Creates an Activity Tracker with this name, owned by the organisation, and uses it.
+        event_fields:
+          type: array
+          description: The additional fields on the form for creating an event, in order. Replaces the list; send [] to clear it, or leave it out to change nothing. The event's name and dates always stay on the form.
+          items:
+            type: object
+            required: [field_class, field_id]
+            properties:
+              field_class: { type: string, enum: [CustomField, RatioSet], description: RatioSet is a Dropdown }
+              field_id: { type: integer }
+              is_mandatory: { type: boolean }
+              choice: { type: string, enum: [single_choice, limited_choice, unlimited_choice], description: Dropdowns only. How many answers can be chosen }
+              choice_value: { type: integer, minimum: 1, description: The most answers that can be chosen with limited_choice }
+        booking_form_field_ids:
+          type: array
+          items:
+            type: integer
+          description: The custom fields on the Guest Booking Form, in order. Replaces the list. Needs enable_guest_booking_form on.
+        guest_information_field_ids:
+          type: array
+          items:
+            type: integer
+          description: The Bio Form fields shown beside each guest. Replaces the list. Needs enable_guest_fields on.
+        show_guest_age:
+          type: boolean
+          description: Show each guest's age with the guest information
         event_surveys:
           type: array
           description: The default event surveys new events of this format copy (CP-9015). Replaces the list; send [] to clear it, or leave it out to change nothing. Each Survey must be used in one of the format's Projects.
@@ -41485,6 +41704,26 @@ components:
                 description: The setting as the Notifications tab of User Settings shows it
               enabled:
                 type: boolean
+
+    GuestStatus:
+      type: object
+      description: A Guest Status (Event State in the API)
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+          example: "#A5D6A7"
+        charity_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
 
     EventFormatDetail:
       type: object
@@ -41578,6 +41817,32 @@ components:
           type: array
           items:
             type: integer
+        activity_tracker_id:
+          type: integer
+          nullable: true
+          description: The Activity Tracker that counts the format's events
+        event_fields:
+          type: array
+          description: The additional fields on the form for creating an event, in order
+          items:
+            type: object
+            properties:
+              field_class: { type: string, enum: [CustomField, RatioSet], description: RatioSet is a Dropdown }
+              field_id: { type: integer }
+              field_name: { type: string }
+              is_mandatory: { type: boolean }
+              choice: { type: string, enum: [single_choice, limited_choice, unlimited_choice], description: Dropdowns only. How many answers can be chosen }
+              choice_value: { type: integer, minimum: 1, description: The most answers that can be chosen with limited_choice }
+        booking_form_field_ids:
+          type: array
+          items:
+            type: integer
+        guest_information_field_ids:
+          type: array
+          items:
+            type: integer
+        show_guest_age:
+          type: boolean
         event_surveys:
           type: array
           description: The default event surveys new events of this format copy (CP-9015)
