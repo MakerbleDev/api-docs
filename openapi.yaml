@@ -16066,8 +16066,31 @@ paths:
             example:
               project_id: 9120
       responses:
+        "200":
+          description: The demo login you already had
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: {type: integer, example: 31}
+                      user:
+                        type: object
+                        properties:
+                          id: {type: integer, example: 7412}
+                          name: {type: string, example: Acorn Youth Club (demo)}
+                          email: {type: string, example: sam+demo-9120@example.com}
+                      project:
+                        type: object
+                        properties:
+                          id: {type: integer, example: 9120}
+                          name: {type: string, example: Acorn Youth Club}
+                      created_at: {type: string, format: date-time}
         "201":
-          description: Your demo login
+          description: The demo login it made
           content:
             application/json:
               schema:

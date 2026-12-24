@@ -1422,7 +1422,8 @@ function buildDocsPage() {
           ${endpointCard("POST", "/demo_logins", "Make a demo login for a partner", true, [
             { name: "project_id", in: "body", type: "integer", required: true, desc: "The partner's Project. Its Project Template must have a Microsite" }
           ], [
-            { code: "201", cls: "response-2xx", desc: "<code>data</code> with <code>id</code>, <code>user</code> (<code>id</code>, <code>name</code>, <code>email</code>), <code>project</code> (<code>id</code>, <code>name</code>) and <code>created_at</code>" },
+            { code: "200", cls: "response-2xx", desc: "You already had one. The same <code>data</code> as 201" },
+            { code: "201", cls: "response-2xx", desc: "It was made. <code>data</code> with <code>id</code>, <code>user</code> (<code>id</code>, <code>name</code>, <code>email</code>), <code>project</code> (<code>id</code>, <code>name</code>) and <code>created_at</code>" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of its organisation" },
             { code: "404", cls: "response-4xx", desc: "Not found, or in an organisation you don't work in" },
