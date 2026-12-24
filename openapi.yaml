@@ -15878,6 +15878,66 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+    patch:
+      tags: [Projects]
+      summary: Update a Project Template
+      operationId: updateProjectTemplate
+      description: |
+        Choose the Album that Projects made using this Project Template (Project Category) join, and
+        the Project Type they start with. Only what you send changes. When the Album changes, the
+        template's existing Projects are added to it, and later ones as they are made. Projects are
+        never removed from an Album they are already in. Send `album_id` to use an Album the
+        organisation already has, or `new_album_name` to make one, which you then manage. Only the
+        organisation's Organisation Admins can do this.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 57
+          description: The Project Template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                album_id:
+                  type: integer
+                  nullable: true
+                  description: The Album its Projects join, one of the organisation's. `null` stops adding Projects to an Album.
+                new_album_name:
+                  type: string
+                  description: Makes an Album with this name and uses it, instead of `album_id`.
+                project_type_id:
+                  type: integer
+                  nullable: true
+                  description: The Project Type its Projects start with. `null` for the default, Universal.
+            example:
+              album_id: 318
+              project_type_id: 9
+      responses:
+        "200":
+          description: The Project Template
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProjectTemplate'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /project_categories/{id}/projects:
     get:
       tags: [Projects]
@@ -32832,6 +32892,20 @@ components:
         - $ref: '#/components/schemas/ProjectTemplateSummary'
         - type: object
           properties:
+            album:
+              type: object
+              nullable: true
+              description: The Album its Projects join
+              properties:
+                id: {type: integer, example: 318}
+                name: {type: string, example: Youth clubs}
+            project_type:
+              type: object
+              nullable: true
+              description: The Project Type its Projects start with. Universal unless another was chosen
+              properties:
+                id: {type: integer, example: 9}
+                name: {type: string, example: Youth provision}
             settings:
               type: array
               description: Only the settings that are on
