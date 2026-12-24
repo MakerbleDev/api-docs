@@ -1386,10 +1386,22 @@ function buildDocsPage() {
           ${endpointCard("GET", "/project_categories/{id}", "Get a Project Template", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Project Template as above, in <code>data</code>, with <code>settings</code> (only those that are on: <code>key</code>, <code>label</code>, <code>ticked</code>, <code>values</code>, <code>links</code>) and <code>fields</code> (the form in order: <code>label</code>, <code>kind</code>, <code>field_id</code>, <code>data_type</code>, <code>required</code>, <code>description</code>)" },
+            { code: "200", cls: "response-2xx", desc: "The Project Template as above, in <code>data</code>, with <code>album</code> (the one its Projects join, or <code>null</code>) and <code>project_type</code> (Universal unless another was chosen), each <code>{id, name}</code>, <code>settings</code> (only those that are on: <code>key</code>, <code>label</code>, <code>ticked</code>, <code>values</code>, <code>links</code>) and <code>fields</code> (the form in order: <code>label</code>, <code>kind</code>, <code>field_id</code>, <code>data_type</code>, <code>required</code>, <code>description</code>)" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" }
           ], "Only the organisation's Organisation Admins and Project Creators can use it.")}
+          ${endpointCard("PATCH", "/project_categories/{id}", "Update a Project Template", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
+            { name: "album_id", in: "body", type: "integer", required: false, desc: "The Album its Projects join, one of the organisation's. <code>null</code> stops adding Projects to an Album" },
+            { name: "new_album_name", in: "body", type: "string", required: false, desc: "Makes an Album with this name, which you manage, and uses it instead of <code>album_id</code>" },
+            { name: "project_type_id", in: "body", type: "integer", required: false, desc: "The Project Type its Projects start with. <code>null</code> for the default, Universal" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Project Template, as Get a Project Template returns it" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of its organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "The Album isn't the organisation's, the new Album's name is blank or can't be used, or the Project Type doesn't exist" }
+          ], "Choosing an Album adds the template's existing Projects to it, and later ones as they are made. Projects are never removed from an Album they are already in.")}
           ${endpointCard("GET", "/project_categories/{id}/projects", "List the Projects made using a Project Template", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
