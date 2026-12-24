@@ -16037,6 +16037,67 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /demo_logins:
+    post:
+      tags: [Projects]
+      summary: Make a demo login for a partner
+      operationId: createDemoLogin
+      description: |
+        Make your own demo login for one partner's Project, so that you can see their Microsite as
+        they do. It is a Project Reporter on the Project, at a plus address of your own email. It
+        takes no seat and gets no emails. Asked for the same Project again, it returns the one you
+        have. Only an Organisation Admin can do this, for a Project whose Project Template (Project
+        Category) has a Microsite.
+
+        There is nothing here to sign in with. Use Try for yourself on the Project Template's profile
+        page, which signs you out of your own account and into the demo one. Nobody else can use it.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [project_id]
+              properties:
+                project_id:
+                  type: integer
+                  description: The partner's Project
+            example:
+              project_id: 9120
+      responses:
+        "201":
+          description: Your demo login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: {type: integer, example: 31}
+                      user:
+                        type: object
+                        properties:
+                          id: {type: integer, example: 7412}
+                          name: {type: string, example: Acorn Youth Club (demo)}
+                          email: {type: string, example: sam+demo-9120@example.com}
+                      project:
+                        type: object
+                        properties:
+                          id: {type: integer, example: 9120}
+                          name: {type: string, example: Acorn Youth Club}
+                      created_at: {type: string, format: date-time}
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /project_categories/{id}/projects:
     get:
       tags: [Projects]
