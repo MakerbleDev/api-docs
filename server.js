@@ -1419,6 +1419,15 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not an organisation you work in" },
             { code: "422", cls: "response-4xx", desc: "A name is missing or already used, or a choice isn't one of those listed. Nothing is made" }
           ], "Makes a Project Template and an Album for your partners, and a Project for each one you name, so you see everyone's results together.")}
+          ${endpointCard("POST", "/demo_logins", "Make a demo login for a partner", true, [
+            { name: "project_id", in: "body", type: "integer", required: true, desc: "The partner's Project. Its Project Template must have a Microsite" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>data</code> with <code>id</code>, <code>user</code> (<code>id</code>, <code>name</code>, <code>email</code>), <code>project</code> (<code>id</code>, <code>name</code>) and <code>created_at</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of its organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or in an organisation you don't work in" },
+            { code: "422", cls: "response-4xx", desc: "The Project Template has no Microsite, or the demo login's email address already has an account" }
+          ], "Makes your own demo login, or returns the one you have, so you can see what a partner sees. It takes no seat. You sign in to it with Try for yourself on the Project Template's profile page; nobody else can use it.")}
           ${endpointCard("GET", "/project_categories/{id}/projects", "List the Projects made using a Project Template", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
