@@ -1771,7 +1771,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/albums/{id}", "Get an Album", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Album ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The Album: its settings, <code>manager_ids</code>, <code>analyst_ids</code>, <code>project_ids</code> and <code>pending_project_ids</code>" },
+            { code: "200", cls: "response-2xx", desc: "The Album: its settings, <code>manager_ids</code>, <code>analyst_ids</code>, <code>project_ids</code>, <code>pending_project_ids</code> and <code>microsite</code>, the Project Template every Project in it was made with (or null)" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "Not found, or an Album you can't see" }
           ])}
