@@ -1402,6 +1402,23 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
             { code: "422", cls: "response-4xx", desc: "The Album isn't the organisation's, the new Album's name is blank or can't be used, or the Project Type doesn't exist" }
           ], "Choosing an Album adds the template's existing Projects to it, and later ones as they are made. Projects are never removed from an Album they are already in.")}
+          ${endpointCard("POST", "/partnerships", "Set up a partnership", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation setting up its partners" },
+            { name: "name", in: "body", type: "string", required: true, desc: "What the partnership is called. Its Project Template and Album get this name" },
+            { name: "responses", in: "body", type: "array", required: true, desc: "<code>anonymous</code> (one link anyone can answer from), <code>survey_requests</code> (each person is sent their own link) or both" },
+            { name: "story_category_id", in: "body", type: "integer", required: false, desc: "The Survey (Story Category) partners collect responses to" },
+            { name: "partner_names", in: "body", type: "array", required: false, desc: "Up to three partners. Each gets a new Project with this name" },
+            { name: "self_signup", in: "body", type: "boolean", required: false, desc: "Lets partners sign up themselves through a public link, instead of naming them" },
+            { name: "welcome_message", in: "body", type: "string", required: false, desc: "What partners read once they have signed up, and in their email" },
+            { name: "tabs", in: "body", type: "array", required: false, desc: "What is in their Microsite's menu besides Home: <code>results</code> (the default), <code>progress_board</code>, <code>demographics</code>, <code>events</code>" },
+            { name: "home_page", in: "body", type: "string", required: false, desc: "The page partners start on, which has to be in the menu: <code>Survey Results</code> (the default), <code>Progress Board</code>, <code>Demographic Comparison</code>, <code>Events</code> or <code>Send Survey Invitations</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>data</code> with <code>project_template</code>, as Get a Project Template returns it, and <code>projects</code>, each <code>{id, name}</code>" },
+            { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Admin of the organisation" },
+            { code: "404", cls: "response-4xx", desc: "Not an organisation you work in" },
+            { code: "422", cls: "response-4xx", desc: "A name is missing or already used, or a choice isn't one of those listed. Nothing is made" }
+          ], "Makes a Project Template and an Album for your partners, and a Project for each one you name, so you see everyone's results together.")}
           ${endpointCard("GET", "/project_categories/{id}/projects", "List the Projects made using a Project Template", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Project Template (Project Category) id" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
