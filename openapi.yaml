@@ -10147,10 +10147,16 @@ paths:
       tags: [Project Story Categories]
       summary: Change a Survey Campaign's settings
       description: |
-        Turns "Force colleagues to select an interval" on or off, as the Survey Campaign
-        Settings page does. When on and the Survey Campaign has intervals (Waves), every story,
-        survey invitation, shared link and automation for it must name an interval. Requires
-        Project Editor (Project Manager) or Organisation Editor (Organisation Admin) access.
+        Changes a Survey Campaign's settings. Send at least one of them.
+
+        - `force_interval` turns "Force colleagues to select an interval" on or off, as the Survey
+          Campaign Settings page does. When on and the Survey Campaign has intervals (Waves), every
+          story, survey invitation, shared link and automation for it must name an interval.
+        - `allow_sign_out_story` turns the public link on or off, as the Collect responses page does.
+          While it is on, anyone with `public_link` can answer without signing in. If the Survey
+          Campaign requires an interval, add `send_survey_wave_id` to the link's query.
+
+        Requires Project Editor (Project Manager) or Organisation Editor (Organisation Admin) access.
       operationId: updateProjectStoryCategory
       security: [{tokenAuth: []}]
       requestBody:
@@ -10159,10 +10165,21 @@ paths:
           application/json:
             schema:
               type: object
-              required: [force_interval]
+              minProperties: 1
               properties:
-                force_interval: {type: boolean}
-            example: {force_interval: true}
+                force_interval:
+                  type: boolean
+                  description: Force colleagues to select an interval
+                allow_sign_out_story:
+                  type: boolean
+                  description: true lets anyone with the public link answer without signing in, false turns the link off
+            examples:
+              force_interval:
+                summary: Force an interval
+                value: {force_interval: true}
+              public_link:
+                summary: Turn the public link on
+                value: {allow_sign_out_story: true}
       responses:
         "200":
           description: The updated Survey Campaign
@@ -10226,6 +10243,70 @@ paths:
               schema: {$ref: '#/components/schemas/Error'}
               example:
                 error: "This survey can't be removed from Youth Club because survey responses have been recorded with it in this project. You can deactivate it instead."
+
+  /project_story_categories/{id}/sample_responses:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer}
+        description: The Survey Campaign (Project Story Category) ID
+    post:
+      tags: [Project Story Categories]
+      summary: Add sample responses to a Survey Campaign
+      description: |
+        Adds six made-up responses to a Survey Campaign that nobody has answered, so you can see what
+        its results will look like, as the Collect responses page does. They are labelled as samples,
+        notify nobody and count in totals until they are removed. The first real response removes
+        them. Calling it again while there are samples adds no more.
+
+        Refused with 422 and the reason once there are real responses, or when the Survey has no
+        questions sample responses can answer. Requires Project Editor (Project Manager) or
+        Organisation Editor (Organisation Admin) access.
+      operationId: addSampleResponses
+      security: [{tokenAuth: []}]
+      responses:
+        "201":
+          description: The Survey Campaign has sample responses
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SampleResponses'}
+              example: {project_story_category_id: 812, sample_responses: 6}
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user may not change this Survey Campaign
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      tags: [Project Story Categories]
+      summary: Remove a Survey Campaign's sample responses
+      description: |
+        Removes the sample responses. Real responses are never touched. Requires Project Editor
+        (Project Manager) or Organisation Editor (Organisation Admin) access.
+      operationId: removeSampleResponses
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The Survey Campaign has no sample responses
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SampleResponses'}
+              example: {project_story_category_id: 812, sample_responses: 0}
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user may not change this Survey Campaign
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          $ref: '#/components/responses/NotFound'
 
   /project_story_categories/{id}/survey_links:
     parameters:
@@ -18684,6 +18765,9 @@ paths:
                           from: {type: integer, example: 0}
                           to: {type: integer, example: 4}
                           description: {type: string}
+                    exclude_incomplete_responses:
+                      type: boolean
+                      description: Score only responses that answer every scored question
                 question_grids:
                   type: array
                   description: Question Grids, each an Outcome and the numbers of the scale questions shown as one table under its title
@@ -18917,9 +19001,19 @@ paths:
       summary: Change a Survey
       operationId: updateSurvey
       description: |
-        Changes a Survey's (Story Category's) name, description and intro message, as the Survey's
-        Edit page does. Send only what changes. You must be able to edit the Survey: an editor of the
-        organisation that owns it.
+        Changes a Survey's (Story Category's) name, description, intro message, intervals, scoring and
+        look, as the Survey's design page does. Send only what changes. You must be able to edit the
+        Survey: an editor of the organisation that owns it.
+
+        - `intervals`: the Survey's intervals in order, for comparing answers over time. This is the
+          whole list: an interval left out is deleted, with the changes made to questions in it, unless
+          responses are recorded against it. To rename one and keep its responses, give
+          `{name, previous_name}`. An empty list makes it a one-off Survey. All the organisation's
+          Projects using the Survey share them.
+        - `scoring`: replaces the Survey's scoring and verdicts. Only scale questions whose answers all
+          have points can be scored, and the verdicts must cover every possible total without gaps or
+          overlaps. `{enabled: false}` on its own stops scoring and keeps it for another time.
+        - `look`: how the Survey looks to people answering it.
 
         A name your organisation already uses for another Survey (ignoring case) is `422`, naming
         that Survey. A Survey you can see but not edit, such as another organisation's public
@@ -18941,9 +19035,49 @@ paths:
                 intro_message:
                   type: string
                   description: Shown to people before they start
+                intervals:
+                  type: array
+                  description: Every interval in order, each its name or `{name, previous_name}`
+                  items:
+                    oneOf:
+                      - {type: string}
+                      - type: object
+                        required: [name]
+                        properties:
+                          name: {type: string}
+                          previous_name:
+                            type: string
+                            description: The interval's current name, to rename it
+                scoring:
+                  type: object
+                  properties:
+                    enabled:
+                      type: boolean
+                      description: false stops scoring
+                    questions:
+                      type: array
+                      description: The numbers of the scale questions whose points add up
+                      items: {type: integer}
+                    verdicts:
+                      type: array
+                      items:
+                        type: object
+                        required: [name, from, to]
+                        properties:
+                          name: {type: string}
+                          from: {type: integer}
+                          to: {type: integer}
+                          description: {type: string}
+                    exclude_incomplete_responses:
+                      type: boolean
+                      description: Score only responses that answer every scored question
+                look:
+                  $ref: '#/components/schemas/SurveyLook'
             example:
               name: "Job readiness check-in"
               intro_message: "This takes about two minutes."
+              intervals: ["Baseline", {name: "Endline", previous_name: "After"}]
+              look: {question_choice_type: immersive}
       responses:
         "200":
           $ref: '#/components/responses/LibraryItemUpdated'
@@ -18970,6 +19104,14 @@ paths:
         - `remove`: `number`. The question is taken off the Survey; the Metric or Field behind it is kept.
         - `replace`: `number` and `question`.
         - `move`: `number` and `to`.
+        - `set_rules`: `number` and `question` with any of the rules below. It keeps the question and its
+          answers. Numbers inside the rules are those the questions have after all the changes.
+          - `display_if` (Hide Unless) and `skip_to` (Jump To) each replace the question's rules of that
+            kind; an empty list removes them.
+          - `once_per_contact`, for Fields.
+          - `by_interval` and `only_in_intervals` (Adjust When) together replace how the question is
+            reworded or hidden in the Survey's intervals. An empty `by_interval` goes back to the usual
+            question everywhere.
 
         A new question takes the same format as in **Create a Survey with its questions**: reuse a
         Metric, Field or Activity tracker by id, or define `new_metric` or `new_field`. A new item
@@ -18997,7 +19139,7 @@ paths:
                     properties:
                       action:
                         type: string
-                        enum: [add, remove, replace, move]
+                        enum: [add, remove, replace, move, set_rules]
                       number:
                         type: integer
                       to:
@@ -19012,6 +19154,8 @@ paths:
                 - {action: add, number: 1, question: {metric_id: 14702, is_mandatory: true}}
                 - {action: remove, number: 3}
                 - {action: move, number: 2, to: 4}
+                - {action: set_rules, number: 3, question: {display_if: [{question: 2, answers: ["Yes"]}]}}
+                - {action: set_rules, number: 2, question: {by_interval: [{interval: Endline, respondent: participant, question: "How do you feel now?"}]}}
       responses:
         "200":
           $ref: '#/components/responses/LibraryItemUpdated'
@@ -33767,6 +33911,9 @@ components:
               type: boolean
         is_mandatory:
           type: boolean
+        once_per_contact:
+          type: boolean
+          description: Fields only. Asks the question separately for each Contact when a response covers several. Returned only when true.
         choice:
           type: string
           enum: [single_choice, unlimited_choice, limited_choice]
@@ -37683,6 +37830,42 @@ components:
                       type: integer
                       example: 0
 
+    SampleResponses:
+      type: object
+      properties:
+        project_story_category_id: {type: integer}
+        sample_responses:
+          type: integer
+          description: How many sample responses the Survey Campaign now has
+
+    SurveyLook:
+      type: object
+      description: |
+        How the Survey looks to people answering it (Look and feel). Send only what should change; an
+        empty string clears a colour, size or font. The colours, sizes and font only show with
+        `design_choice_type: custom`.
+      properties:
+        question_choice_type:
+          type: string
+          enum: [scrolling, immersive]
+          description: All questions on one page, or one at a time
+        design_choice_type: {type: string, enum: [classic, custom]}
+        display_project_name: {type: boolean}
+        transparent_question_canvas: {type: string, enum: [transparent, "false"]}
+        background_colour: {type: string, example: "#2D3E58"}
+        question_canvas_colour: {type: string}
+        text_box_colour: {type: string}
+        question_font_colour: {type: string}
+        answer_choices_font_colour: {type: string}
+        section_font_colour: {type: string}
+        button_font: {type: string}
+        button_font_color: {type: string}
+        button_background_color: {type: string}
+        button_border_color: {type: string}
+        question_font_size: {type: number, minimum: 8, maximum: 72}
+        answer_choices_font_size: {type: number, minimum: 8, maximum: 72}
+        section_font_size: {type: number, minimum: 8, maximum: 72}
+
     ProjectStoryCategory:
       allOf:
         - $ref: '#/components/schemas/Timestamps'
@@ -37696,6 +37879,13 @@ components:
               type: integer
             allow_sign_out_story:
               type: boolean
+              description: Whether anyone with the public link can answer without signing in
+            public_link:
+              type: string
+              nullable: true
+              description: >-
+                The address anyone can answer the Survey at, or null while allow_sign_out_story is false. If the
+                Survey Campaign requires an interval, add send_survey_wave_id to its query.
             allow_respondent_finish_later:
               type: boolean
               description: >-

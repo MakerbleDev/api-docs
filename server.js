@@ -2622,13 +2622,29 @@ function buildDocsPage() {
           ], [{ code: "200", cls: "response-2xx", desc: "Surveys deployed to specific Projects, with their display settings (including hide_unanswered_questions and allow_respondent_finish_later)" }])}
           ${endpointCard("PATCH", "/project_story_categories/{id}", "Change a Survey Campaign's settings", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" },
-            { name: "force_interval", in: "body", type: "boolean", required: true, desc: "\"Force colleagues to select an interval\": when true and the campaign has Waves, every story, survey invitation, shared link and automation for it must name an interval" }
+            { name: "force_interval", in: "body", type: "boolean", required: false, desc: "\"Force colleagues to select an interval\": when true and the campaign has Waves, every story, survey invitation, shared link and automation for it must name an interval" },
+            { name: "allow_sign_out_story", in: "body", type: "boolean", required: false, desc: "<code>true</code> lets anyone with the public link answer without signing in; <code>false</code> turns the link off" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The updated Survey Campaign, with <code>force_interval</code>" },
+            { code: "200", cls: "response-2xx", desc: "The updated Survey Campaign, with <code>force_interval</code>, <code>allow_sign_out_story</code> and <code>public_link</code> (<code>null</code> while the link is off)" },
             { code: "403", cls: "response-4xx", desc: "Not a Project Editor or Organisation Editor" },
             { code: "404", cls: "response-4xx", desc: "Survey Campaign not found, or another organisation's" },
-            { code: "422", cls: "response-4xx", desc: "<code>force_interval</code> missing or not true/false" }
-          ], "New Survey Campaigns have <code>force_interval: true</code>; existing ones were left at <code>false</code>.")}
+            { code: "422", cls: "response-4xx", desc: "No setting sent, or one is not true/false" }
+          ], "New Survey Campaigns have <code>force_interval: true</code>; existing ones were left at <code>false</code>. Send at least one setting. If the campaign requires an interval, add <code>send_survey_wave_id</code> to the query of <code>public_link</code>.")}
+          ${endpointCard("POST", "/project_story_categories/{id}/sample_responses", "Add sample responses to a Survey Campaign", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>{project_story_category_id, sample_responses: 6}</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not a Project Editor or Organisation Editor" },
+            { code: "404", cls: "response-4xx", desc: "Survey Campaign not found, or another organisation's" },
+            { code: "422", cls: "response-4xx", desc: "It already has real responses, or the Survey has no questions sample responses can answer" }
+          ], "Six made-up responses that show what the results will look like. They are labelled as samples, notify nobody and count in totals until they are removed. The first real response removes them.")}
+          ${endpointCard("DELETE", "/project_story_categories/{id}/sample_responses", "Remove a Survey Campaign's sample responses", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>{project_story_category_id, sample_responses: 0}</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not a Project Editor or Organisation Editor" },
+            { code: "404", cls: "response-4xx", desc: "Survey Campaign not found, or another organisation's" }
+          ], "Real responses are never touched.")}
           ${endpointCard("DELETE", "/project_story_categories/{id}", "Remove a Survey from a Project", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Survey Campaign (Project Story Category) ID" }
           ], [
@@ -3274,13 +3290,13 @@ function buildDocsPage() {
           ${endpointCard("POST", "/surveys", "Create a Survey with its questions", true, [
             { name: "organisation_id", in: "body", type: "integer", required: true, desc: "The organisation (Charity) that will own it; you must be one of its editors" },
             { name: "name", in: "body", type: "string", required: true, desc: "The Survey's name" },
-            { name: "questions", in: "body", type: "array", required: true, desc: "In order, at most 50. Each has exactly one of <code>metric_id</code>, <code>field_id</code>, <code>activity_tracker_id</code> (reuse), <code>new_metric</code> {name, metric_type, default_question, outcome_id, list_id or list {name, choices}, unit_id} or <code>new_field</code> {field_name, field_data_type}; plus optional <code>is_mandatory</code>, <code>choice</code>, <code>external_description</code>, and, with <code>intervals</code>, <code>by_interval</code> and <code>only_in_intervals</code>" },
+            { name: "questions", in: "body", type: "array", required: true, desc: "In order, at most 50. Each has exactly one of <code>metric_id</code>, <code>field_id</code>, <code>activity_tracker_id</code> (reuse), <code>new_metric</code> {name, metric_type, default_question, outcome_id, list_id or list {name, choices}, unit_id} or <code>new_field</code> {field_name, field_data_type}; plus optional <code>is_mandatory</code>, <code>choice</code>, <code>external_description</code>, <code>once_per_contact</code> (Fields only: ask it separately for each Contact a response covers), and, with <code>intervals</code>, <code>by_interval</code> and <code>only_in_intervals</code>" },
             { name: "intervals", in: "body", type: "array", required: false, desc: "The Survey's Shared Intervals in order, at most 10, e.g. <code>[\"Baseline\", \"Endpoint\"]</code>, for a Survey answered more than once. Projects it is added to later use them" },
             { name: "questions[].by_interval", in: "body", type: "array", required: false, desc: "Adjust When: entries <code>{interval, respondent, question}</code> reword the question, <code>{interval, respondent, hide: true}</code> hide it. Leave out <code>interval</code> for every Interval and <code>respondent</code> (<code>participant</code>, <code>colleague</code>, <code>observer</code>, <code>public</code>) for everyone; where two cover the same place, the one naming more wins" },
             { name: "questions[].only_in_intervals", in: "body", type: "array", required: false, desc: "Show the question only in these Intervals, e.g. <code>[\"Endpoint\"]</code>" },
             { name: "questions[].display_if", in: "body", type: "object", required: false, desc: "Display If: <code>{question, answers}</code> shows the question only when that earlier question (by number, counting section headings) is answered with one of <code>answers</code>. The earlier question must be a scale Metric: for yes/no, one on a Yes - No List" },
             { name: "questions[].skip_to", in: "body", type: "array", required: false, desc: "Skip To, on a scale question: <code>[{answers, question}]</code> jumps forward to a later question that isn't mandatory. Each answer in one entry only; a Survey can't skip to its end" },
-            { name: "scoring", in: "body", type: "object", required: false, desc: "Scoring and Verdicts: <code>{questions, verdicts: [{name, from, to, description}]}</code> adds up those questions' points into bands. Give new scale Metrics <code>points</code> per answer (<code>new_metric.points</code>); a reused Metric can be scored only if it already has points. Bands must cover every possible total with no gaps" },
+            { name: "scoring", in: "body", type: "object", required: false, desc: "Scoring and Verdicts: <code>{questions, verdicts: [{name, from, to, description}]}</code> adds up those questions' points into bands. Give new scale Metrics <code>points</code> per answer (<code>new_metric.points</code>); a reused Metric can be scored only if it already has points. Bands must cover every possible total with no gaps. <code>exclude_incomplete_responses: true</code> scores only responses that answer every scored question" },
             { name: "question_grids", in: "body", type: "array", required: false, desc: "Question Grids: <code>[{outcome_id, questions}]</code> shows scale questions that measure the Outcome first and share one List as one table, headed by the Outcome's title. List every scale question of that Outcome; grid questions can't have <code>display_if</code> or <code>skip_to</code>" },
             { name: "description / intro_message", in: "body", type: "string", required: false, desc: "Shown with the Survey" },
             { name: "departments / causes / sub_causes", in: "body", type: "array", required: false, desc: "Names, for the Explore filters" },
@@ -3315,17 +3331,20 @@ function buildDocsPage() {
           ${endpointCard("PATCH", "/surveys/{id}", "Change a Survey", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
             { name: "name", in: "body", type: "string", required: false, desc: "A new name; one your organisation already uses for another Survey is 422" },
-            { name: "description / intro_message", in: "body", type: "string", required: false, desc: "Shown with the Survey, and to people before they start" }
+            { name: "description / intro_message", in: "body", type: "string", required: false, desc: "Shown with the Survey, and to people before they start" },
+            { name: "intervals", in: "body", type: "array", required: false, desc: "Every interval in order, e.g. <code>[\"Baseline\", {\"name\": \"Endline\", \"previous_name\": \"After\"}]</code>. One left out is deleted unless it has responses; <code>previous_name</code> renames one and keeps its responses; an empty list makes it a one-off Survey" },
+            { name: "scoring", in: "body", type: "object", required: false, desc: "<code>{questions, verdicts: [{name, from, to, description}], exclude_incomplete_responses}</code> replaces the Survey's scoring and verdicts. <code>{enabled: false}</code> stops scoring and keeps it for another time" },
+            { name: "look", in: "body", type: "object", required: false, desc: "How it looks to people answering: <code>question_choice_type</code> (<code>scrolling</code> or <code>immersive</code>), <code>design_choice_type</code> (<code>classic</code> or <code>custom</code>), <code>display_project_name</code>, and colours, a button font and text sizes for a custom design. An empty string clears one" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it" },
             { code: "401", cls: "response-4xx", desc: "Missing or invalid token" },
             { code: "403", cls: "response-4xx", desc: "You can see it but may not change it, e.g. another organisation's public item" },
             { code: "404", cls: "response-4xx", desc: "Not one you can see" },
-            { code: "422", cls: "response-4xx", desc: "The name is blank or already used; nothing is changed" }
-          ], "As the Survey's Edit page does. Send only what changes; you must be an editor of the organisation that owns it.")}
+            { code: "422", cls: "response-4xx", desc: "The name is blank or already used, or the intervals, scoring or look can't be used; nothing is changed" }
+          ], "As the Survey's design page does. Send only what changes; you must be an editor of the organisation that owns it.")}
           ${endpointCard("PATCH", "/surveys/{id}/questions", "Change a Survey's questions", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Survey (Story Category) id" },
-            { name: "changes", in: "body", type: "array", required: true, desc: "In order, each applied to the questions as the changes before it left them. Each has an <code>action</code>: <code>add</code> (<code>question</code>, optional <code>number</code>), <code>remove</code> (<code>number</code>), <code>replace</code> (<code>number</code>, <code>question</code>) or <code>move</code> (<code>number</code>, <code>to</code>). A <code>question</code> is as in Create a Survey with its questions" },
+            { name: "changes", in: "body", type: "array", required: true, desc: "In order, each applied to the questions as the changes before it left them. Each has an <code>action</code>: <code>add</code> (<code>question</code>, optional <code>number</code>), <code>remove</code> (<code>number</code>), <code>replace</code> (<code>number</code>, <code>question</code>) <code>move</code> (<code>number</code>, <code>to</code>) or <code>set_rules</code> (<code>number</code>, <code>question</code> with any of <code>display_if</code>, <code>skip_to</code>, <code>once_per_contact</code>, <code>by_interval</code> and <code>only_in_intervals</code>), which keeps the question and its answers. An empty list removes the rules of that kind. Otherwise a <code>question</code> is as in Create a Survey with its questions" },
             { name: "force", in: "body", type: "boolean", required: false, desc: "<code>true</code> to create new items even though near-identical ones exist" }
           ], [
             { code: "200", cls: "response-2xx", desc: "Changed: <code>data</code> is the Survey as Get a library item shows it, with its questions in their new order and <code>outcomes</code> saying how many other Metrics each Outcome adds to Projects using it" },
