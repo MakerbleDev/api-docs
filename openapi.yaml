@@ -35754,6 +35754,18 @@ components:
           items:
             type: integer
           description: Projects invited to join, until their managers accept. Not in list responses.
+        microsite:
+          type: object
+          nullable: true
+          description: >-
+            The Project Template (Project Category) every Project in the Album was made with, shown on screen as its
+            Microsite. Null when the Projects come from more than one, when any has none, or when the user can't open its
+            profile page. Not in list responses.
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
         target_type:
           type: string
           nullable: true
