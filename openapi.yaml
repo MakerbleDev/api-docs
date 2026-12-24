@@ -15938,6 +15938,105 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /partnerships:
+    post:
+      tags: [Projects]
+      summary: Set up a partnership
+      operationId: createPartnership
+      description: |
+        Set up partner organisations, such as your clients or members, to collect responses to a
+        Survey (Story Category) from their own Microsite. It makes a Project Template (Project
+        Category) and an Album with the partnership's name. Every partner's Project joins both, so
+        you see everyone's results together. Name up to three partners and each gets a Project, or
+        set `self_signup` so that partners sign up through a public link. Only an Organisation Admin
+        can do this.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [charity_id, name, responses]
+              properties:
+                charity_id:
+                  type: integer
+                  description: The organisation setting up its partners
+                name:
+                  type: string
+                  description: What the partnership is called. No Project Template of the organisation can have this name already.
+                responses:
+                  type: array
+                  items:
+                    type: string
+                    enum: [anonymous, survey_requests]
+                  description: |
+                    `anonymous`: each partner has one link that anyone can answer from without signing in.
+                    `survey_requests`: partners send each person their own link from their Microsite.
+                story_category_id:
+                  type: integer
+                  description: The Survey partners collect responses to
+                partner_names:
+                  type: array
+                  maxItems: 3
+                  items:
+                    type: string
+                  description: Each one gets a new Project with this name. Ignored when `self_signup` is true.
+                self_signup:
+                  type: boolean
+                  default: false
+                  description: Lets partners sign up themselves
+                welcome_message:
+                  type: string
+                  description: What partners read once they have signed up, and in their email. Used with `self_signup`.
+                tabs:
+                  type: array
+                  default: [results]
+                  items:
+                    type: string
+                    enum: [results, progress_board, demographics, events]
+                  description: What is in the Microsite's menu besides Home
+                home_page:
+                  type: string
+                  default: Survey Results
+                  enum: [Survey Results, Progress Board, Demographic Comparison, Events, Send Survey Invitations]
+                  description: The page partners start on. It has to be in the menu.
+            example:
+              charity_id: 42
+              name: Clients
+              responses: [anonymous]
+              story_category_id: 1201
+              partner_names: [Acorn Youth Club, Beech House]
+      responses:
+        "201":
+          description: What was made
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      project_template:
+                        $ref: '#/components/schemas/ProjectTemplate'
+                      projects:
+                        type: array
+                        description: A Project for each partner named
+                        items:
+                          type: object
+                          properties:
+                            id: {type: integer, example: 9120}
+                            name: {type: string, example: Acorn Youth Club}
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /project_categories/{id}/projects:
     get:
       tags: [Projects]
