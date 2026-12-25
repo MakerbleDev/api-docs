@@ -4299,6 +4299,27 @@ paths:
                 representative_phone_number:
                   type: string
                   description: "The representative's phone number in international format, e.g. +447700900123"
+                regulatory_answers:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: "The extra answers the Organisation's country needs, by the keys in country_requirements.answers, e.g. {\"nationality\": \"South African\"}. Keys the country doesn't ask for are ignored; a blank value removes the answer"
+                regulatory_documents:
+                  type: object
+                  description: "The documents the Organisation's country needs, by the keys in country_requirements.documents. Each is {document_type, file}: document_type is one of that document's types (the first when left out), and file is a multipart upload or {filename, data} with the file's contents in base64 (JPEG, PNG or PDF, up to 5 MB). Sending a document again replaces it"
+                  additionalProperties:
+                    type: object
+                    properties:
+                      document_type:
+                        type: string
+                      file:
+                        type: object
+                        properties:
+                          filename:
+                            type: string
+                          data:
+                            type: string
+                            description: "The file's contents in base64"
             example:
               website_url: https://www.example.org
               city: London
@@ -44619,3 +44640,76 @@ components:
           type: string
           nullable: true
           description: "The representative's phone number in international format, e.g. +447700900123"
+        regulatory_answers:
+          type: object
+          additionalProperties:
+            type: string
+            nullable: true
+          description: "The extra answers the Organisation's country needs before an SMS number can be bought there, by key"
+        country_requirements:
+          type: object
+          description: "What the Organisation's country needs beyond these details. Empty lists when it needs nothing more"
+          properties:
+            answers:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  label:
+                    type: string
+                  hint:
+                    type: string
+            documents:
+              type: array
+              description: "Documents to upload on the Supplementary Details page"
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  label:
+                    type: string
+                  hint:
+                    type: string
+                  types:
+                    type: array
+                    description: "The document types accepted for it"
+                    items:
+                      type: string
+        regulatory_documents:
+          type: array
+          description: "The documents uploaded so far"
+          items:
+            type: object
+            properties:
+              slot:
+                type: string
+                description: "The document's key in country_requirements.documents"
+              document_type:
+                type: string
+              file_kept:
+                type: boolean
+                description: "False once Twilio has approved the documents and Makerble has deleted its copy of the file"
+        sms_number:
+          type: object
+          nullable: true
+          description: "The Organisation's own SMS number, bought automatically once Twilio approves these details. Null before it has an SMS account"
+          properties:
+            status:
+              type: string
+              enum: [not_started, needs_audit, pending, active, failed, manual_review]
+              description: "active once the number can send; manual_review when a person at Makerble has to step in"
+            phone_number:
+              type: string
+              nullable: true
+              description: "The number in international format, once it is active"
+            regulatory_bundle_status:
+              type: string
+              enum: [not_started, pending_review, in_review, twilio_approved, provisionally_approved, twilio_rejected, failed]
+              description: "Where Twilio's check of the documents for buying the number has got to. When twilio_rejected, the details are editable again: correct them and save to send them again"
+            rejection_reason:
+              type: string
+              nullable: true
+              description: "Why Twilio rejected the details for the number, when it gives a reason. Null unless regulatory_bundle_status is twilio_rejected"
