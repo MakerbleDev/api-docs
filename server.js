@@ -5598,6 +5598,20 @@ function buildDocsPage() {
           ], [
             { code: "200", cls: "response-2xx", desc: "The series you are an Event Worker or Manager in, by your next event in each" }
           ])}
+          ${endpointCard("POST", "/registers", "Start a Register", true, [
+            { name: "name", type: "string", required: true, desc: "What the register is for; the series is named after it" },
+            { name: "start_datetime / end_datetime", type: "string", required: true, desc: "The first session, ISO 8601; without an offset it is local to timezone" },
+            { name: "recurring_schedule", type: "object", required: true, desc: "{ frequency, interval, days_of_week, days_of_month }" },
+            { name: "recurring_end_date", type: "string", required: true, desc: "YYYY-MM-DD, the last day of the series. Up to 200 sessions" },
+            { name: "timezone", type: "string", required: false, desc: "IANA time zone name; defaults to yours" },
+            { name: "project_id", type: "integer", required: false, desc: "A project you edit; defaults to the one made with your organisation" },
+            { name: "charity_id", type: "integer", required: false, desc: "Without project_id, which organisation to use; defaults to the newest you administer" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The first event of the series" },
+            { code: "403", cls: "response-4xx", desc: "You can't start a register here" },
+            { code: "404", cls: "response-4xx", desc: "Not a project you can use for a register" },
+            { code: "422", cls: "response-4xx", desc: "Every problem with the request, as errors" }
+          ])}
           ${endpointCard("GET", "/events/{id}/register", "Get an event series' Register", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Any event in the series" },
             { name: "page / per_page", type: "integer", required: false, desc: "Pagination of guests" }
