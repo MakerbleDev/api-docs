@@ -17312,6 +17312,11 @@ paths:
                   description: HTML, as the rich text editor saves it
                 number_content:
                   type: number
+                show_contact_names:
+                  type: boolean
+                  description: |
+                    For a question that shows a Custom Table: shows or hides the Contacts' names, for this
+                    Report only and straight away
                 table_rows:
                   type: array
                   items:
@@ -17363,6 +17368,88 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/contents/{question_id}/rows:
+    get:
+      tags: [Reports]
+      summary: List the rows of the Custom Table a Report shows
+      operationId: listReportContentRows
+      description: |
+        For a question that shows a Custom Table (preset `custom_table`): one row per Contact the
+        Report covers, as they were when its data was taken. `values` are in the order of `headers`.
+        Columns showing Contacts' names are left out while the Report hides them. There are no rows
+        until the data has been taken. For anyone who can read the Report.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 15
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 31
+          description: A question of the Report's template that shows a Custom Table
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: One page of rows
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+                  page_size:
+                    type: integer
+                  page_count:
+                    type: integer
+                  total_count:
+                    type: integer
+                    description: Every Contact in the table
+                  headers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                        label:
+                          type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        contact_id:
+                          type: integer
+                        values:
+                          type: array
+                          items:
+                            type: string
+                            nullable: true
+              example:
+                page: 1
+                page_size: 2
+                page_count: 1
+                total_count: 2
+                headers:
+                  - {key: "0", label: Goal}
+                  - {key: "1", label: Sessions - total value}
+                data:
+                  - {contact_id: 812, values: [Find work, "3"]}
+                  - {contact_id: 815, values: [Learn to cook, "1"]}
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -17435,8 +17522,8 @@ paths:
         other Reports stay as they are. Send only what should change. `sources` replaces the list
         ReportMaker writes from; an empty list lets ReportMaker choose again, and is refused when the
         template's author chose sources and the question shows no figures. For a question that
-        shows figures from your data, `metrics`, `breakdown_by`, `second_breakdown_by` and
-        `tracker_id` change the figures shown, which are then filled again in the background
+        shows figures from your data, `metrics`, `breakdown_by`, `second_breakdown_by`,
+        `tracker_id` and `custom_table` change what is shown, which are then filled again in the background
         (`data_status` queued). An existing Narrative is kept, with `commentary_outdated` true.
         Refused while ReportMaker is writing the answer or its figures are being filled. Requires a
         Report Editor, a Report Reporter or an Organisation Admin.
@@ -17482,6 +17569,9 @@ paths:
                 tracker_id:
                   type: integer
                   description: Change over time. A Choice metric with a success direction
+                custom_table:
+                  type: integer
+                  description: The ID of another Custom Table you can see, from GET /custom_tables
             example:
               metrics: ["Change:12"]
               sources: ["SurveyQuestion:31"]
@@ -17568,7 +17658,8 @@ paths:
         What a Report Template question can show from the organisation's own data, by source.
         Metrics: Key figures (**Totals** on the form), Target vs actual (**Against target**) and
         Distance travelled (**Change over time**). Contacts: Contact breakdown (**Breakdown by a
-        field**). Events: Sessions and attendance. Each preset has its
+        field**). Events: Sessions and attendance. Custom Table: a row for each Contact, with no
+        answer shapes because it lists people rather than giving a figure. Each preset has its
         settings, the displays it allows, an "answers questions like" description and its answer
         shapes, so a requirement can be matched to the preset that answers it. `answer_shapes` lists
         every shape.
@@ -33871,14 +33962,14 @@ components:
         The settings of a question whose answer comes from the organisation's own data: figures
         each Report fills from its timeframe, projects and albums, and Exclusive Focus. `preset` is
         **What to show** and `display` is **How should it be displayed?** on the form. The source
-        (Metrics, Contacts or Events) isn't stored: it follows from the preset. Only the chosen
+        (Metrics, Contacts, Events or Custom Table) isn't stored: it follows from the preset. Only the chosen
         preset's settings are kept.
         See GET /report_data_presets for each preset's settings and answer shapes.
       required: [preset]
       properties:
         preset:
           type: string
-          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance]
+          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance, custom_table]
         display:
           type: string
           enum: [table, bar_chart, pie_chart, line_chart, figures]
@@ -33925,6 +34016,15 @@ components:
           type: string
           enum: [total, month]
           description: Sessions and attendance
+        custom_table:
+          type: integer
+          description: |
+            Custom Table; the ID of one of the organisation's Custom Tables you can see. Returned as
+            {id, name}
+        show_contact_names:
+          type: boolean
+          default: true
+          description: Custom Table; whether Reports show the Contacts' names. Each Report can change its own
     DataBlockPreset:
       type: object
       properties:
@@ -34604,7 +34704,9 @@ components:
             The block's figures, frozen as they were taken until it is refreshed: columns
             ({key, label, type: text|number|percent|status}), rows, notes, missing_metrics and, for a
             chart display, chart ({type, labels, series}); or error when it couldn't fill. A figure about
-            fewer than 5 Contacts is "<5".
+            fewer than 5 Contacts is "<5". A Custom Table has its columns, total_contacts,
+            custom_table ({id, name}) and show_contact_names instead of rows: read the rows with
+            GET /reports/{report_id}/contents/{question_id}/rows.
         data_taken_at:
           type: string
           format: date-time

@@ -3814,10 +3814,11 @@ function buildDocsPage() {
           <p>Decide each question in the order the form asks:</p>
           <ol>
             <li><strong>Where should the answer come from?</strong> To let ReportMaker, or whoever writes the answer, choose, leave <code>makerble_data</code> out and list any of the other types. To choose the source, include <code>makerble_data</code>: figures each Report fills from its own data (its timeframe, projects and albums, and Exclusive Focus) instead of someone typing them in.</li>
-            <li><strong>What to show</strong> is the <code>preset</code>. Metrics: <code>key_figures</code> (Totals), <code>target_vs_actual</code> (Against target) or <code>distance_travelled</code> (Change over time). Contacts: <code>contact_breakdown</code> (Breakdown by a field). Events: <code>sessions_and_attendance</code> (Sessions, hours and attendance).</li>
+            <li><strong>What to show</strong> is the <code>preset</code>. Metrics: <code>key_figures</code> (Totals), <code>target_vs_actual</code> (Against target) or <code>distance_travelled</code> (Change over time). Contacts: <code>contact_breakdown</code> (Breakdown by a field). Events: <code>sessions_and_attendance</code> (Sessions, hours and attendance). A Custom Table: <code>custom_table</code>, a row for each Contact the Report covers.</li>
             <li><strong>How should it be displayed?</strong> is the <code>display</code>, one of those the preset allows. Add <code>narrative</code> for commentary on the figures.</li>
           </ol>
-          <p>The source isn't stored or returned: it follows from the preset. The settings for <code>makerble_data</code> are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code> or <code>sessions_and_attendance</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
+          <p>The source isn't stored or returned: it follows from the preset. The settings for <code>makerble_data</code> are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code>, <code>sessions_and_attendance</code> or <code>custom_table</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
+          <p>For <code>custom_table</code>, send <code>custom_table</code> (the ID of a Custom Table you can see, from <code>GET /custom_tables</code>) and, if Reports shouldn't show the Contacts' names, <code>"show_contact_names": false</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
@@ -4022,6 +4023,7 @@ function buildDocsPage() {
             { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" },
             { name: "narrative_content", in: "body", type: "string", required: false, desc: "HTML, as the rich text editor saves it" },
             { name: "number_content", in: "body", type: "number", required: false, desc: "The figure" },
+            { name: "show_contact_names", in: "body", type: "boolean", required: false, desc: "For a question that shows a Custom Table: shows or hides the Contacts' names, for this Report only and straight away" },
             { name: "table_rows", in: "body", type: "array", required: false, desc: "Replaces the whole table. Cells beyond the columns and empty rows are dropped; a Number column's cells must be numbers; with fixed rows the first cell of each row is the template's label" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The saved answer, in <code>data</code>. A Narrative over its word limit is saved, with <code>words_over_limit</code> saying by how much" },
@@ -4029,6 +4031,16 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. <code>Row 1: Target must be a number</code>" }
           ])}
+          ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}/rows", "List the rows of the Custom Table a Report shows", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template that shows a Custom Table" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Rows per page (default 10, max 200)" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "One page: <code>headers</code>, and in <code>data</code> a row per Contact with <code>contact_id</code> and <code>values</code> in the order of the headers. <code>total_count</code> is every Contact in the table" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "A question that doesn't show a Custom Table" }
+          ], "The rows are as they were when the Report's data was taken. Columns showing Contacts' names are left out while the Report hides them.")}
           ${endpointCard("POST", "/reports/{report_id}/contents/{question_id}/refresh_data", "Fill or refresh an answer's figures from your data", true, [
             { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
             { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template whose answer comes from your data (makerble_data)" },
@@ -4045,7 +4057,8 @@ function buildDocsPage() {
             { name: "sources", in: "body", type: "array", required: false, desc: "What ReportMaker writes from, replacing the current list, e.g. <code>[\"SurveyQuestion:31\"]</code>. An empty list lets ReportMaker choose again, unless the template's question has to have one" },
             { name: "metrics", in: "body", type: "array", required: false, desc: "The metrics whose figures are shown (Totals, Against target)" },
             { name: "breakdown_by", in: "body", type: "string", required: false, desc: "Breakdown by a field: <code>age_band</code> or a Bio form Dropdown field's ID. <code>second_breakdown_by</code> splits by another" },
-            { name: "tracker_id", in: "body", type: "integer", required: false, desc: "Change over time: a Choice metric with a success direction" }
+            { name: "tracker_id", in: "body", type: "integer", required: false, desc: "Change over time: a Choice metric with a success direction" },
+            { name: "custom_table", in: "body", type: "integer", required: false, desc: "The ID of another Custom Table to show" }
           ], [
             { code: "200", cls: "response-2xx", desc: "The answer, in <code>data</code>, with its <code>sources</code>. <code>data_status</code> is <code>queued</code> when its figures are being filled again, and <code>commentary_outdated</code> is true when it already has a Narrative" },
             { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
