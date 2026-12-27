@@ -1903,6 +1903,42 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "An Organisation you aren't in" },
             { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code> naming each problem, e.g. no Relationship Category for a fixed Signup Page, an audience without a permitted relationship, or another Organisation's Project or Contact Form" }
           ], "Makes a Signup Page as the <b>New Signup Page</b> screen does. A <b>fixed</b> Signup Page needs the Organisation to have a Relationship Category; each audience on a <b>flexible</b> one needs a permitted relationship.")}
+          ${endpointCard("GET", "/referral_link_details/{id}", "Get a Signup Page", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Signup Page ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Signup Page as the list shows it, with the settings the <b>Edit Signup Page</b> screen can change" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or a Signup Page you can't see" }
+          ], "One Signup Page, with its introduction (<code>description</code>), <code>thank_you_message</code>, <code>referrer</code>, <code>event_guests</code>, <code>after_signup_url</code>, <code>deactivated_url</code> and on/off settings.")}
+          ${endpointCard("PATCH", "/referral_link_details/{id}", "Change a Signup Page", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Signup Page ID" },
+            { name: "name", in: "body", type: "string", required: false, desc: "The Signup Page's name" },
+            { name: "active", in: "body", type: "boolean", required: false, desc: "Switch the Signup Page on or off" },
+            { name: "description", in: "body", type: "string", required: false, desc: "The introduction at the top of the page" },
+            { name: "thank_you_message", in: "body", type: "string", required: false, desc: "Shown after signing up" },
+            { name: "project_id", in: "body", type: "integer", required: false, desc: "Fixed only. Individual A's Project" },
+            { name: "beneficiary_state_id", in: "body", type: "integer", required: false, desc: "Fixed only. The project status Individual A is added with" },
+            { name: "contact_form_id", in: "body", type: "integer", required: false, desc: "Fixed only. Individual A's Contact Form" },
+            { name: "surveys", in: "body", type: "object[]", required: false, desc: "Fixed only. Individual A's surveys, <code>{id, wave_id}</code>. Replaces the current ones" },
+            { name: "individuals", in: "body", type: "object[]", required: false, desc: "Fixed: people to change (<code>label</code>, e.g. <code>Individual B</code>), add (no <code>label</code>) or take off (<code>remove: true</code>), with the fields used to make a Signup Page" },
+            { name: "audiences", in: "body", type: "object[]", required: false, desc: "Flexible: audiences to change, add or take off in the same way" },
+            { name: "allow_finish_later", in: "body", type: "boolean", required: false, desc: "Let people save it and finish it later" },
+            { name: "allow_referrer", in: "body", type: "boolean", required: false, desc: "Allow the referrer to be stored" },
+            { name: "referrer", in: "body", type: "string", required: false, desc: "Fixed only. The label of the person who is the referrer, or <code>null</code>" },
+            { name: "see_summary", in: "body", type: "boolean", required: false, desc: "Show people a summary of their answers at the end" },
+            { name: "display_project_image", in: "body", type: "boolean", required: false, desc: "Fixed only. Show the Project's image at the top" },
+            { name: "hide_add_another", in: "body", type: "boolean", required: false, desc: "Fixed only. Hide the <b>Add another</b> button on the thank-you page" },
+            { name: "delete_abandoned_contacts", in: "body", type: "boolean", required: false, desc: "Delete the Contacts when someone doesn't finish the Signup Page's surveys" },
+            { name: "after_signup_url", in: "body", type: "string", required: false, desc: "Web page people go to after signing up, or <code>null</code> for the standard thank-you page" },
+            { name: "deactivated_url", in: "body", type: "string", required: false, desc: "Web page people go to when the Signup Page is deactivated, or <code>null</code> for the standard page" },
+            { name: "event_guests", in: "body", type: "string[]", required: false, desc: "The labels of the people added as guests when the Signup Page is used for an event" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Signup Page as saved" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "You aren't an Organisation Editor" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or a Signup Page in an Organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "<code>{errors: [...]}</code> naming each problem, e.g. another Organisation's Project or Contact Form, or a person who isn't on the Signup Page" }
+          ], "Saves what the <b>Edit Signup Page</b> screen saves. Send only what you want to change: settings and people you leave out stay as they are. A Signup Page's type can't be changed. Everything is saved or nothing is.")}
           ${endpointCard("GET", "/referral_link_details/{id}/definition", "Get a Signup Page's Form Definition", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Signup Page ID" }
           ], [
