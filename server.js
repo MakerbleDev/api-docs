@@ -935,6 +935,7 @@ function buildDocsPage() {
         <a href="#custom-tables"   class="nav-link"><span class="nav-method method-POST">POST</span>Custom Tables</a>
         <a href="#cases"           class="nav-link"><span class="nav-method method-POST">POST</span>Cases</a>
         <a href="#audio-notes"     class="nav-link"><span class="nav-method method-POST">POST</span>Audio Notes</a>
+        <a href="#tasks"           class="nav-link"><span class="nav-method method-POST">POST</span>Tasks</a>
       </div>
       <div class="nav-section">
         <div class="nav-section-label">Surveys &amp; stories</div>
@@ -2672,6 +2673,93 @@ function buildDocsPage() {
             { code: "422", cls: "response-4xx", desc: "Still being transcribed" },
             { code: "503", cls: "response-5xx", desc: "Could not be removed from storage; nothing changed" }
           ], "Keeps the note, its transcript, summary and survey response. Cannot be undone.")}
+        </div>
+      </section>
+
+      <section class="section" id="tasks">
+        <div class="section-eyebrow">Core resource</div>
+        <h2 class="section-title">Tasks</h2>
+        <div class="section-desc">
+          <p>Tasks are to-dos and reminders, for one person, named colleagues or a group. The API shows the same tasks as your Tasks page: those you created, were assigned or share as part of a group. Anyone who can see a task can change it.</p>
+          <p>Put the fields inside <code>task</code> when you create or change one, and send <code>Accept: application/json</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/tasks", "List tasks", true, [
+            { name: "assignee_id", in: "query", type: "integer", required: false, desc: "Tasks assigned to this person by name. A task assigned to a group names nobody" },
+            { name: "assignee_setting", in: "query", type: "string", required: false, desc: "Who the task is for: <code>only_me</code>, <code>individual_list</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code> or <code>charity_plus_network</code>" },
+            { name: "share_setting", in: "query", type: "string", required: false, desc: "Who else its details are shared with: <code>everyone</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code>, <code>only_me</code> or <code>charity_plus_network</code>" },
+            { name: "created_by", in: "query", type: "integer", required: false, desc: "Tasks this person created" },
+            { name: "charity_id", in: "query", type: "integer", required: false, desc: "Only this organisation's tasks" },
+            { name: "beneficiary_id", in: "query", type: "integer", required: false, desc: "Tasks about this Contact (Beneficiary)" },
+            { name: "project_id", in: "query", type: "integer", required: false, desc: "Tasks in this Project" },
+            { name: "case_id", in: "query", type: "integer", required: false, desc: "Tasks on this Case" },
+            { name: "survey_id", in: "query", type: "integer", required: false, desc: "Tasks about this Survey (Story Category)" },
+            { name: "indicator_id", in: "query", type: "integer", required: false, desc: "Tasks about this Metric (Indicator)" },
+            { name: "change_id", in: "query", type: "integer", required: false, desc: "Tasks about this Activity Tracker (Change)" },
+            { name: "outcome_id", in: "query", type: "integer", required: false, desc: "Tasks about this Outcome" },
+            { name: "done", in: "query", type: "boolean", required: false, desc: "<code>true</code> for done tasks, <code>false</code> for those still to do" },
+            { name: "deadline_from", in: "query", type: "string", required: false, desc: "Due on or after this date or time" },
+            { name: "deadline_to", in: "query", type: "string", required: false, desc: "Due on or before this. A date alone includes the whole day" },
+            { name: "search", in: "query", type: "string", required: false, desc: "Words in the name or description, case-insensitive" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" },
+            { name: "last_synced_datetime", in: "query", type: "string", required: false, desc: "Only tasks changed since then" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: the tasks, newest first, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "<code>error</code>: a date, id or setting that isn't one" }
+          ], "Filters only narrow the list, so every filter you send must match.")}
+          ${endpointCard("GET", "/tasks/{id}", "Get a task", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Task ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The task, with its <code>assignees</code>, <code>projects</code>, <code>cases</code>, <code>surveys</code>, <code>indicators</code>, <code>changes</code> and <code>outcomes</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A task you can't see" }
+          ], "")}
+          ${endpointCard("POST", "/tasks", "Create a task", true, [
+            { name: "name", in: "body", type: "string", required: true, desc: "What to do" },
+            { name: "description", in: "body", type: "string", required: false, desc: "More detail. Scripts are removed" },
+            { name: "deadline", in: "body", type: "string", required: false, desc: "A date or a date and time. <code>null</code> removes it" },
+            { name: "done", in: "body", type: "boolean", required: false, desc: "<code>true</code> marks it done, <code>false</code> undoes that" },
+            { name: "beneficiary_id", in: "body", type: "integer", required: false, desc: "The Contact it is about" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Defaults to the Contact's" },
+            { name: "assignee_ids", in: "body", type: "integer[]", required: false, desc: "The people to do it" },
+            { name: "assignee_setting", in: "body", type: "string", required: false, desc: "Who it is for: <code>only_me</code>, <code>individual_list</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code> or <code>charity_plus_network</code>" },
+            { name: "share_setting", in: "body", type: "string", required: false, desc: "Who else its details are shared with: <code>everyone</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code>, <code>only_me</code> or <code>charity_plus_network</code>" },
+            { name: "project_ids", in: "body", type: "integer[]", required: false, desc: "Projects (workspaces) it belongs to" },
+            { name: "case_ids", in: "body", type: "integer[]", required: false, desc: "Cases it belongs to" },
+            { name: "survey_ids", in: "body", type: "integer[]", required: false, desc: "Surveys (Story Categories) it relates to" },
+            { name: "indicator_ids", in: "body", type: "integer[]", required: false, desc: "Metrics (Indicators) it relates to" },
+            { name: "change_ids", in: "body", type: "integer[]", required: false, desc: "Activity Trackers (Changes) it relates to" },
+            { name: "outcome_ids", in: "body", type: "integer[]", required: false, desc: "Outcomes it relates to" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The task" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: no name, a date that isn't one, or a Contact, colleague or other id you can't choose" }
+          ], "Without assignees it is yours alone. Colleagues you assign are notified, if they have that notification on.")}
+          ${endpointCard("PATCH", "/tasks/{id}", "Change a task, or mark it done", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Task ID" },
+            { name: "name", in: "body", type: "string", required: false, desc: "What to do" },
+            { name: "description", in: "body", type: "string", required: false, desc: "More detail. Scripts are removed" },
+            { name: "deadline", in: "body", type: "string", required: false, desc: "A date or a date and time. <code>null</code> removes it" },
+            { name: "done", in: "body", type: "boolean", required: false, desc: "<code>true</code> marks it done, <code>false</code> undoes that" },
+            { name: "beneficiary_id", in: "body", type: "integer", required: false, desc: "The Contact it is about" },
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Defaults to the Contact's" },
+            { name: "assignee_ids", in: "body", type: "integer[]", required: false, desc: "The people to do it" },
+            { name: "assignee_setting", in: "body", type: "string", required: false, desc: "Who it is for: <code>only_me</code>, <code>individual_list</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code> or <code>charity_plus_network</code>" },
+            { name: "share_setting", in: "body", type: "string", required: false, desc: "Who else its details are shared with: <code>everyone</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code>, <code>only_me</code> or <code>charity_plus_network</code>" },
+            { name: "project_ids", in: "body", type: "integer[]", required: false, desc: "Projects (workspaces) it belongs to" },
+            { name: "case_ids", in: "body", type: "integer[]", required: false, desc: "Cases it belongs to" },
+            { name: "survey_ids", in: "body", type: "integer[]", required: false, desc: "Surveys (Story Categories) it relates to" },
+            { name: "indicator_ids", in: "body", type: "integer[]", required: false, desc: "Metrics (Indicators) it relates to" },
+            { name: "change_ids", in: "body", type: "integer[]", required: false, desc: "Activity Trackers (Changes) it relates to" },
+            { name: "outcome_ids", in: "body", type: "integer[]", required: false, desc: "Outcomes it relates to" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The task" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "A task you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>: no name, a date that isn't one, or a Contact, colleague or other id you can't choose" }
+          ], "Only the fields you send change. A list replaces the one the task has, and <code>[]</code> empties it.")}
         </div>
       </section>
 
