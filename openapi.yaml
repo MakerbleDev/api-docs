@@ -31324,6 +31324,15 @@ components:
           items:
             type: string
           description: The messages the button shows as bullet points in the Immersive view, in order.
+        module_key:
+          type: string
+          nullable: true
+          enum: [spaces, crm, scheduling, surveys, impact, admin, null]
+          description: The module it belongs to, which chooses its Customisations page and the colour of its card there.
+        customisation_description:
+          type: string
+          nullable: true
+          description: The short text its card shows on a Customisations page, or null when it has none.
         has:
           type: array
           items:
@@ -31354,7 +31363,8 @@ components:
                  appcards_zero_loop_colour_url, appcards_zero_loop_white_url, appcards_looping_colour_url,
                  appcards_looping_white_url, app_usage_animations, videos, create_menu_item_id, create_menu_headline,
                  create_menu_description, create_menu_imagery, immersive_icon_url, immersive_title,
-                 immersive_descriptions, has, missing, created_by_id, updated_by_id, created_at,
+                 immersive_descriptions, module_key, customisation_description, has, missing, created_by_id,
+                 updated_by_id, created_at,
                  updated_at]
     AutopilotAccess:
       type: object
@@ -31612,6 +31622,16 @@ components:
             type: string
             maxLength: 200
           description: Replaces the whole list. Send an empty list to clear it.
+        module_key:
+          type: string
+          nullable: true
+          enum: [spaces, crm, scheduling, surveys, impact, admin, null]
+          description: The module it belongs to, which chooses its Customisations page and the colour of its card there. Null clears it.
+        customisation_description:
+          type: string
+          nullable: true
+          maxLength: 300
+          description: The short text its card shows on a Customisations page. Null clears it.
     NewOrganisation:
       type: object
       description: An organisation created recently, with its creator
