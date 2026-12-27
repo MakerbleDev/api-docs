@@ -412,6 +412,8 @@ tags:
     description: Event Categories — templates for an organisation's events (e.g. Workshops, Classes, Meetings)
   - name: Guest Statuses
     description: Event States — where a guest stands with an event (e.g. Invited, Attended, Cancelled). Each Event Format chooses which ones its events use
+  - name: Event Roles
+    description: The role a guest or member of staff has at an event (e.g. Lead facilitator, Session coordinator)
   - name: Event Catalogues
     description: Public, bookable lists of an organisation's upcoming events, and who can see them on the Contacts' Portal
   - name: Contacts' Portal
@@ -7878,6 +7880,67 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntityList'
+    post:
+      tags: [Beneficiaries]
+      summary: Create a Flag
+      description: |
+        Creates a Flag (Contact Flag) that can be raised on Contacts, as the **Create a flag** page does.
+        Only an **Organisation Admin** may, and only while Contact Flags are turned on for the organisation.
+        Give `restricted_team_ids` to let only those Teams use it; `GET /flags` then lists it only for their members.
+      operationId: createFlag
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, color]
+              properties:
+                charity_id:
+                  type: integer
+                  description: The organisation. Optional when you belong to only one.
+                name:
+                  type: string
+                color:
+                  type: string
+                  description: A hex colour
+                restricted_team_ids:
+                  type: array
+                  items: { type: integer }
+                  description: The organisation's Teams that may use the Flag. Leave out for everyone.
+            example:
+              charity_id: 123
+              name: "Safeguarding concern"
+              color: "#C2185B"
+              restricted_team_ids: [45]
+      responses:
+        "201":
+          description: The Flag was created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Flag'
+                  - type: object
+                    properties:
+                      restricted_team_ids:
+                        type: array
+                        items: { type: integer }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not allowed to create one
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can create Flags, and only while Contact Flags are turned on for the organisation."
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /groups:
     get:
       tags: [Beneficiaries]
@@ -8204,6 +8267,51 @@ paths:
                         items: { $ref: '#/components/schemas/Skill' }
         "401":
           $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    post:
+      tags: [Beneficiaries]
+      summary: Create a Specialism (Skill)
+      description: |
+        Creates a Specialism (Skill), as the **Create a specialism** page does. Only an **Organisation Admin**
+        may. Give it to colleagues with `POST /users/{id}/specialisms`.
+      operationId: createSkill
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                charity_id:
+                  type: integer
+                  description: The organisation. Optional when you belong to only one.
+                name:
+                  type: string
+            example:
+              charity_id: 123
+              name: "Eating disorders"
+      responses:
+        "201":
+          description: The Specialism was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not allowed to create one
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can create Specialisms."
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -12999,6 +13107,88 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 error: "Only an Organisation Admin can create Guest Statuses."
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /event_roles:
+    get:
+      tags: [Event Roles]
+      summary: List Event Roles
+      operationId: listEventRoles
+      description: |
+        The organisation's Event Roles, e.g. "Lead facilitator": the role a guest or member of staff has
+        at an event. An event only accepts the roles its Event Format offers. Any member of the
+        organisation can list them. `charity_id` may be left out when you belong to one organisation.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: false
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: A page of Event Roles, by name
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/EventRole' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+    post:
+      tags: [Event Roles]
+      summary: Create an Event Role
+      description: |
+        Creates an Event Role, as the **Create an event role** page does. Only an **Organisation Admin** may.
+      operationId: createEventRole
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                charity_id:
+                  type: integer
+                  description: The organisation. Optional when you belong to only one.
+                name:
+                  type: string
+            example:
+              charity_id: 123
+              name: "Lead facilitator"
+      responses:
+        "201":
+          description: The Event Role was created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventRole'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You are not allowed to create one
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Only an Organisation Admin can create Event Roles."
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -42667,6 +42857,18 @@ components:
                 description: The setting as the Notifications tab of User Settings shows it
               enabled:
                 type: boolean
+
+    EventRole:
+      type: object
+      description: An Event Role, the role a guest or member of staff has at an event
+      properties:
+        id: { type: integer }
+        name:
+          type: string
+          example: Lead facilitator
+        charity_id: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
 
     GuestStatus:
       type: object
