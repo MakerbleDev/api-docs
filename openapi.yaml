@@ -17061,6 +17061,140 @@ paths:
           $ref: '#/components/responses/NotFound'
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/contents/{question_id}/sources:
+    patch:
+      tags: [Reports]
+      summary: Change what one Report's answer is written from
+      operationId: updateReportContentSources
+      description: |
+        **Change sources** on Write the Content. Changes this Report only: its Report Template and
+        other Reports stay as they are. Send only what should change. `sources` replaces the list
+        ReportMaker writes from; an empty list lets ReportMaker choose again, and is refused when the
+        template's author chose sources and the question shows no figures. For a question that
+        shows figures from your data, `metrics`, `breakdown_by`, `second_breakdown_by` and
+        `tracker_id` change the figures shown, which are then filled again in the background
+        (`data_status` queued). An existing Narrative is kept, with `commentary_outdated` true.
+        Refused while ReportMaker is writing the answer or its figures are being filled. Requires a
+        Report Editor, a Report Reporter or an Organisation Admin.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 15
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 31
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sources:
+                  type: array
+                  description: Each as `Type:id` or an object with type and id, from GET /report_sources
+                  items:
+                    oneOf:
+                      - type: string
+                      - $ref: '#/components/schemas/ReportSource'
+                metrics:
+                  type: array
+                  description: Totals and Against target
+                  items:
+                    type: string
+                breakdown_by:
+                  type: string
+                  description: Breakdown by a field. `age_band` or a Bio form Dropdown field's ID
+                second_breakdown_by:
+                  type: string
+                  description: A second field to split by; an empty string removes it
+                tracker_id:
+                  type: integer
+                  description: Change over time. A Choice metric with a success direction
+            example:
+              metrics: ["Change:12"]
+              sources: ["SurveyQuestion:31"]
+      responses:
+        "200":
+          description: The answer with its new sources
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReportContent'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /report_sources:
+    get:
+      tags: [Reports]
+      summary: Search for what an answer can be written from
+      operationId: listReportSources
+      description: |
+        The organisation's metrics, Survey questions and Bio form fields that a Report Template
+        question, or one Report's answer, can be written from. Give `charity_id`, or `report_id` for
+        a Report you can edit. Fields hidden from you are left out.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          schema:
+            type: integer
+          example: 5
+          description: The organisation. Required unless `report_id` is given
+        - name: report_id
+          in: query
+          schema:
+            type: integer
+          description: A Report you can edit, to search its organisation
+        - name: query
+          in: query
+          schema:
+            type: string
+          example: supported
+          description: Part of the source's name
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        "200":
+          description: One page of sources
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page:
+                    type: integer
+                  page_size:
+                    type: integer
+                  page_count:
+                    type: integer
+                  total_count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportSource'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
   /report_data_presets:
     get:
       tags: [Reports]
@@ -33159,6 +33293,30 @@ components:
                 type: string
         makerble_data:
           $ref: '#/components/schemas/DataBlockSettings'
+        sources:
+          type: array
+          description: |
+            What the answer is written from. ReportMaker takes its figures only from these, and from
+            `makerble_data` if set. Left out, ReportMaker chooses. Send each as `Type:id` or an object
+            with type and id; they come back with their names.
+          items:
+            $ref: '#/components/schemas/ReportSource'
+    ReportSource:
+      type: object
+      description: A metric, Survey question or Bio form field an answer is written from
+      properties:
+        type:
+          type: string
+          enum: [Change, Indicator, CohortTracker, WorkflowTracker, FormulaTracker, FilteredMetric, SurveyQuestion, BioField]
+        id:
+          type: integer
+        name:
+          type: string
+          example: What changed for you?
+        detail:
+          type: string
+          description: What it is, or the Survey it is on
+          example: Exit survey
     DataBlockSettings:
       type: object
       description: |
@@ -33919,6 +34077,19 @@ components:
           format: date-time
           nullable: true
           description: When the Report's data blocks were last filled before the Narrative was written
+        sources:
+          type: array
+          description: What this Report's answer is written from, empty when ReportMaker chooses
+          items:
+            $ref: '#/components/schemas/ReportSource'
+        sources_changed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the sources were changed for this Report
+        commentary_outdated:
+          type: boolean
+          description: True when the Narrative was written against older data or other sources
     PaginatedReportContents:
       type: object
       properties:

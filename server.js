@@ -3726,6 +3726,17 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
           ], "Fields left out stay as they are.")}
+          ${endpointCard("GET", "/report_sources", "Search for what an answer can be written from", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "The organisation. Required unless <code>report_id</code> is given" },
+            { name: "report_id", type: "integer", required: false, desc: "A Report you can edit, to search its organisation" },
+            { name: "query", type: "string", required: false, desc: "Part of the source's name" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Default 10, max 200" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Metrics, Survey questions and Bio form fields, each with <code>type</code>, <code>id</code>, <code>name</code> and <code>detail</code>. Fields hidden from you are left out" },
+            { code: "404", cls: "response-4xx", desc: "An organisation or Report you can't use" },
+            { code: "422", cls: "response-4xx", desc: "Neither <code>charity_id</code> nor <code>report_id</code> was given" }
+          ], "Send the ones you choose as a question's <code>output_settings.sources</code>, e.g. <code>[\"SurveyQuestion:31\"]</code>. ReportMaker then takes its figures only from them.")}
           ${endpointCard("GET", "/report_data_presets", "List what a question can show from your data", true, [], [
             { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
           ])}
@@ -3896,6 +3907,19 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
             { code: "422", cls: "response-4xx", desc: "A question that shows no figures from your data, or <code>metrics</code> that name none" }
           ], "Fill from data / Refresh from data on Write the Content. The figures are taken in the background and stay frozen until refreshed again.")}
+          ${endpointCard("PATCH", "/reports/{report_id}/contents/{question_id}/sources", "Change what one Report's answer is written from", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template" },
+            { name: "sources", in: "body", type: "array", required: false, desc: "What ReportMaker writes from, replacing the current list, e.g. <code>[\"SurveyQuestion:31\"]</code>. An empty list lets ReportMaker choose again, unless the template's question has to have one" },
+            { name: "metrics", in: "body", type: "array", required: false, desc: "The metrics whose figures are shown (Totals, Against target)" },
+            { name: "breakdown_by", in: "body", type: "string", required: false, desc: "Breakdown by a field: <code>age_band</code> or a Bio form Dropdown field's ID. <code>second_breakdown_by</code> splits by another" },
+            { name: "tracker_id", in: "body", type: "integer", required: false, desc: "Change over time: a Choice metric with a success direction" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The answer, in <code>data</code>, with its <code>sources</code>. <code>data_status</code> is <code>queued</code> when its figures are being filled again, and <code>commentary_outdated</code> is true when it already has a Narrative" },
+            { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. a source of another organisation" }
+          ], "Change sources on Write the Content. Changes this Report only; the template and other Reports stay as they are.")}
         </div>
       </section>
 
