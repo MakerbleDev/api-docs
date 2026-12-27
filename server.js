@@ -4100,6 +4100,21 @@ function buildDocsPage() {
           <p>Filters take option keys, as arrays (<code>theme[]=leadership</code>) or comma-separated (<code>shared_by=colleagues,following</code>). Options in one filter match any of them; different filters must all match.</p>
         </div>
         <div class="endpoint-list">
+          ${endpointCard("POST", "/ideas", "Create an Idea", true, [
+            { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it; you must belong to it" },
+            { name: "title", type: "string", required: true, desc: "What it helps with, at most 255 characters" },
+            { name: "description", type: "string", required: true, desc: "The advice: plain text, with a blank line between paragraphs and <code>- </code> or <code>1. </code> starting a list line, or simple HTML" },
+            { name: "metric_ids", type: "array", required: false, desc: "The Metrics it helps with. Also <code>outcome_ids</code> and <code>activity_tracker_ids</code>" },
+            { name: "causes", type: "array", required: false, desc: "Names. Also <code>sub_causes</code>, each under one of the causes" },
+            { name: "approved", type: "boolean", required: false, desc: "Makerble staff only: share it with everyone on Explore Ideas" },
+            { name: "force", type: "boolean", required: false, desc: "Create it although Ideas with near-identical titles exist" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Idea: <code>id</code>, <code>type</code>, <code>name</code>, <code>owner</code>, <code>description</code> and <code>approved</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "The Organisation or a tagged item isn't one you can use; the error names it" },
+            { code: "409", cls: "response-4xx", desc: "The title is in use, or is near-identical to an Idea you could reuse" },
+            { code: "422", cls: "response-4xx", desc: "Something in it isn't valid; the error names it" }
+          ], "Everyone in your Organisation can see the Idea. Anyone in the Organisation can create one, as on the Create an idea page.")}
           ${endpointCard("GET", "/explore/ideas", "Explore Ideas", true, [
             { name: "query", type: "string", required: false, desc: "Words in the Idea's title or text" },
             { name: "shared_by", type: "string", required: false, desc: "<code>anyone</code>, <code>colleagues</code>, <code>following</code>, <code>me</code>" },
