@@ -38169,6 +38169,7 @@ components:
         done: { type: boolean }
         beneficiary_id: { type: integer, nullable: true, description: The Contact it is about }
         charity_id: { type: integer, nullable: true, description: The organisation. Defaults to the Contact's }
+        source_story_id: { type: integer, nullable: true, description: 'The story it was made from, which you must be able to see. null removes it' }
         assignee_ids:
           type: array
           items: { type: integer }
@@ -38206,6 +38207,7 @@ components:
         name: { type: string }
         description: { type: string, nullable: true }
         deadline: { type: string, format: date-time, nullable: true }
+        url: { type: string, format: uri, description: A link that opens the task on the Tasks page }
         done: { type: boolean }
         done_at: { type: string, format: date-time, nullable: true }
         done_by: { type: integer, nullable: true }
@@ -38218,6 +38220,7 @@ components:
         charity_name: { type: string, nullable: true }
         beneficiary_id: { type: integer, nullable: true, description: The Contact it is about }
         beneficiary_name: { type: string, nullable: true }
+        source_story_id: { type: integer, nullable: true, description: "The story it was made from. Null when there is none or you can't see it" }
         assignee_setting: { $ref: '#/components/schemas/TaskAssigneeSetting' }
         assignees:
           type: array

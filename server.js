@@ -2712,7 +2712,7 @@ function buildDocsPage() {
           ${endpointCard("GET", "/tasks/{id}", "Get a task", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Task ID" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "The task, with its <code>assignees</code>, <code>projects</code>, <code>cases</code>, <code>surveys</code>, <code>indicators</code>, <code>changes</code> and <code>outcomes</code>" },
+            { code: "200", cls: "response-2xx", desc: "The task, with its <code>deadline</code>, a <code>url</code> that opens it on the Tasks page, its <code>source_story_id</code> (null when there is none or you can't see that story), <code>assignees</code>, <code>projects</code>, <code>cases</code>, <code>surveys</code>, <code>indicators</code>, <code>changes</code> and <code>outcomes</code>" },
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "A task you can't see" }
           ], "")}
@@ -2723,6 +2723,7 @@ function buildDocsPage() {
             { name: "done", in: "body", type: "boolean", required: false, desc: "<code>true</code> marks it done, <code>false</code> undoes that" },
             { name: "beneficiary_id", in: "body", type: "integer", required: false, desc: "The Contact it is about" },
             { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Defaults to the Contact's" },
+            { name: "source_story_id", in: "body", type: "integer", required: false, desc: "The story it was made from, which you must be able to see. <code>null</code> removes it" },
             { name: "assignee_ids", in: "body", type: "integer[]", required: false, desc: "The people to do it" },
             { name: "assignee_setting", in: "body", type: "string", required: false, desc: "Who it is for: <code>only_me</code>, <code>individual_list</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code> or <code>charity_plus_network</code>" },
             { name: "share_setting", in: "body", type: "string", required: false, desc: "Who else its details are shared with: <code>everyone</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code>, <code>only_me</code> or <code>charity_plus_network</code>" },
@@ -2745,6 +2746,7 @@ function buildDocsPage() {
             { name: "done", in: "body", type: "boolean", required: false, desc: "<code>true</code> marks it done, <code>false</code> undoes that" },
             { name: "beneficiary_id", in: "body", type: "integer", required: false, desc: "The Contact it is about" },
             { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Defaults to the Contact's" },
+            { name: "source_story_id", in: "body", type: "integer", required: false, desc: "The story it was made from, which you must be able to see. <code>null</code> removes it" },
             { name: "assignee_ids", in: "body", type: "integer[]", required: false, desc: "The people to do it" },
             { name: "assignee_setting", in: "body", type: "string", required: false, desc: "Who it is for: <code>only_me</code>, <code>individual_list</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code> or <code>charity_plus_network</code>" },
             { name: "share_setting", in: "body", type: "string", required: false, desc: "Who else its details are shared with: <code>everyone</code>, <code>only_charity_colleagues</code>, <code>only_project_colleagues</code>, <code>only_me</code> or <code>charity_plus_network</code>" },
