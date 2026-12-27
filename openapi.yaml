@@ -15568,6 +15568,11 @@ paths:
         `output_settings` hold:
 
         - `word_limit`: a whole number of words for a Narrative the recipient limits, e.g. "max 250 words".
+        - `writing_style`: how a Narrative should be written, e.g. "Start with the headline number, then
+          one quote" (up to 2,000 characters). ReportMaker follows it and the people writing the report see it.
+        - `example_answer`: a past answer you liked (up to 10,000 characters). ReportMaker copies its style,
+          not its facts. It can hold real details of your work, so it is never shown to another
+          organisation, in the Makerble® ImpactStore™ or in another organisation's copy.
         - `table`: for a Table, `columns` (each a `heading` and a `type` of `text` or `number`; at
           least one, at most 20, with different headings), `row_mode` (`reporter_adds`, the default,
           or `fixed`) and, for fixed rows, `fixed_row_labels`. With fixed rows, every Report has one row
@@ -15593,6 +15598,7 @@ paths:
                   expected_output_types: [narrative, table]
                   output_settings:
                     word_limit: 250
+                    writing_style: Start with the headline number, then one quote. Avoid jargon.
                     table:
                       columns:
                         - heading: Pilot
@@ -32785,6 +32791,16 @@ components:
           minimum: 1
           maximum: 100000
           description: Narrative word limit
+        writing_style:
+          type: string
+          maxLength: 2000
+          description: How a Narrative should be written ("How should it be written?" on the form)
+        example_answer:
+          type: string
+          maxLength: 10000
+          description: >-
+            A past answer whose style a Narrative should follow. Returned only to people in the
+            organisation that owns the Report Template
         table:
           type: object
           properties:
