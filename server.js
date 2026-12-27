@@ -2646,6 +2646,19 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" }
           ], [{ code: "200", cls: "response-2xx", desc: "Case Form schemas with field definition IDs" }])}
+          ${endpointCard("POST", "/case_forms", "Create a Case Form with its questions", true, [
+            { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it. You must be one of its admins" },
+            { name: "name", type: "string", required: true, desc: "The form's name" },
+            { name: "project_ids", type: "array", required: false, desc: "The projects whose Cases use it. Every project the Organisation has now, if left out" },
+            { name: "questions", type: "array", required: true, desc: "Up to 50, in order. Each is a <code>custom_field_definition_id</code> to reuse a question (the <code>id</code> from <code>GET /cases/filter_fields</code>) or a <code>new_question</code> with <code>name</code>, <code>field_type</code> and, for a <code>ratio_set</code>, <code>choices</code> or a <code>list_id</code> to copy them from" },
+            { name: "force", type: "boolean", required: false, desc: "Create new questions even though near-identical ones exist" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Case Form with its questions" },
+            { code: "404", cls: "response-4xx", desc: "The Organisation, a project, a question or a List wasn't found, or you aren't an admin" },
+            { code: "409", cls: "response-4xx", desc: "<code>duplicates</code> lists the questions to reuse, or the form with the same name" },
+            { code: "422", cls: "response-4xx", desc: "Nothing was created. <code>error</code> says why" }
+          ],
+          "Nothing is created unless everything is.")}
           ${endpointCard("GET", "/projects_beneficiaries_cases", "List Project–Contact–Case associations", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" }
           ], [{ code: "200", cls: "response-2xx", desc: "Join table records" }])}
