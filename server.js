@@ -5197,6 +5197,14 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The Contact Automation, with its criteria and actions" },
             { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" }
           ])}
+          ${endpointCard("PATCH", "/contact_automations/{id}", "Change a Contact Automation", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Contact Automation ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The changed Contact Automation" },
+            { code: "403", cls: "response-4xx", desc: "Not an editor of the Organisation or the Project" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not one you can see" },
+            { code: "422", cls: "response-4xx", desc: "An id not in the options, or the form's own validation; nothing is saved" }
+          ], "Changes only what you send. Body: any of <code>active</code>, <code>criteria</code> and <code>actions</code>, in the same shape as when creating one. <code>criteria</code>, <code>flags</code> and <code>change_status</code> are replaced whole; fields you leave out of <code>send_survey</code> and <code>in_app_alert</code> stay as they were, and <code>{enabled: false}</code> switches one off. Messages, 360° Surveys, reminders and escalation are kept.")}
           ${endpointCard("GET", "/contact_automations/{id}/matching_contacts", "Contacts it would act on now", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "Contact Automation ID" },
             { name: "page", type: "integer", required: false, desc: "Page number" },
