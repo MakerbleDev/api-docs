@@ -6748,6 +6748,20 @@ paths:
         status id switched on for that Project (`beneficiary_states` in `GET /projects/{id}`) or
         `remove`. Projects must be open (not closed) and in the organisation.
 
+        **Add, move or change status.** There are three things people mean by "put them on a Project":
+        - *Add* to another Project, keeping the ones they're in: one change with the new Project.
+        - *Move* out of one Project into another: two changes, the old Project with `state: remove`
+          and `must_be_in_project: true`, and the new Project with its status. Both happen for a
+          Contact, or neither does.
+        - *Change status* in a Project they're already in: one change, with `must_be_in_project: true`
+          so that nobody is added to the Project by mistake.
+
+        **Dates.** `effective_date` on a change is the day the status took effect, for a change that
+        happened before today. Charts and reports count the Contact from that date.
+
+        **A result for each Contact.** Send `include_results: true` with `beneficiary_ids` and the reply
+        has `results`, one entry per Contact in the order given. It isn't available with `filter_data`.
+
         **Who may give each status.** A Project's preferences can restrict a status to chosen Teams
         and workspaces (`state_permissions` in `GET /projects/{id}/preferences`). If the user may not
         give a chosen status, or may give no status in a Project they would remove Contacts from, the
@@ -6756,7 +6770,9 @@ paths:
         **Skipped Contacts.** Contacts are skipped, not refused, and counted in `skip_counts`:
         - `headline_only`: the user only has Headline Only Access to them;
         - `not_allowed`: the user may not move them between Projects (Organisation Editors, Reporters
-          and Observers may move any Contact; others only Contacts they may edit).
+          and Observers may move any Contact; others only Contacts they may edit);
+        - `not_in_project`: a change has `must_be_in_project: true` and they aren't in that Project.
+          None of the changes are made to them.
         A Contact already in the chosen status, or not in a Project they'd be removed from, is left as
         they are and isn't counted as changed.
 
@@ -6811,6 +6827,18 @@ paths:
                           - type: integer
                           - type: string
                             enum: [remove]
+                      effective_date:
+                        type: string
+                        format: date
+                        description: The day the status took effect (YYYY-MM-DD), today or earlier. Left out, it is now. Not allowed with `remove`.
+                      must_be_in_project:
+                        type: boolean
+                        default: false
+                        description: Skip Contacts who aren't in this Project, making none of the changes to them
+                include_results:
+                  type: boolean
+                  default: false
+                  description: Adds `results`, what happened to each Contact. Needs beneficiary_ids.
             example:
               charity_id: 12
               beneficiary_ids: [160498, 160499, 160500]
@@ -6825,7 +6853,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BulkProjectMove'
+                $ref: '#/components/schemas/BulkProjectMoveWithResults'
               example:
                 id: 41
                 status: completed
@@ -6840,7 +6868,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BulkProjectMove'
+                $ref: '#/components/schemas/BulkProjectMoveWithResults'
               example:
                 id: 42
                 status: pending
@@ -6885,13 +6913,17 @@ paths:
           in: path
           required: true
           schema: { type: integer }
+        - name: include_results
+          in: query
+          description: Adds `results`, what has happened to each Contact so far. Only for a move started with beneficiary_ids; otherwise 422.
+          schema: { type: boolean, default: false }
       responses:
         "200":
           description: The move's progress
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BulkProjectMove'
+                $ref: '#/components/schemas/BulkProjectMoveWithResults'
               example:
                 id: 42
                 status: running
@@ -6905,6 +6937,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /beneficiaries/bulk_actions/{id}:
     get:
       tags: [Beneficiaries]
@@ -32867,6 +32901,30 @@ components:
           type: string
           nullable: true
           description: The finished message, e.g. "12 contacts changed. 3 skipped …"; null until it has finished
+    BulkProjectMoveWithResults:
+      allOf:
+        - $ref: '#/components/schemas/BulkProjectMove'
+        - type: object
+          properties:
+            results:
+              type: array
+              description: Only with include_results. One entry per Contact in beneficiary_ids, in the order given.
+              items:
+                type: object
+                required: [beneficiary_id, outcome, reason]
+                properties:
+                  beneficiary_id:
+                    type: integer
+                  outcome:
+                    type: string
+                    enum: [changed, unchanged, skipped, pending, not_found]
+                    description: |
+                      `unchanged`: already as asked. `skipped`: see `reason`. `pending`: not reached yet, for a
+                      move running in the background. `not_found`: not a Contact the user can see in the organisation.
+                  reason:
+                    type: string
+                    nullable: true
+                    description: Why a Contact was skipped (headline_only, not_allowed, not_in_project or error), otherwise null
     MyAppsMenu:
       type: object
       required: [offered, shown]
