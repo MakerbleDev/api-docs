@@ -19058,8 +19058,9 @@ paths:
           `choices`), `success_direction` and `outcomes`.
         - **list**: `choices` in order, each with `id`, `name` and `points`.
         - **contact_form**: `built_in_questions`, the details Makerble keeps on every Contact that the form
-          asks for (`{built_in, mandatory}`, where `built_in` is `name`, `date_of_birth`, `address` or
-          `photo`), and `fields`, shaped like a Survey's questions. **case_form**: `fields`,
+          asks for (`{position, built_in, mandatory}`, where `built_in` is `name`, `date_of_birth`, `address`
+          or `photo`), and `fields`, shaped like a Survey's questions with a `position` too. `position` is
+          the question's place in the whole form, from 1, so both lists can be put back in order. **case_form**: `fields`,
           each with `name`, `field_type`, `mandatory` and `choices`.
         - **impact_framework**: `description` and `stages`, each with its `outcomes`,
           `activity_trackers`, `metrics`, `cohort_trackers`, `workflow_trackers` and
