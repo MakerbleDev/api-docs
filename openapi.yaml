@@ -17212,6 +17212,148 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /report_templates/{report_template_id}/questions:
+    post:
+      tags: [Reports]
+      summary: Add figures from your data to a Report Template
+      operationId: createReportTemplateQuestion
+      description: |
+        Adds one question that shows figures from your data to the end of a Report Template, as **Add to
+        report** does. Every Report made from the template then shows them for its own timeframe and
+        projects. No figures are copied: say what to show with a `preset` and its `settings` (see GET
+        /report_data_presets). Requires the template's creator or an Organisation Admin, and the template
+        must not be approved for the ImpactStore; otherwise 403.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_template_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 7
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportDataInput'
+            example:
+              title: How confident do people feel?
+              preset: survey_answers
+              settings:
+                survey: 12
+                questions: ["Indicator:34"]
+                display: bar_chart
+      responses:
+        "201":
+          description: The question added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/ReportTemplateQuestion'
+                      - type: object
+                        properties:
+                          report_template_id:
+                            type: integer
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/sections:
+    post:
+      tags: [Reports]
+      summary: Add figures from your data to one Report
+      operationId: createReportSection
+      description: |
+        Adds figures from your data to one Report, as **Add to report** does. They are worked out in the
+        background for the Report's own timeframe and projects; read them with GET
+        /reports/{report_id}/contents/{question_id} once `data_status` is `filled`. Without `question_id` they
+        become a new section after the questions of its Report Template, which stays as it is. With
+        `question_id` they fill a question of the same preset that has no figures yet, and `title` is
+        ignored. Requires a Reporter or Editor of the Report, or an Organisation Admin.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 15
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ReportDataInput'
+                - type: object
+                  properties:
+                    question_id:
+                      type: integer
+                      description: A question of the Report, with the same preset, that has no figures yet
+            example:
+              title: Progress against targets
+              preset: target_vs_actual
+              settings:
+                metrics: ["Change:12", "Indicator:34"]
+      responses:
+        "201":
+          description: The section added, or the question being filled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReportSection'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/sections/{id}:
+    delete:
+      tags: [Reports]
+      summary: Remove a section from a Report
+      operationId: deleteReportSection
+      description: |
+        Removes a section added to one Report, with its figures. A question of its Report Template isn't a
+        section, so it is a 404. Requires a Reporter or Editor of the Report, or an Organisation Admin.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 15
+        - name: id
+          in: path
+          required: true
+          description: The section's `question_id`
+          schema:
+            type: integer
+          example: 88
+      responses:
+        "204":
+          description: Removed
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
   /reports/{report_id}/contents:
     get:
       tags: [Reports]
@@ -17219,7 +17361,7 @@ paths:
       operationId: listReportContents
       description: |
         A Report's answers (Report Contents), one per question of its Report Template, answered or
-        not, in the template's order. A Report you can't see is a 404.
+        not, in the template's order, then one per section added to this Report alone. A Report you can't see is a 404.
       security: [{tokenAuth: []}]
       parameters:
         - name: report_id
@@ -33969,7 +34111,7 @@ components:
       properties:
         preset:
           type: string
-          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance, custom_table]
+          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance, survey_answers, custom_table]
         display:
           type: string
           enum: [table, bar_chart, pie_chart, line_chart, figures]
@@ -34014,8 +34156,60 @@ components:
           description: Distance travelled; a Choice metric with a success direction
         group_by:
           type: string
-          enum: [total, month]
-          description: Sessions and attendance
+          enum: [total, month, project, event_format]
+          description: Sessions and attendance; by project or by Event Format can only be a table
+        event_format_ids:
+          type: array
+          description: Sessions and attendance; count only events of these Event Formats (Event Categories)
+          items:
+            type: integer
+        survey:
+          description: |
+            Survey answers; the Survey (Story Category) whose answers are counted, as its ID or
+            {id}. Saved with its name. It must be the organisation's own or used on its projects.
+          oneOf:
+            - type: integer
+              example: 12
+            - type: object
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+        questions:
+          type: array
+          description: |
+            Survey answers; the questions to show, each "Type:id" or {type, id} with type Change or
+            Indicator. Leave out for every question. A bar chart needs exactly one. Written answers
+            can't be counted.
+          items:
+            oneOf:
+              - type: string
+                example: "Indicator:34"
+              - type: object
+                properties:
+                  type:
+                    type: string
+                    enum: [Change, Indicator]
+                  id:
+                    type: integer
+                  name:
+                    type: string
+        responses_counted:
+          type: string
+          enum: [all, earliest, latest]
+          default: all
+          description: Survey answers; every response, or only each Contact's first or latest in the timeframe
+        label_ids:
+          type: array
+          description: Survey answers; count only responses with any of these Labels
+          items:
+            type: integer
+        group_ids:
+          type: array
+          description: Survey answers; count only Contacts in any of these Groups
+          items:
+            type: integer
         custom_table:
           type: integer
           description: |
@@ -34068,6 +34262,38 @@ components:
       type: string
       description: The kind of answer a requirement asks for and a preset or metric gives
       enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote]
+    ReportDataInput:
+      type: object
+      required: [preset]
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: The title of the question or section; required unless question_id is given
+        preset:
+          type: string
+          enum: [target_vs_actual, key_figures, contact_breakdown, distance_travelled, sessions_and_attendance, survey_answers, custom_table]
+        settings:
+          type: object
+          description: The preset's settings, as in DataBlockSettings. Every source must be the organisation's
+    ReportSection:
+      type: object
+      properties:
+        report_id:
+          type: integer
+        question_id:
+          type: integer
+          description: Use it with /reports/{report_id}/contents/{question_id}
+        question_title:
+          type: string
+        section:
+          type: boolean
+          description: False when a question of the Report Template was filled
+        data_status:
+          type: string
+          enum: [empty, queued, filling, filled, failed]
+        settings:
+          $ref: '#/components/schemas/DataBlockSettings'
     ReportTemplateQuestion:
       type: object
       properties:
@@ -34638,7 +34864,7 @@ components:
             $ref: '#/components/schemas/RequirementSet'
     ReportContent:
       type: object
-      description: A Report's answer to one question of its Report Template
+      description: A Report's answer to one question of its Report Template, or a section of its own
       properties:
         report_id:
           type: integer
@@ -34646,6 +34872,9 @@ components:
           type: integer
         question_title:
           type: string
+        section:
+          type: boolean
+          description: True for a section added to this Report alone, not a question of its Report Template
         expected_output_types:
           type: array
           items:
