@@ -1689,7 +1689,7 @@ function buildDocsPage() {
           ], "The Toolkits on Explore Toolkits. With Marketing or Admin system access you also see listed Toolkits awaiting approval, as Site Overview › Manage Toolkits shows them.")}
           ${endpointCard("POST", "/toolkits", "Create a Toolkit with its contents", true, [
             { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it; you must be one of its editors" },
-            { name: "name", type: "string", required: true, desc: "Unique across Makerble" },
+            { name: "name", type: "string", required: true, desc: "Not already used by another Toolkit of your organisation" },
             { name: "description", type: "string", required: false, desc: "Also <code>strapline</code>, <code>headline</code>, <code>seo_title</code> and <code>seo_description</code>" },
             { name: "activity", type: "object", required: false, desc: "A logic model summary, <code>{title, benefit, example}</code>. Also <code>engagement</code>, <code>ability</code>, <code>behaviour</code> and <code>growth</code>" },
             { name: "items", type: "array", required: false, desc: "What it contains, in order: <code>{item_type, item_id, description}</code>. <code>item_type</code> is <code>impact_framework</code>, <code>survey</code>, <code>contact_form</code>, <code>metric</code>, <code>activity_tracker</code>, <code>outcome</code> or <code>idea</code>" },
