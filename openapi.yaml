@@ -12604,7 +12604,7 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
-          $ref: '#/components/responses/UnprocessableEntity'
+          $ref: '#/components/responses/UnprocessableEntityList'
 
   /referral_link_details/{id}/definition:
     get:
