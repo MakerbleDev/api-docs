@@ -3620,7 +3620,13 @@ function buildDocsPage() {
         <div class="section-desc">
           <p>A Report Template is the list of questions a report has to answer, for Makerble&reg; ReportMaker&trade;. Each question says what kind of answer it needs in <code>expected_output_types</code>: any of <code>narrative</code>, <code>number</code>, <code>chart</code>, <code>table</code> and <code>makerble_data</code>.</p>
           <p><code>output_settings</code> holds each output's settings: <code>word_limit</code> for a Narrative the recipient limits (e.g. "max 250 words"), and for a Table, <code>table</code> with <code>columns</code> (each a <code>heading</code> and a <code>type</code> of <code>text</code> or <code>number</code>), <code>row_mode</code> (<code>reporter_adds</code> or <code>fixed</code>) and, for fixed rows, <code>fixed_row_labels</code>. With fixed rows the first column holds the labels.</p>
-          <p><code>makerble_data</code> is a <strong>Makerble data block</strong>: figures each Report fills from its own data (its timeframe, projects and albums, and Exclusive Focus) instead of someone typing them in. Its settings are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code> or <code>sessions_and_attendance</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
+          <p>Decide each question in the order the form asks:</p>
+          <ol>
+            <li><strong>Where should the answer come from?</strong> To let ReportMaker, or whoever writes the answer, choose, leave <code>makerble_data</code> out and list any of the other types. To choose the source, include <code>makerble_data</code>: figures each Report fills from its own data (its timeframe, projects and albums, and Exclusive Focus) instead of someone typing them in.</li>
+            <li><strong>What to show</strong> is the <code>preset</code>. Metrics: <code>key_figures</code> (Totals), <code>target_vs_actual</code> (Against target) or <code>distance_travelled</code> (Change over time). Contacts: <code>contact_breakdown</code> (Breakdown by a field). Events: <code>sessions_and_attendance</code> (Sessions, hours and attendance).</li>
+            <li><strong>How should it be displayed?</strong> is the <code>display</code>, one of those the preset allows. Add <code>narrative</code> for commentary on the figures.</li>
+          </ol>
+          <p>The source isn't stored or returned: it follows from the preset. The settings for <code>makerble_data</code> are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code> or <code>sessions_and_attendance</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
@@ -3661,7 +3667,7 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
           ], "Fields left out stay as they are.")}
-          ${endpointCard("GET", "/report_data_presets", "List the Makerble data block presets", true, [], [
+          ${endpointCard("GET", "/report_data_presets", "List what a question can show from your data", true, [], [
             { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
           ])}
         </div>
@@ -3791,7 +3797,7 @@ function buildDocsPage() {
         <h2 class="section-title">Report answers</h2>
         <div class="section-desc">
           <p>A Report's answers (Report Contents), one per question of its Report Template, as Write the Content shows them. A Table answer is <code>table_rows</code>: one array of cells per row, in the order of the template's columns.</p>
-          <p>A question with a Makerble data block also has <code>data_status</code> (<code>empty</code>, <code>queued</code>, <code>filling</code>, <code>filled</code> or <code>failed</code>), <code>data_block</code> (its figures, frozen as they were taken until it is refreshed: <code>columns</code>, <code>rows</code>, <code>notes</code>, <code>missing_metrics</code> and, for a chart, <code>chart</code>; or <code>error</code>), <code>data_taken_at</code>, <code>data_scope</code>, <code>data_scope_changed</code>, <code>data_settings</code> (this Report's own metrics) and <code>written_against_data_at</code>. A figure about fewer than 5 Contacts is <code>"&lt;5"</code>.</p>
+          <p>A question whose answer comes from your data (<code>makerble_data</code>) also has <code>data_status</code> (<code>empty</code>, <code>queued</code>, <code>filling</code>, <code>filled</code> or <code>failed</code>), <code>data_block</code> (its figures, frozen as they were taken until it is refreshed: <code>columns</code>, <code>rows</code>, <code>notes</code>, <code>missing_metrics</code> and, for a chart, <code>chart</code>; or <code>error</code>), <code>data_taken_at</code>, <code>data_scope</code>, <code>data_scope_changed</code>, <code>data_settings</code> (this Report's own metrics) and <code>written_against_data_at</code>. A figure about fewer than 5 Contacts is <code>"&lt;5"</code>.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/reports/{report_id}/contents", "List a Report's answers", true, [
@@ -3821,15 +3827,15 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. <code>Row 1: Target must be a number</code>" }
           ])}
-          ${endpointCard("POST", "/reports/{report_id}/contents/{question_id}/refresh_data", "Fill or refresh a Makerble data block", true, [
+          ${endpointCard("POST", "/reports/{report_id}/contents/{question_id}/refresh_data", "Fill or refresh an answer's figures from your data", true, [
             { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
-            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template with a Makerble data block" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template whose answer comes from your data (makerble_data)" },
             { name: "metrics", in: "body", type: "array", required: false, desc: "This Report's own metrics, e.g. <code>[\"Change:12\"]</code>, when its template's aren't the organisation's (<code>data_block.missing_metrics</code>). The template is unchanged" }
           ], [
             { code: "202", cls: "response-2xx", desc: "The fill is queued: the answer, in <code>data</code>, with <code>data_status</code> <code>queued</code>. Read it again until it is <code>filled</code>" },
             { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
-            { code: "422", cls: "response-4xx", desc: "A question with no Makerble data block, or <code>metrics</code> that name none" }
+            { code: "422", cls: "response-4xx", desc: "A question that shows no figures from your data, or <code>metrics</code> that name none" }
           ], "Fill from data / Refresh from data on Write the Content. The figures are taken in the background and stay frozen until refreshed again.")}
         </div>
       </section>
