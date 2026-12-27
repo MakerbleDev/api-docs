@@ -2616,10 +2616,49 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "Case created" },
             { code: "422", cls: "response-4xx", desc: "Validation failed" }
           ], "Required: <code>project_id</code>, <code>beneficiary_id</code>. Submit case form values in <code>custom_field_categories_definition: {field_definition_id: value}</code>.")}
+          ${endpointCard("PATCH", "/cases/{id}", "Edit, reassign, close or reopen a Case", true, [
+            { name: "case", type: "object", required: false, desc: "<code>title</code> and <code>description</code>" },
+            { name: "case_owner_id", type: "integer", required: false, desc: "User ID of the new Case Owner: a colleague in the Case's project or an editor in its Organisation" },
+            { name: "case_worker_ids", type: "array", required: false, desc: "User IDs of all the Case Workers. Replaces the current ones" },
+            { name: "custom_field_categories_definition", type: "object", required: false, desc: "Answers to change, by question ID. Answers you leave out stay as they are; null removes one" },
+            { name: "status", type: "string", required: false, desc: "<code>open</code> or <code>closed</code>" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Case" },
+            { code: "403", cls: "response-4xx", desc: "You can see the Case but not manage it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
+            { code: "422", cls: "response-4xx", desc: "Nothing was changed. <code>errors</code> lists why" }
+          ],
+          "Changes only the fields you send. Send <code>case_owner_id</code> alone to reassign a Case. Newly assigned colleagues are emailed and notified.")}
+          ${endpointCard("POST", "/cases/{id}/close", "Close a Case", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The Case" },
+            { code: "403", cls: "response-4xx", desc: "You can see the Case but not manage it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
+            { code: "422", cls: "response-4xx", desc: "Already closed, or a required survey hasn't been completed. <code>errors</code> says which" }
+          ],
+          "The change is recorded in the Case's history, which Workflow Trackers count.")}
+          ${endpointCard("POST", "/cases/{id}/reopen", "Reopen a closed Case", true, [], [
+            { code: "200", cls: "response-2xx", desc: "The Case" },
+            { code: "403", cls: "response-4xx", desc: "You can see the Case but not manage it" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or not visible to you" },
+            { code: "422", cls: "response-4xx", desc: "Already open" }
+          ])}
           ${endpointCard("GET", "/custom_field_categories", "List Case Forms (field schemas)", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Records per page" }
           ], [{ code: "200", cls: "response-2xx", desc: "Case Form schemas with field definition IDs" }])}
+          ${endpointCard("POST", "/case_forms", "Create a Case Form with its questions", true, [
+            { name: "organisation_id", type: "integer", required: true, desc: "The Organisation that will own it. You must be one of its admins" },
+            { name: "name", type: "string", required: true, desc: "The form's name" },
+            { name: "project_ids", type: "array", required: false, desc: "The projects whose Cases use it. Every project the Organisation has now, if left out" },
+            { name: "questions", type: "array", required: true, desc: "Up to 50, in order. Each is a <code>custom_field_definition_id</code> to reuse a question (the <code>id</code> from <code>GET /cases/filter_fields</code>) or a <code>new_question</code> with <code>name</code>, <code>field_type</code> and, for a <code>ratio_set</code>, <code>choices</code> or a <code>list_id</code> to copy them from" },
+            { name: "force", type: "boolean", required: false, desc: "Create new questions even though near-identical ones exist" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Case Form with its questions" },
+            { code: "404", cls: "response-4xx", desc: "The Organisation, a project, a question or a List wasn't found, or you aren't an admin" },
+            { code: "409", cls: "response-4xx", desc: "<code>duplicates</code> lists the questions to reuse, or the form with the same name" },
+            { code: "422", cls: "response-4xx", desc: "Nothing was created. <code>error</code> says why" }
+          ],
+          "Nothing is created unless everything is.")}
           ${endpointCard("GET", "/projects_beneficiaries_cases", "List Project–Contact–Case associations", true, [
             { name: "page", type: "integer", required: false, desc: "Page number" }
           ], [{ code: "200", cls: "response-2xx", desc: "Join table records" }])}
@@ -6501,6 +6540,9 @@ function buildDocsPage() {
               <li><span class="method-badge method-PATCH">PATCH</span> <code>/calendar_feeds/{id}</code></li>
               <li><span class="method-badge method-GET">GET</span> <code>/cases</code></li>
               <li><span class="method-badge method-POST">POST</span> <code>/cases</code></li>
+              <li><span class="method-badge method-PATCH">PATCH</span> <code>/cases/{id}</code></li>
+              <li><span class="method-badge method-POST">POST</span> <code>/cases/{id}/close</code></li>
+              <li><span class="method-badge method-POST">POST</span> <code>/cases/{id}/reopen</code></li>
               <li><span class="method-badge method-GET">GET</span> <code>/cases_stories</code></li>
               <li><span class="method-badge method-GET">GET</span> <code>/changes</code></li>
               <li><span class="method-badge method-GET">GET</span> <code>/charities</code></li>
