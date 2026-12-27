@@ -10542,7 +10542,7 @@ paths:
                   - >-
                     These contacts are in your organisation but not in the project "Understanding Italian": 9876.
                     Add them to the project first (API: POST /api/v2/project_beneficiaries; MCP:
-                    makerble_add_contacts_to_project; in Makerble: Contacts page, More options, Assign Contacts
+                    makerble_add_contacts_to_project; in Makerble: Contacts page, Customise, Assign
                     to projects), then try again. Or pass their email addresses in emails instead, which doesn't
                     need them to be in the project.
                   - "These contacts were not found in your organisation: 9877."
@@ -11360,7 +11360,7 @@ paths:
       description: |
         Returns the Organisation's **Audit Trail**, newest first: the changes (Versions: Created, Edited, Destroyed) and
         views (Access Logs: Viewed) across all its Contacts (Beneficiaries) and Stories (including Survey Responses).
-        This is the **Audit Trail** page, reached from Contacts → More Options → Audit trail. For one record's
+        This is the **Audit Trail** page, reached from Contacts → Customise → Audit trail. For one record's
         complete history use `GET /versions` and `GET /access_logs` instead.
 
         Views by the same colleague, through the same route, less than 30 minutes apart are one entry with a
