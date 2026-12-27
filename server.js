@@ -3077,7 +3077,7 @@ function buildDocsPage() {
         <div class="section-eyebrow">Audit &amp; compliance</div>
         <h2 class="section-title">Audit Trail</h2>
         <div class="section-desc">
-          <p>The Audit Trail is an Organisation's feed of changes (Versions: Created, Edited, Destroyed) and views (Access Logs: Viewed) across all its Contacts and Stories, newest first, as on the <strong>Audit Trail</strong> page (Contacts → More Options → Audit trail). Each entry has an <code>entry_type</code> of <code>version</code> or <code>access_log</code>. Only views within the Organisation's retention period are listed; older views are monthly summaries on <code>GET /access_logs</code>.</p>
+          <p>The Audit Trail is an Organisation's feed of changes (Versions: Created, Edited, Destroyed) and views (Access Logs: Viewed) across all its Contacts and Stories, newest first, as on the <strong>Audit Trail</strong> page (Contacts → Customise → Audit trail). Each entry has an <code>entry_type</code> of <code>version</code> or <code>access_log</code>. Only views within the Organisation's retention period are listed; older views are monthly summaries on <code>GET /access_logs</code>.</p>
           <p>Visible to Charity Editors (everything in their Organisation) and Project Editors (Contacts and Stories in their Projects). Anything else returns <code>404</code>.</p>
         </div>
         <div class="endpoint-list">
