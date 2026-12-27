@@ -16665,7 +16665,7 @@ paths:
   /reports/{report_id}/contents/{question_id}/refresh_data:
     post:
       tags: [Reports]
-      summary: Fill or refresh a Makerble data block
+      summary: Fill or refresh an answer's figures from your data
       operationId: refreshReportContentData
       description: |
         **Fill from data** / **Refresh from data** on Write the Content. The figures are taken in the
@@ -16688,7 +16688,7 @@ paths:
           schema:
             type: integer
           example: 31
-          description: A question of the Report's template with a Makerble data block
+          description: A question of the Report's template whose answer comes from your data (makerble_data)
       requestBody:
         required: false
         content:
@@ -16723,11 +16723,13 @@ paths:
   /report_data_presets:
     get:
       tags: [Reports]
-      summary: List the Makerble data block presets
+      summary: List what a question can show from your data
       operationId: listReportDataPresets
       description: |
-        What a Makerble data block in a Report Template can show: Target vs actual, Key figures,
-        Contact breakdown, Distance travelled, and Sessions and attendance. Each preset has its
+        What a Report Template question can show from the organisation's own data, by source.
+        Metrics: Key figures (**Totals** on the form), Target vs actual (**Against target**) and
+        Distance travelled (**Change over time**). Contacts: Contact breakdown (**Breakdown by a
+        field**). Events: Sessions and attendance. Each preset has its
         settings, the displays it allows, an "answers questions like" description and its answer
         shapes, so a requirement can be matched to the preset that answers it. `answer_shapes` lists
         every shape.
@@ -32788,8 +32790,11 @@ components:
     DataBlockSettings:
       type: object
       description: |
-        A Makerble data block: figures each Report fills from its own data (its timeframe,
-        projects and albums, and Exclusive Focus). Only the chosen preset's settings are kept.
+        The settings of a question whose answer comes from the organisation's own data: figures
+        each Report fills from its timeframe, projects and albums, and Exclusive Focus. `preset` is
+        **What to show** and `display` is **How should it be displayed?** on the form. The source
+        (Metrics, Contacts or Events) isn't stored: it follows from the preset. Only the chosen
+        preset's settings are kept.
         See GET /report_data_presets for each preset's settings and answer shapes.
       required: [preset]
       properties:
@@ -32905,6 +32910,10 @@ components:
           items:
             type: string
             enum: [narrative, number, chart, table, makerble_data]
+          description: |
+            How the answer is given. Leave `makerble_data` out to let ReportMaker, or whoever writes
+            the answer, choose where it comes from. Include it to choose the source yourself, with
+            `output_settings.makerble_data`, and add `narrative` for commentary on the figures.
         output_settings:
           $ref: '#/components/schemas/ReportOutputSettings'
     ReportTemplate:
@@ -33351,12 +33360,12 @@ components:
         answer_preset:
           type: string
           nullable: true
-          description: The Makerble data preset, for makerble_data
+          description: What to show from your data, for makerble_data
         recommended_source:
           type: object
           description: |
-            Where the answer comes from. `kind` is `preset` (a Makerble data block), `tracker` (an
-            existing tracker shown in a data block), `new_tracker` (a tracker FrameworkMaker would
+            Where the answer comes from. `kind` is `preset` (figures filled from your data), `tracker`
+            (an existing tracker whose figures are filled in), `new_tracker` (a tracker FrameworkMaker would
             make), `tool` (a read tool used when the report is written) or `stories` (worked out from
             Stories, the last resort). ReportMaker also stores a `key` and a `label`, e.g.
             {"kind":"tracker","key":"CohortTracker","label":"From the Cohort Tracker 'Attending 80% or more'"}
@@ -33509,7 +33518,7 @@ components:
         data_status:
           type: string
           enum: [empty, queued, filling, filled, failed]
-          description: Only for a question with a Makerble data block
+          description: Only for a question whose answer comes from your data (makerble_data)
         data_block:
           type: object
           nullable: true
