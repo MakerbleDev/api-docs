@@ -293,6 +293,8 @@ tags:
     description: Cases linked to a Beneficiary and a Project
   - name: Stories
     description: Survey responses, timeline updates, and instant updates — the primary content format
+  - name: Tasks
+    description: To-dos and reminders, for one person, named colleagues or a group. The same tasks as the Tasks page
   - name: Labels
     description: Story Labels — an organisation's themes for coding Stories and survey responses
   - name: Story Categories
@@ -9345,6 +9347,212 @@ paths:
           $ref: '#/components/responses/ForbiddenError'
         "404":
           $ref: '#/components/responses/NotFound'
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks
+      description: |
+        The tasks you see on the Tasks page, newest first: those you created, were assigned or share as part
+        of a group. Filters only narrow that list, so every filter you send must match.
+      operationId: listTasks
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: assignee_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks assigned to this person by name. A task assigned to a group names nobody"
+        - name: assignee_setting
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/TaskAssigneeSetting' }
+          description: "Who the task is for"
+        - name: share_setting
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/TaskShareSetting' }
+          description: "Who else its details are shared with"
+        - name: created_by
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks this person created"
+        - name: charity_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Only this organisation's tasks"
+        - name: beneficiary_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks about this Contact (Beneficiary)"
+        - name: project_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks in this Project"
+        - name: case_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks on this Case"
+        - name: survey_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks about this Survey (Story Category)"
+        - name: indicator_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks about this Metric (Indicator)"
+        - name: change_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks about this Activity Tracker (Change)"
+        - name: outcome_id
+          in: query
+          required: false
+          schema: { type: integer }
+          description: "Tasks about this Outcome"
+        - name: done
+          in: query
+          required: false
+          schema: { type: boolean }
+          description: "`true` for done tasks, `false` for those still to do"
+        - name: deadline_from
+          in: query
+          required: false
+          schema: { type: string }
+          description: "Due on or after this date or time"
+        - name: deadline_to
+          in: query
+          required: false
+          schema: { type: string }
+          description: "Due on or before this. A date alone includes the whole day"
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+          description: "Words in the name or description, case-insensitive"
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: A page of tasks
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginationEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Task' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      tags: [Tasks]
+      summary: Create a task
+      description: |
+        Creates a task, as the Tasks page does. Only `name` is required. Without assignees it is yours alone.
+        Colleagues you assign are notified, if they have that notification on. You can only link and assign
+        what the Tasks form offers you. Send an `Accept: application/json` header.
+      operationId: createTask
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task]
+              properties:
+                task:
+                  allOf:
+                    - $ref: '#/components/schemas/TaskInput'
+                    - required: [name]
+            example:
+              task:
+                name: Call Amara's school
+                deadline: '2027-01-08'
+                beneficiary_id: 5120
+                assignee_ids: [42]
+      responses:
+        "201":
+          description: The new task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /tasks/{id}:
+    get:
+      tags: [Tasks]
+      summary: Get a task
+      operationId: getTask
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Tasks]
+      summary: Change a task, or mark it done
+      description: |
+        Changes only the fields you send. `done: true` marks it done and `done: false` undoes that. A list
+        replaces the one the task has, and `[]` empties it. Anyone who can see a task can change it, as on
+        the Tasks page. Send an `Accept: application/json` header.
+      operationId: updateTask
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task]
+              properties:
+                task: { $ref: '#/components/schemas/TaskInput' }
+            example:
+              task:
+                done: true
+      responses:
+        "200":
+          description: The task
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /labels:
     get:
       tags: [Labels]
@@ -38218,6 +38426,135 @@ components:
           description: Who may open the Label's page
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    TaskAssigneeSetting:
+      type: string
+      enum: [only_me, individual_list, only_charity_colleagues, only_project_colleagues, charity_plus_network]
+      description: "Who the task is for: its creator, the people in `assignees`, everyone in the organisation, everyone on its Projects, or the organisation and its network"
+    TaskShareSetting:
+      type: string
+      enum: [everyone, only_charity_colleagues, only_project_colleagues, only_me, charity_plus_network]
+      description: Who else the task's details are shared with
+    TaskInput:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string, description: May hold simple HTML. Scripts are removed }
+        deadline: { type: string, nullable: true, description: 'A date or a date and time. null removes it' }
+        done: { type: boolean }
+        beneficiary_id: { type: integer, nullable: true, description: The Contact it is about }
+        charity_id: { type: integer, nullable: true, description: The organisation. Defaults to the Contact's }
+        source_story_id: { type: integer, nullable: true, description: 'The story it was made from, which you must be able to see. null removes it' }
+        assignee_ids:
+          type: array
+          items: { type: integer }
+          description: The people to do it. Sets assignee_setting to individual_list
+        assignee_setting: { $ref: '#/components/schemas/TaskAssigneeSetting' }
+        share_setting: { $ref: '#/components/schemas/TaskShareSetting' }
+        project_ids:
+          type: array
+          items: { type: integer }
+          description: Projects (workspaces) it belongs to
+        case_ids:
+          type: array
+          items: { type: integer }
+          description: Cases it belongs to
+        survey_ids:
+          type: array
+          items: { type: integer }
+          description: Surveys (Story Categories) it relates to
+        indicator_ids:
+          type: array
+          items: { type: integer }
+          description: Metrics (Indicators) it relates to
+        change_ids:
+          type: array
+          items: { type: integer }
+          description: Activity Trackers (Changes) it relates to
+        outcome_ids:
+          type: array
+          items: { type: integer }
+          description: Outcomes it relates to
+    Task:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        deadline: { type: string, format: date-time, nullable: true }
+        url: { type: string, format: uri, description: A link that opens the task on the Tasks page }
+        done: { type: boolean }
+        done_at: { type: string, format: date-time, nullable: true }
+        done_by: { type: integer, nullable: true }
+        done_by_name: { type: string, nullable: true }
+        created_by: { type: integer, nullable: true }
+        created_by_name: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        charity_id: { type: integer, nullable: true }
+        charity_name: { type: string, nullable: true }
+        beneficiary_id: { type: integer, nullable: true, description: The Contact it is about }
+        beneficiary_name: { type: string, nullable: true }
+        source_story_id: { type: integer, nullable: true, description: "The story it was made from. Null when there is none or you can't see it" }
+        assignee_setting: { $ref: '#/components/schemas/TaskAssigneeSetting' }
+        assignees:
+          type: array
+          description: The people it is assigned to. Empty when it is assigned to a group
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string, nullable: true }
+        share_setting:
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/TaskShareSetting' }]
+        projects:
+          type: array
+          description: Projects (workspaces)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string, nullable: true }
+        cases:
+          type: array
+          description: Cases
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              title: { type: string, nullable: true }
+        surveys:
+          type: array
+          description: Surveys (Story Categories)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string, nullable: true }
+        indicators:
+          type: array
+          description: Metrics (Indicators)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string, nullable: true }
+        changes:
+          type: array
+          description: Activity Trackers (Changes)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string, nullable: true }
+        outcomes:
+          type: array
+          description: Outcomes
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              title: { type: string, nullable: true }
     LabelInput:
       type: object
       properties:
