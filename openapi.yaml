@@ -11136,6 +11136,128 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
 
+  /cases/{id}:
+    patch:
+      tags: [Cases]
+      summary: Edit, reassign, close or reopen a Case
+      description: |
+        Changes only the fields you send, so you can reassign a Case by sending `case_owner_id` alone.
+        If anything sent is wrong, nothing is changed.
+
+        The Case Owner, the project's editors and the organisation's editors can change a Case. Colleagues newly assigned are
+        emailed and notified, as they are when a Case is edited in Makerble.
+      operationId: updateCase
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The Case ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseUpdateRequest'
+            example:
+              case:
+                title: "Housing and debt support"
+              case_owner_id: 654
+              custom_field_categories_definition:
+                "71": "Moved to temporary accommodation"
+      responses:
+        "200":
+          description: The changed Case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can see the Case but may not manage it, e.g. because they are only a Case Worker on it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseErrors'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /cases/{id}/close:
+    post:
+      tags: [Cases]
+      summary: Close a Case
+      description: |
+        Closes the Case and records the change in its history, which Workflow Trackers count. If its project requires a survey to be
+        completed before Cases are closed, the Case stays open until one is, and `errors` names the surveys.
+      operationId: closeCase
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The Case ID
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The closed Case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can see the Case but may not manage it, e.g. because they are only a Case Worker on it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseErrors'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
+  /cases/{id}/reopen:
+    post:
+      tags: [Cases]
+      summary: Reopen a closed Case
+      description: |
+        Reopens the Case and records the change in its history, which Workflow Trackers count.
+      operationId: reopenCase
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The Case ID
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The reopened Case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: The user can see the Case but may not manage it, e.g. because they are only a Case Worker on it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseErrors'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
   /projects_beneficiaries_cases:
     get:
       tags: [Cases]
@@ -38846,16 +38968,64 @@ components:
             id:
               type: integer
               example: 96
+            title:
+              type: string
+              example: Housing support case
+            number:
+              type: integer
+              description: The Case's number, as shown on the Cases pages
+              example: 12
+            description:
+              type: string
+              nullable: true
+            is_closed:
+              type: boolean
+              description: true when the Case is closed
+            closed_by_id:
+              type: integer
+              nullable: true
+              description: User ID of the colleague who closed the Case
+            closed_at:
+              type: string
+              format: date-time
+              nullable: true
             beneficiary_id:
               type: integer
+              description: The Contact (Beneficiary) the Case is about
               example: 160498
             project_id:
               type: integer
               example: 572
-            case_creator_id:
+            owner_id:
               type: integer
+              nullable: true
               description: User ID of the Case Owner
+              example: 654
+            case_worker_ids:
+              type: array
+              description: User IDs of the Case Workers
+              items:
+                type: integer
+              example: [231, 422]
+            creator_id:
+              type: integer
+              description: User ID of the colleague who created the Case
               example: 237
+            duration_closed_in_minutes:
+              type: integer
+              nullable: true
+              description: How long the Case was closed for before it was last reopened
+            custom_fields:
+              type: array
+              description: Answers to the Case Form's questions, apart from files
+              items:
+                type: object
+                properties:
+                  field_name:
+                    type: string
+                  field_value:
+                    nullable: true
+                    description: The answer, whose type depends on the question
 
     CaseCreateRequest:
       type: object
@@ -38880,6 +39050,46 @@ components:
           type: integer
         beneficiary_id:
           type: integer
+
+    CaseUpdateRequest:
+      type: object
+      properties:
+        case:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+              nullable: true
+        custom_field_categories_definition:
+          type: object
+          additionalProperties: true
+          description: |
+            Answers to change, as `{question id: answer}`. The question ID is a `cfcds` ID from `GET /custom_field_categories`.
+            Answers you leave out stay as they are. Send null to remove one. A select question takes the ID of one of its choices.
+            Files and Albums can only be chosen in Makerble.
+        case_owner_id:
+          type: integer
+          description: User ID of the new Case Owner. They must be a colleague in the Case's project or an editor in its organisation.
+        case_worker_ids:
+          type: array
+          description: User IDs of all the Case Workers. This replaces the current ones.
+          items:
+            type: integer
+        status:
+          type: string
+          enum: [open, closed]
+          description: Send closed to close the Case, or open to reopen it
+
+    CaseErrors:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+          example: ["You are not allowed to manage this case"]
 
     ProjectBeneficiaryCase:
       allOf:
