@@ -14364,6 +14364,72 @@ paths:
                 data: [{ master_event_id: 812, name: Ruby Training, project: { id: 41, name: Coding Club }, next_event: { id: 815, name: Ruby Training 4, start_datetime: "2026-11-23T10:00:00Z" } }]
         "401":
           $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags: [Events]
+      summary: Start a Register
+      operationId: createRegister
+      description: |
+        Starts a Register: a recurring series of sessions with a page for taking attendance, as the
+        **Create a register** page does. The series is named "[name] - session". Events and Registers
+        are turned on in the project, and the organisation's Sessions Event Format is added to it if it
+        isn't there yet, which only an Organisation Admin can do. An organisation with no Sessions format
+        and no default one gets Sessions, with an attendance survey.
+
+        Without `project_id` it goes in the project made with your organisation, usually called Our Work.
+        Someone who administers several organisations can choose one with `charity_id`; otherwise it is
+        the newest.
+
+        Times are ISO 8601. A time without an offset is a local time in `timezone`, an IANA time zone
+        name that defaults to yours. A register can have up to 200 sessions. To add the people on it,
+        use the guests endpoints. For a one-off event or the event's other settings, use `POST /events`.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, start_datetime, end_datetime, recurring_schedule, recurring_end_date]
+              properties:
+                name: { type: string, description: What the register is for }
+                start_datetime: { type: string, description: When the first session starts }
+                end_datetime: { type: string, description: When the first session ends }
+                timezone: { type: string }
+                recurring_schedule:
+                  type: object
+                  properties:
+                    frequency: { type: string, enum: [daily, weekly, monthly, yearly] }
+                    interval: { type: integer, default: 1 }
+                    days_of_week: { type: array, items: { type: string } }
+                    days_of_month: { type: array, items: { type: integer } }
+                recurring_end_date: { type: string, format: date, description: The last day of the series }
+                project_id: { type: integer, description: A project you edit }
+                charity_id: { type: integer, description: "Without project_id, the Organisation (Charity) to use" }
+            example:
+              name: Youth club
+              start_datetime: "2030-01-08T18:00"
+              end_datetime: "2030-01-08T20:00"
+              timezone: Europe/London
+              recurring_schedule: { frequency: weekly, days_of_week: [tuesday] }
+              recurring_end_date: "2030-03-26"
+              project_id: 456
+      responses:
+        "201":
+          description: The first event of the series, as Get an event returns it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+
   /events/{id}/register:
     get:
       tags: [Events]
