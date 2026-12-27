@@ -14294,7 +14294,8 @@ paths:
         Starts a Register: a recurring series of sessions with a page for taking attendance, as the
         **Create a register** page does. The series is named "[name] - session". Events and Registers
         are turned on in the project, and the organisation's Sessions Event Format is added to it if it
-        isn't there yet, which only an Organisation Admin can do.
+        isn't there yet, which only an Organisation Admin can do. An organisation with no Sessions format
+        and no default one gets Sessions, with an attendance survey.
 
         Without `project_id` it goes in the project made with your organisation, usually called Our Work.
         Someone who administers several organisations can choose one with `charity_id`; otherwise it is
