@@ -12527,6 +12527,85 @@ paths:
         "422":
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /referral_link_details/{id}:
+    get:
+      tags: [Signup Pages]
+      summary: Get a Signup Page
+      description: |
+        One Signup Page as the list shows it, with the settings its **Edit Signup Page** screen can change: its
+        introduction (`description`), thank-you message, referrer and advanced settings. Shown to the same people the
+        list shows it to; 404 otherwise.
+      operationId: getReferralLinkDetail
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        "200":
+          description: The Signup Page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupPageDetails'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Signup Pages]
+      summary: Change a Signup Page
+      description: |
+        Saves what the **Edit Signup Page** screen saves. Send only what you want to change: settings and people you
+        leave out stay as they are. Only Organisation Editors can (403 otherwise).
+
+        - **People** are named by the `label` that `GET /referral_link_details/{id}` returns. In `individuals` (fixed)
+          or `audiences` (flexible), an entry with a `label` changes that person, one without a `label` adds someone
+          and one with `remove: true` takes that person off.
+        - **Individual A** of a fixed Signup Page is the page itself: change their `project_id`,
+          `beneficiary_state_id`, `contact_form_id` and `surveys` at the top level. A flexible Signup Page has these on
+          each audience only.
+        - `surveys` replaces that person's surveys, and `event_guests` replaces the list. Send `[]` for no surveys.
+        - A Signup Page's `type` can't be changed.
+
+        Everything is saved or nothing is. A 422 names each problem in `errors`.
+      operationId: updateReferralLinkDetail
+      security: [{tokenAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupPageUpdateRequest'
+            example:
+              thank_you_message: "Thanks, see you on Tuesday!"
+              after_signup_url: "https://example.org/welcome"
+              surveys: [{ id: 391, wave_id: 12 }]
+              individuals:
+                - label: "Individual B"
+                  contact_form_id: 156
+                - label: "Individual C"
+                  remove: true
+      responses:
+        "200":
+          description: The Signup Page as saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupPageDetails'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          description: You're in the Organisation but aren't an Organisation Editor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /referral_link_details/{id}/definition:
     get:
       tags: [Signup Pages]
@@ -39955,6 +40034,178 @@ components:
           items:
             type: object
             properties:
+              beneficiary_role_id:
+                type: integer
+              project_id:
+                type: integer
+              beneficiary_state_id:
+                type: integer
+              contact_form_id:
+                type: integer
+              surveys:
+                $ref: '#/components/schemas/SignupPageSurveyChoice'
+
+    SignupPageDetails:
+      allOf:
+        - $ref: '#/components/schemas/SignupPage'
+        - $ref: '#/components/schemas/SignupPageSettings'
+
+    SignupPageSettings:
+      type: object
+      properties:
+        description:
+          type: string
+          nullable: true
+          description: The introduction people see at the top of the Signup Page
+        thank_you_message:
+          type: string
+          nullable: true
+        allow_finish_later:
+          type: boolean
+          description: Let people save the Signup Page part-way through and finish it later from a resume link
+        allow_referrer:
+          type: boolean
+          description: Allow the referrer to be stored
+        referrer:
+          type: string
+          nullable: true
+          description: The label of the person who is the referrer, on a fixed Signup Page. `null` for none
+          example: "Individual A"
+        see_summary:
+          type: boolean
+          description: Show people a summary of their answers at the end
+        display_project_image:
+          type: boolean
+          description: Show the Project's image at the top (fixed only)
+        hide_add_another:
+          type: boolean
+          description: Hide the "Add another" button on the thank-you page (fixed only)
+        delete_abandoned_contacts:
+          type: boolean
+          description: Delete the Contacts when someone starts the Signup Page but doesn't finish its surveys
+        after_signup_url:
+          type: string
+          nullable: true
+          description: Web page people go to after signing up. `null` for the standard thank-you page
+          example: "https://example.org/welcome"
+        deactivated_url:
+          type: string
+          nullable: true
+          description: Web page people go to when the Signup Page is deactivated. `null` for the standard page
+        event_guests:
+          type: array
+          description: The labels of the people added as guests when the Signup Page is used for an event
+          items:
+            type: string
+          example: ["Individual A"]
+
+    SignupPageUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [fixed, flexible]
+          description: Can't be changed. A type other than the Signup Page's own returns 422
+        active:
+          type: boolean
+          description: Switch the Signup Page on or off
+        project_id:
+          type: integer
+          description: Fixed only. Individual A's Project
+        beneficiary_state_id:
+          type: integer
+          description: Fixed only. The project status (Beneficiary State) Individual A is added with
+        contact_form_id:
+          type: integer
+          description: Fixed only. Individual A's Contact Form (Beneficiary Category)
+        surveys:
+          $ref: '#/components/schemas/SignupPageSurveyChoice'
+        description:
+          type: string
+          nullable: true
+          description: The introduction people see at the top of the Signup Page
+        thank_you_message:
+          type: string
+          nullable: true
+        allow_finish_later:
+          type: boolean
+          description: Let people save the Signup Page part-way through and finish it later from a resume link
+        allow_referrer:
+          type: boolean
+          description: Allow the referrer to be stored
+        referrer:
+          type: string
+          nullable: true
+          description: The label of the person who is the referrer, on a fixed Signup Page. `null` for none
+          example: "Individual A"
+        see_summary:
+          type: boolean
+          description: Show people a summary of their answers at the end
+        display_project_image:
+          type: boolean
+          description: Show the Project's image at the top (fixed only)
+        hide_add_another:
+          type: boolean
+          description: Hide the "Add another" button on the thank-you page (fixed only)
+        delete_abandoned_contacts:
+          type: boolean
+          description: Delete the Contacts when someone starts the Signup Page but doesn't finish its surveys
+        after_signup_url:
+          type: string
+          nullable: true
+          description: Web page people go to after signing up. `null` for the standard thank-you page
+          example: "https://example.org/welcome"
+        deactivated_url:
+          type: string
+          nullable: true
+          description: Web page people go to when the Signup Page is deactivated. `null` for the standard page
+        event_guests:
+          type: array
+          description: The labels of the people added as guests when the Signup Page is used for an event
+          items:
+            type: string
+          example: ["Individual A"]
+        individuals:
+          type: array
+          description: Fixed only. People to change, add or remove
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                description: The person to change. Leave out to add someone
+                example: "Individual B"
+              remove:
+                type: boolean
+                description: Take this person off the Signup Page
+              relationship_category_id:
+                type: integer
+              relationship:
+                type: string
+                description: The Relationship Category's parent or child title for this individual, e.g. "Child"
+              project_id:
+                type: integer
+              beneficiary_state_id:
+                type: integer
+              contact_form_id:
+                type: integer
+              surveys:
+                $ref: '#/components/schemas/SignupPageSurveyChoice'
+        audiences:
+          type: array
+          description: Flexible only. Audiences to change, add or remove
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                description: The person to change. Leave out to add someone
+                example: "Individual B"
+              remove:
+                type: boolean
+                description: Take this person off the Signup Page
               beneficiary_role_id:
                 type: integer
               project_id:
