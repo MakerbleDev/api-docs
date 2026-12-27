@@ -27469,7 +27469,8 @@ paths:
         the prompts that are on (`active`) and aimed at them, the same ones all day. A prompt is aimed at
         everyone unless it has `user_roles`, when it is shown to anyone with at least one of them in their
         organisation. With `component_ids`, an organisation that has a contract or order sees it only if one of
-        those components is in its current contracts or its orders. This is Site Overview › AI Agents ›
+        those components is in its current contracts or its orders. A prompt with `attachment_kinds` is offered
+        when someone attaches that kind of file instead, up to two at a time. This is Site Overview › AI Agents ›
         Autopilot example prompts. Only Makerble staff with System Access at Marketing or Admin level, with
         their own token (otherwise `403`).
       operationId: listAutopilotExamplePrompts
@@ -27531,7 +27532,7 @@ paths:
       tags: [Autopilot Example Prompts]
       summary: List what an example prompt's settings may hold
       description: |
-        The categories (Find out, Create, Improve), the user roles (each with its back-end key and its name in
+        The categories (Find out, Create, Improve), the kinds of attached file, the makers, the user roles (each with its back-end key and its name in
         Makerble, e.g. `charity_editor`, "Charity Editor (Organisation Admin)") and the components an example
         prompt can be given. System Access at Marketing or Admin level only.
       operationId: getAutopilotExamplePromptOptions
@@ -43984,6 +43985,22 @@ components:
             type: integer
           example: [3]
           description: IDs from `options.components`. Empty means any organisation.
+        attachment_kinds:
+          type: array
+          items:
+            type: string
+            enum: [spreadsheet, document, image]
+          example: []
+          description: |
+            Keys from `options.attachment_kinds`. When any are given, the prompt is offered above the Autopilot
+            box once someone attaches that kind of file, instead of in a new chat.
+        maker:
+          type: string
+          nullable: true
+          example: null
+          description: |
+            For an attached file, the maker the prompt asks for, from `options.makers`. It is offered only to people
+            who can use that maker, and on its own when the chat has just named it.
         position:
           type: integer
           example: 4
@@ -44025,6 +44042,14 @@ components:
               type: array
               items:
                 type: integer
+            attachment_kinds:
+              type: array
+              items:
+                type: string
+                enum: [spreadsheet, document, image]
+            maker:
+              type: string
+              nullable: true
             position:
               type: integer
             active:
@@ -44041,6 +44066,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AutopilotKeyLabel'
+        attachment_kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutopilotKeyLabel'
+        makers:
+          type: array
+          items:
+            type: string
+          example: [FormMaker, ImportMaker]
         components:
           type: array
           items:
