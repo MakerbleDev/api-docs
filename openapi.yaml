@@ -23575,6 +23575,70 @@ paths:
         "404":
           $ref: '#/components/responses/NotFound'
 
+    patch:
+      tags: [Automations]
+      summary: Change a Contact Automation
+      description: |
+        Changes only what you send, the same as saving the Contact Automation's Edit page.
+
+        - `criteria`, when sent, replaces the whole criteria. It takes the same fields as when creating one.
+        - `actions` changes only the actions it names. For `send_survey` and `in_app_alert`, fields you leave
+          out stay as they were; send `{"enabled": false}` to switch one off. `flags` and `change_status`
+          replace the whole list; send `[]` to remove them. Status changes in other Projects are kept.
+        - `active` pauses (false) or resumes (true) it.
+
+        Everything the API can't describe is kept: emails and SMS messages, 360° Surveys, reminders,
+        escalation and Mailchimp tags. Changing `survey_id` clears the Survey interval, which belongs to the
+        old Survey. The Project can't be changed. Every id must be one that
+        `GET /contact_automations/options` offers; any other is refused with 422 and nothing is saved.
+
+        Requires an editor of the Organisation or of the Project.
+      operationId: updateContactAutomation
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactAutomationUpdateRequest'
+            examples:
+              changeMessage:
+                summary: Change the Survey's email message and add a Flag
+                value:
+                  actions:
+                    send_survey:
+                      email_message: "We'd love to hear how you are getting on."
+                    flags:
+                      - flag_id: 12
+                        description: Survey sent
+              switchOff:
+                summary: Stop sending the Survey
+                value:
+                  actions:
+                    send_survey:
+                      enabled: false
+      responses:
+        "200":
+          description: The changed Contact Automation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactAutomation'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /contact_automations/{id}/pause:
     post:
       tags: [Automations]
@@ -41364,6 +41428,57 @@ components:
             in_app_alert:
               type: object
               properties:
+                message: {type: string, maxLength: 40}
+                recipients: {type: array, items: {type: string, enum: [beneficiary_workers, project_editors, charity_editors, charity_relationships]}}
+                user_ids: {type: array, items: {type: integer}}
+            change_status:
+              type: array
+              items:
+                type: object
+                properties:
+                  status_id: {description: A status id from the options, or "removed"}
+            flags:
+              type: array
+              items:
+                type: object
+                properties:
+                  flag_id: {type: integer}
+                  description: {type: string}
+    ContactAutomationUpdateRequest:
+      type: object
+      properties:
+        active: {type: boolean, description: false pauses it}
+        criteria:
+          type: object
+          required: [condition]
+          properties:
+            field: {type: string}
+            current_field_id: {type: integer}
+            relationship_category_id: {type: integer}
+            event_state_id: {type: integer}
+            condition: {type: string}
+            value: {type: integer}
+            state_ids: {type: array, items: {type: integer}}
+            text: {type: string}
+            survey_id: {type: integer}
+            verdict_ids: {type: array, items: {type: integer}}
+        actions:
+          type: object
+          properties:
+            send_survey:
+              type: object
+              properties:
+                enabled: {type: boolean, description: false switches it off}
+                survey_id: {type: integer}
+                via_email: {type: boolean}
+                via_sms: {type: boolean}
+                email_message: {type: string}
+                sms_message: {type: string}
+                expire: {type: boolean}
+            in_app_alert:
+              type: object
+              properties:
+                enabled: {type: boolean, description: false switches it off}
                 message: {type: string, maxLength: 40}
                 recipients: {type: array, items: {type: string, enum: [beneficiary_workers, project_editors, charity_editors, charity_relationships]}}
                 user_ids: {type: array, items: {type: integer}}
