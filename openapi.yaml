@@ -4579,8 +4579,8 @@ paths:
         Project Type that projects started from the Toolkit use. Only Makerble staff can make one with
         `new_project_type` (`403` for anyone else).
 
-        A Toolkit needs at least one item or new Idea. Nothing is created unless everything is. A Toolkit
-        name already in use anywhere in Makerble answers `409`. So does a new Idea with a near-identical title to one you
+        A Toolkit needs at least one item or new Idea. Nothing is created unless everything is. A name
+        your organisation already uses for a Toolkit answers `409`; another organisation can use the same name. So does a new Idea with a near-identical title to one you
         could reuse, unless you send `force: true`. The Toolkit stays private to your organisation unless you
         are Makerble staff and send `approved: true`, which also lists it on Explore Toolkits.
       security: [{tokenAuth: []}]
