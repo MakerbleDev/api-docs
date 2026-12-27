@@ -987,6 +987,7 @@ function buildDocsPage() {
         <a href="#events"          class="nav-link"><span class="nav-method method-GET">GET</span>Events</a>
         <a href="#event-formats"   class="nav-link"><span class="nav-method method-GET">GET</span>Event Formats</a>
         <a href="#guest-statuses"  class="nav-link"><span class="nav-method method-GET">GET</span>Guest Statuses</a>
+        <a href="#event-roles"     class="nav-link"><span class="nav-method method-GET">GET</span>Event Roles</a>
         <a href="#event-catalogues" class="nav-link"><span class="nav-method method-GET">GET</span>Event Catalogues</a>
         <a href="#contacts-portal" class="nav-link"><span class="nav-method method-POST">POST</span>Contacts' Portal</a>
         <a href="#staff-capacity" class="nav-link"><span class="nav-method method-PATCH">PATCH</span>Staff Capacity</a>
@@ -2272,6 +2273,18 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" }
           ], "Flags (Contact Flags), e.g. Safeguarding concern. A Flag restricted to Teams is listed only if you are in one of them. Use an <code>id</code> with <code>POST /beneficiaries/bulk_flags</code>.")}
+          ${endpointCard("POST", "/flags", "Create a Flag", true, [
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Safeguarding concern" },
+            { name: "color", in: "body", type: "string", required: true, desc: "A hex colour, e.g. #C2185B" },
+            { name: "restricted_team_ids", in: "body", type: "integer[]", required: false, desc: "The organisation's Teams that may use the Flag. Leave out for everyone" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Flag, with its <code>restricted_team_ids</code>" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin, or Contact Flags are turned off for the organisation" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "No name or colour, a colour that isn't a hex colour, or a Team of another organisation" }
+          ], "Creates a Flag as the <strong>Create a flag</strong> page does.")}
           ${endpointCard("GET", "/groups", "List the organisation's Groups", true, [
             { name: "charity_id", in: "query", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
             { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
@@ -2322,6 +2335,16 @@ function buildDocsPage() {
             { code: "401", cls: "response-4xx", desc: "Not authenticated" },
             { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" }
           ], "Specialisms, e.g. Eating disorders. Use an <code>id</code> with <code>POST /beneficiaries/bulk_required_skills</code> or <code>POST /users/{id}/specialisms</code>. <code>linked_answers</code> are the Contact form answers that make a Contact need it.")}
+          ${endpointCard("POST", "/skills", "Create a Specialism (Skill)", true, [
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Eating disorders" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Specialism" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "No name" }
+          ], "Creates a Specialism as the <strong>Create a specialism</strong> page does. Give it to colleagues with <code>POST /users/{id}/specialisms</code>.")}
           ${endpointCard("POST", "/skills/{id}/linked_answers", "Link a Specialism to answers in the Contact forms", true, [
             { name: "id", in: "path", type: "integer", required: true, desc: "The Specialism (Skill)" },
             { name: "ratio_set_id", in: "body", type: "integer", required: true, desc: "A dropdown question on one of the organisation's Contact forms, e.g. Presenting issue" },
@@ -6017,6 +6040,35 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "An organisation you are not in" },
             { code: "422", cls: "response-4xx", desc: "No name, or the colour isn't a hex colour" }
           ])}
+        </div>
+      </section>
+
+      <!-- Event Roles -->
+      <section class="section" id="event-roles">
+        <div class="section-eyebrow">Events</div>
+        <h2 class="section-title">Event Roles</h2>
+        <div class="section-desc"><p>The role a guest or member of staff has at an event, such as Lead facilitator. An event only accepts the roles its Event Format offers.</p></div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/event_roles", "List Event Roles", true, [
+            { name: "charity_id", in: "query", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "page", in: "query", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", in: "query", type: "integer", required: false, desc: "Default 10, max 200" },
+            { name: "last_synced_datetime", in: "query", type: "string", required: false, desc: "Only Event Roles changed since then" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "<code>data</code>: each Event Role's <code>id</code>, <code>name</code> and <code>charity_id</code>, by name, in the paginated envelope" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" }
+          ], "Any member of the organisation can list them.")}
+          ${endpointCard("POST", "/event_roles", "Create an Event Role", true, [
+            { name: "charity_id", in: "body", type: "integer", required: false, desc: "The organisation. Optional if you belong to only one" },
+            { name: "name", in: "body", type: "string", required: true, desc: "Name, e.g. Lead facilitator" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The Event Role" },
+            { code: "401", cls: "response-4xx", desc: "Not authenticated" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't in" },
+            { code: "422", cls: "response-4xx", desc: "No name" }
+          ], "Creates an Event Role as the <strong>Create an event role</strong> page does.")}
         </div>
       </section>
 
