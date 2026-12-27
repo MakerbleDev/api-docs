@@ -19057,7 +19057,9 @@ paths:
         - **metric**: `description`, `metric_type`, `default_question`, `unit`, `list` (with
           `choices`), `success_direction` and `outcomes`.
         - **list**: `choices` in order, each with `id`, `name` and `points`.
-        - **contact_form**: `fields`, shaped like a Survey's questions. **case_form**: `fields`,
+        - **contact_form**: `built_in_questions`, the details Makerble keeps on every Contact that the form
+          asks for (`{built_in, mandatory}`, where `built_in` is `name`, `date_of_birth`, `address` or
+          `photo`), and `fields`, shaped like a Survey's questions. **case_form**: `fields`,
           each with `name`, `field_type`, `mandatory` and `choices`.
         - **impact_framework**: `description` and `stages`, each with its `outcomes`,
           `activity_trackers`, `metrics`, `cohort_trackers`, `workflow_trackers` and
@@ -19931,7 +19933,10 @@ paths:
         Creates a Contact Form (Beneficiary Category): the form your organisation fills in about each
         Contact of one kind, with its fields in the order given (at most 50). Each field either
         reuses an item you can see by id (`field_id` for a Field, `list_id` for a List of answer
-        choices) or defines a new one (`new_field`, `new_list`).
+        choices), defines a new one (`new_field`, `new_list`), or asks for a detail Makerble keeps on
+        every Contact (`built_in`: `name`, `date_of_birth`, `address` or `photo`). Add `built_in: name`
+        to any form people fill in about themselves, such as one on a Signup Page, or their Contact is
+        saved without their name. The response lists these in `built_in_questions` and the rest in `fields`.
 
         Only organisations that use Contact Forms can have one (otherwise `403`). Near-identical
         names of new Fields and Lists get `409` with the matches, each with its `question`, unless
@@ -19977,13 +19982,15 @@ paths:
               department: Personal
               contact_role: Participant
               questions:
+                - built_in: name
+                - built_in: date_of_birth
                 - field_id: 5120
                   is_mandatory: true
                 - new_list:
                     name: "School year"
                     choices: ["Year 7", "Year 8", "Year 9"]
                 - new_field:
-                    field_name: "Date of birth"
+                    field_name: "First day attended"
                     field_data_type: date
       responses:
         "201":
@@ -34859,8 +34866,12 @@ components:
 
     ContactFormDraftQuestion:
       type: object
-      description: One field. Give exactly one of field_id, list_id, new_field or new_list.
+      description: One question. Give exactly one of built_in, field_id, list_id, new_field or new_list.
       properties:
+        built_in:
+          type: string
+          enum: [name, date_of_birth, address, photo]
+          description: "Ask for a detail Makerble keeps on every Contact, saved to the Contact itself. A form only asks for one when it has the question. `name` is always mandatory. Each can be asked once."
         field_id:
           type: integer
         list_id:
