@@ -2703,8 +2703,6 @@ paths:
               deep_links:
                 - category: create
                   name: create_contact
-              mcp_tools: [makerble_list_contacts, makerble_create_contact]
-              mcp_tools: [makerble_list_contacts, makerble_create_contact]
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/CapabilityInput'
@@ -32807,6 +32805,7 @@ components:
           type: array
           items:
             type: string
+          description: The MCP tools that work with it. Read from the MCP server every day, so it can't be set here.
           example: [makerble_list_contacts]
         coverage_not_needed:
           type: array
@@ -32819,8 +32818,7 @@ components:
           type: object
           description: |
             What can be done with it through each surface, worked out from the names in `llm_tools`, `api_endpoints` and
-            `mcp_tools`. `other` is an action such as adding guests to an event, and is never a gap. A gap in
-            `mcp_tools` can also mean that a tool exists but nobody has linked it yet.
+            `mcp_tools`. `other` is an action such as adding guests to an event, and is never a gap.
           properties:
             llm_tools:
               type: object
@@ -33170,11 +33168,6 @@ components:
                 type: integer
               _destroy:
                 type: boolean
-        mcp_tools:
-          type: array
-          items:
-            type: string
-            pattern: '^makerble_[a-z0-9]+(_[a-z0-9]+)+$'
         coverage_not_needed:
           type: array
           items:
