@@ -31707,7 +31707,8 @@ components:
           description: |
             Makerble's own only. Where clicking the animation, video or image goes: the `name` of a deep link from List Deep
             Links, usually the feature's create link, such as `create_event_catalogue`. When it is null, clicking the visual
-            follows `button_deep_link`, then the feature launch's `deep_link`. For someone who can't open the page, the
+            follows `button_deep_link`, then the link of the Intro whose animation it plays (`intro_key`), then the feature
+            launch's `deep_link`. For someone who can't open the page, the
             visual isn't a link. Send null to clear it.
         placement:
           type: string
