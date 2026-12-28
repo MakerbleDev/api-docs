@@ -17015,7 +17015,8 @@ paths:
         `{type, id}` with type `Change`, `Indicator`, `CohortTracker`, `WorkflowTracker`,
         `FormulaTracker` or `FilteredMetric`, all the organisation's. `answer_shape` is one of
         `count`, `sum`, `average`, `ratio`, `share_meeting_threshold`, `change_over_time`,
-        `breakdown` or `quote`. Errors name the requirement, e.g.
+        `breakdown`, `quote` or `row_per_contact` (a list with a row for each Contact, which a
+        Custom Table answers). Errors name the requirement, e.g.
         `KPI 2: Answer shape is not included in the list`.
       security: [{tokenAuth: []}]
       requestBody:
@@ -34845,7 +34846,7 @@ components:
     AnswerShape:
       type: string
       description: The kind of answer a requirement asks for and a preset or metric gives
-      enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote]
+      enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote, row_per_contact]
     ReportDataInput:
       type: object
       required: [preset]
@@ -35340,7 +35341,7 @@ components:
         answer_shape:
           type: string
           nullable: true
-          enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote, null]
+          enum: [count, sum, average, ratio, share_meeting_threshold, change_over_time, breakdown, quote, row_per_contact, null]
         answer_format:
           type: string
           nullable: true
