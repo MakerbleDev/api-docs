@@ -2703,8 +2703,6 @@ paths:
               deep_links:
                 - category: create
                   name: create_contact
-              api_endpoints: [GET /api/v2/beneficiaries, POST /api/v2/beneficiaries]
-              mcp_tools: [makerble_list_contacts, makerble_create_contact]
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/CapabilityInput'
@@ -32859,6 +32857,11 @@ components:
       properties:
         id:
           type: integer
+        key:
+          type: string
+          readOnly: true
+          description: What Makerble's code calls it. Made from its first name, and unchanged when it is renamed.
+          example: contacts
         name:
           type: string
           example: Contacts
@@ -32929,17 +32932,22 @@ components:
           type: array
           items:
             type: string
-          description: The classes of Makerble's own agent tools that work with it, for example GetBeneficiaryDetails.
+          description: |
+            The classes of Makerble's own agent tools that work with it, for example GetBeneficiaryDetails. Linked in
+            Makerble's code, so it can't be set here and changes without changing `updated_at`.
         api_endpoints:
           type: array
           items:
             type: string
-          description: Its API v2 endpoints, each as "VERB /api/v2/path".
+          description: |
+            Its API v2 endpoints, each as "VERB /api/v2/path". Linked in Makerble's code, so it can't be set here and
+            changes without changing `updated_at`.
           example: [GET /api/v2/beneficiaries]
         mcp_tools:
           type: array
           items:
             type: string
+          description: The MCP tools that work with it. Read from the MCP server every day, so it can't be set here.
           example: [makerble_list_contacts]
         coverage_not_needed:
           type: array
@@ -32952,8 +32960,7 @@ components:
           type: object
           description: |
             What can be done with it through each surface, worked out from the names in `llm_tools`, `api_endpoints` and
-            `mcp_tools`. `other` is an action such as adding guests to an event, and is never a gap. A gap can also mean
-            that a tool exists but nobody has linked it yet.
+            `mcp_tools`. `other` is an action such as adding guests to an event, and is never a gap.
           properties:
             llm_tools:
               type: object
@@ -33303,21 +33310,6 @@ components:
                 type: integer
               _destroy:
                 type: boolean
-        llm_tools:
-          type: array
-          items:
-            type: string
-          description: Class names of tools in Makerble's app/tools, for example GetBeneficiaryDetails.
-        api_endpoints:
-          type: array
-          items:
-            type: string
-          description: API v2 routes that exist, each as "VERB /api/v2/path", for example "GET /api/v2/beneficiaries".
-        mcp_tools:
-          type: array
-          items:
-            type: string
-            pattern: '^makerble_[a-z0-9]+(_[a-z0-9]+)+$'
         coverage_not_needed:
           type: array
           items:
