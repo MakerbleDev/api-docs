@@ -32956,6 +32956,15 @@ components:
             pattern: '^(llm_tools|api_endpoints|mcp_tools):(view|create|edit|delete)$'
           description: What it does not need on a surface, each as "surface:action".
           example: ["llm_tools:delete"]
+        coverage_planned:
+          type: object
+          additionalProperties:
+            type: string
+            pattern: '^CP-\d+$'
+          description: |
+            The Jira issue that will fill each gap, by "surface:action". An issue stays here after its gap is filled;
+            `planned` in `coverage` lists only those for gaps that are still open.
+          example: { "llm_tools:create": CP-1234 }
         coverage:
           type: object
           description: |
@@ -32968,21 +32977,36 @@ components:
                 available: { type: array, items: { type: string, enum: [view, create, edit, delete, other] } }
                 gaps: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
                 not_needed: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
-              required: [available, gaps, not_needed]
+                planned:
+                  type: object
+                  additionalProperties: { type: string }
+                  description: The Jira issue that will fill a gap, by action, for each gap that has one.
+                  example: { create: CP-1234 }
+              required: [available, gaps, not_needed, planned]
             api_endpoints:
               type: object
               properties:
                 available: { type: array, items: { type: string, enum: [view, create, edit, delete, other] } }
                 gaps: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
                 not_needed: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
-              required: [available, gaps, not_needed]
+                planned:
+                  type: object
+                  additionalProperties: { type: string }
+                  description: The Jira issue that will fill a gap, by action, for each gap that has one.
+                  example: { create: CP-1234 }
+              required: [available, gaps, not_needed, planned]
             mcp_tools:
               type: object
               properties:
                 available: { type: array, items: { type: string, enum: [view, create, edit, delete, other] } }
                 gaps: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
                 not_needed: { type: array, items: { type: string, enum: [view, create, edit, delete] } }
-              required: [available, gaps, not_needed]
+                planned:
+                  type: object
+                  additionalProperties: { type: string }
+                  description: The Jira issue that will fill a gap, by action, for each gap that has one.
+                  example: { create: CP-1234 }
+              required: [available, gaps, not_needed, planned]
           required: [llm_tools, api_endpoints, mcp_tools]
         appcards_image_url:
           type: string
@@ -33083,7 +33107,7 @@ components:
           format: date-time
       required: [id, name, intro_key, main_menu_app_id, main_menu_app_effective_id, promotional_icon_url, monochrome_icon_url,
                  pages, menu_app_ids, feature_ids, feature_tour_ids, feature_launch_ids, announcement_ids, social_post_ids,
-                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, coverage_not_needed, coverage,
+                 user_guide_articles, deep_links, llm_tools, api_endpoints, mcp_tools, coverage_not_needed, coverage_planned, coverage,
                  appcards_image_url, appcards_gif_url,
                  appcards_zero_loop_colour_url, appcards_zero_loop_white_url, appcards_looping_colour_url,
                  appcards_looping_white_url, app_usage_animations, videos, create_menu_item_id, create_menu_headline,
@@ -33319,6 +33343,14 @@ components:
             What it will never need on a surface, each as "surface:action", so it isn't counted as a gap. Replaces the
             whole list; send an empty list to clear it.
           example: ["llm_tools:delete"]
+        coverage_planned:
+          type: object
+          additionalProperties:
+            type: string
+          description: |
+            The Jira issue that will fill each gap, by "surface:action", so the Coverage tab links to it until the gap is
+            filled. Replaces all of them; send an empty object to clear them.
+          example: { "llm_tools:create": CP-1234 }
         appcards_image:
           $ref: '#/components/schemas/CapabilityAssetUpload'
         appcards_gif:
