@@ -3816,11 +3816,13 @@ function buildDocsPage() {
           <p>Decide each question in the order the form asks:</p>
           <ol>
             <li><strong>Where should the answer come from?</strong> To let ReportMaker, or whoever writes the answer, choose, leave <code>makerble_data</code> out and list any of the other types. To choose the source, include <code>makerble_data</code>: figures each Report fills from its own data (its timeframe, projects and albums, and Exclusive Focus) instead of someone typing them in.</li>
-            <li><strong>What to show</strong> is the <code>preset</code>. Metrics: <code>key_figures</code> (Totals), <code>target_vs_actual</code> (Against target) or <code>distance_travelled</code> (Change over time). Contacts: <code>contact_breakdown</code> (Breakdown by a field). Events: <code>sessions_and_attendance</code> (Sessions, hours and attendance). A Custom Table: <code>custom_table</code>, a row for each Contact the Report covers.</li>
+            <li><strong>What to show</strong> is the <code>preset</code>. Metrics: <code>key_figures</code> (Totals), <code>target_vs_actual</code> (Against target) or <code>distance_travelled</code> (Change over time). Contacts: <code>contact_breakdown</code> (Breakdown by a field). Events: <code>sessions_and_attendance</code> (Sessions, hours and attendance). Surveys: <code>survey_answers</code> (Answer totals: how many people gave each answer). A Custom Table: <code>custom_table</code>, a row for each Contact the Report covers.</li>
             <li><strong>How should it be displayed?</strong> is the <code>display</code>, one of those the preset allows. Add <code>narrative</code> for commentary on the figures.</li>
           </ol>
-          <p>The source isn't stored or returned: it follows from the preset. The settings for <code>makerble_data</code> are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code>, <code>sessions_and_attendance</code> or <code>custom_table</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
+          <p>The source isn't stored or returned: it follows from the preset. The settings for <code>makerble_data</code> are <code>output_settings.makerble_data</code>: a <code>preset</code> (<code>target_vs_actual</code>, <code>key_figures</code>, <code>contact_breakdown</code>, <code>distance_travelled</code>, <code>sessions_and_attendance</code>, <code>survey_answers</code> or <code>custom_table</code>), a <code>display</code>, and the preset's own settings, e.g. <code>{"preset": "target_vs_actual", "display": "table", "metrics": ["Change:12", "CohortTracker:4"]}</code>. List the presets, their settings and their answer shapes with <code>GET /report_data_presets</code>. For a group of people, such as young women in work, choose a filtered version or a Cohort Tracker with that filter: a Report's Exclusive Focus can't give Cohort, Workflow or Formula Tracker figures.</p>
           <p>For <code>custom_table</code>, send <code>custom_table</code> (the ID of a Custom Table you can see, from <code>GET /custom_tables</code>) and, if Reports shouldn't show the Contacts' names, <code>"show_contact_names": false</code>.</p>
+          <p>For <code>survey_answers</code>, send <code>survey</code> (the ID of a Survey) and, to narrow it, <code>questions</code> (e.g. <code>["Indicator:34"]</code>; leave out for every question), <code>responses_counted</code> (<code>all</code>, or each Contact's <code>earliest</code> or <code>latest</code>), <code>label_ids</code> and <code>group_ids</code>. A bar chart needs exactly one question. Written answers can't be counted. A figure about fewer than 5 Contacts is shown as <code>&lt;5</code>.</p>
+          <p>For <code>sessions_and_attendance</code>, <code>group_by</code> is <code>total</code>, <code>month</code>, <code>project</code> or <code>event_format</code>, and <code>event_format_ids</code> counts only events of those Event Formats.</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/report_templates", "List an organisation's Report Templates", true, [
@@ -3861,6 +3863,17 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>" }
           ], "Fields left out stay as they are.")}
+          ${endpointCard("POST", "/report_templates/{report_template_id}/questions", "Add figures from your data to a Report Template", true, [
+            { name: "report_template_id", in: "path", type: "integer", required: true, desc: "The Report Template" },
+            { name: "title", in: "body", type: "string", required: true, desc: "The title of the new question" },
+            { name: "preset", in: "body", type: "string", required: true, desc: "What to show, from <code>GET /report_data_presets</code>" },
+            { name: "settings", in: "body", type: "object", required: false, desc: "The preset's settings, e.g. <code>{\"metrics\": [\"Change:12\"], \"display\": \"bar_chart\"}</code>" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The question added, in <code>data</code>, with <code>report_template_id</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not its creator or an Organisation Admin, or it is approved for the ImpactStore" },
+            { code: "404", cls: "response-4xx", desc: "Not found, or one you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. a source that isn't your organisation's" }
+          ], "Adds one question to the end, as <strong>Add to report</strong> does. Every Report made from the template then shows the figures for its own timeframe and projects.")}
           ${endpointCard("GET", "/report_sources", "Search for what an answer can be written from", true, [
             { name: "charity_id", type: "integer", required: false, desc: "The organisation. Required unless <code>report_id</code> is given" },
             { name: "report_id", type: "integer", required: false, desc: "A Report you can edit, to search its organisation" },
@@ -4066,7 +4079,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Answers per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code>, <code>source_story_ids</code> (the stories ReportMaker drew on), <code>chart_image_urls</code> (links that work for an hour) and <code>updated_at</code>" },
+            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>section</code> (true when it was added to this Report alone), <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code>, <code>source_story_ids</code> (the stories ReportMaker drew on), <code>chart_image_urls</code> (links that work for an hour) and <code>updated_at</code>" },
             { code: "404", cls: "response-4xx", desc: "A Report you can't see" }
           ])}
           ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}", "Get a Report's answer to one question", true, [
@@ -4143,6 +4156,26 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
             { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. a source of another organisation" }
           ], "Change sources on Write the Content. Changes this Report only; the template and other Reports stay as they are.")}
+          ${endpointCard("POST", "/reports/{report_id}/sections", "Add figures from your data to one Report", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "preset", in: "body", type: "string", required: true, desc: "What to show, from <code>GET /report_data_presets</code>" },
+            { name: "settings", in: "body", type: "object", required: false, desc: "The preset's settings, e.g. <code>{\"metrics\": [\"Change:12\"]}</code>" },
+            { name: "title", in: "body", type: "string", required: false, desc: "The new section's title. Required unless <code>question_id</code> is given" },
+            { name: "question_id", in: "body", type: "integer", required: false, desc: "Fill this question instead of adding a section. It must have the same preset and no figures yet" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "<code>report_id</code>, <code>question_id</code>, <code>question_title</code>, <code>section</code>, <code>data_status</code> and <code>settings</code>, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not a Reporter or Editor of the Report, or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. a source that isn't your organisation's" }
+          ], "A section comes after the questions of the Report Template, which stays as it is. The figures are worked out in the background for the Report's own timeframe and projects: get the answer until its <code>data_status</code> is <code>filled</code>.")}
+          ${endpointCard("DELETE", "/reports/{report_id}/sections/{id}", "Remove a section from a Report", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "id", in: "path", type: "integer", required: true, desc: "The section's <code>question_id</code>" }
+          ], [
+            { code: "204", cls: "response-2xx", desc: "Removed, with its figures" },
+            { code: "403", cls: "response-4xx", desc: "Not a Reporter or Editor of the Report, or an Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question of its Report Template" }
+          ])}
         </div>
       </section>
 
