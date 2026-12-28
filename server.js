@@ -1013,6 +1013,7 @@ function buildDocsPage() {
         <a href="#usage"           class="nav-link"><span class="nav-method method-GET">GET</span>Usage</a>
         <a href="#onboarding"      class="nav-link"><span class="nav-method method-POST">POST</span>Onboarding</a>
         <a href="#setup-guide"     class="nav-link"><span class="nav-method method-GET">GET</span>Setup guide</a>
+        <a href="#task-suggestions" class="nav-link"><span class="nav-method method-GET">GET</span>Task suggestions</a>
         <a href="#autopilot-access" class="nav-link"><span class="nav-method method-GET">GET</span>Autopilot access</a>
         <a href="#announcements"   class="nav-link"><span class="nav-method method-POST">POST</span>Announcements</a>
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
@@ -7085,6 +7086,57 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The whole Setup guide after the change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation, or its Setup guide is switched off" },
             { code: "422", cls: "response-4xx", desc: "No such item, or not_relevant isn't true or false" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Task suggestions -->
+      <section class="section" id="task-suggestions">
+        <div class="section-eyebrow">Tasks</div>
+        <h2 class="section-title">Task suggestions</h2>
+        <div class="section-desc">
+          <p>When someone saves a Story in the Makerble web app, AI Autopilot can suggest up to three tasks from what it says someone will do. No task exists until the Story's author adds it, and only the author can see the suggestions. Stories created over this API or imported are never read.</p>
+          <p>It is off until an Organisation Admin turns on <strong>Suggest tasks from stories</strong> in Organisation Preferences and chooses the Surveys to read. While it is on, the text of stories from those Surveys is sent to our AI provider.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/organisations/{organisation_id}/task_suggestion_settings", "See whether an Organisation gets task suggestions", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "organisation_id, enabled, and surveys: each chosen Survey's id and name" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
+            { code: "404", cls: "response-4xx", desc: "No such Organisation" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/task_suggestion_settings", "Turn task suggestions on or off and choose their Surveys", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "enabled", in: "body", type: "boolean", required: false, desc: "Left out: unchanged" },
+            { name: "survey_ids", in: "body", type: "array", required: false, desc: "Replaces the whole list. Each must be a Survey the Organisation owns or one of its Projects uses. Left out: unchanged" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
+            { code: "422", cls: "response-4xx", desc: "A Survey that isn't found, or enabled isn't true or false. Nothing is changed" }
+          ])}
+          ${endpointCard("GET", "/stories/{story_id}/task_suggestions", "List the tasks suggested from a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "story_id, status (<code>pending</code>, <code>completed</code> or <code>failed</code>) and data: each suggestion's id, name, deadline, contact, source_sentence, outcome, edited and task_id" },
+            { code: "404", cls: "response-4xx", desc: "Not your Story, or it wasn't read" }
+          ])}
+          ${endpointCard("POST", "/task_suggestions/{id}/add", "Add a suggested task", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The suggestion's id" },
+            { name: "name", in: "body", type: "string", required: false, desc: "A different name" },
+            { name: "deadline", in: "body", type: "string", required: false, desc: "A different deadline, e.g. <code>2027-01-01</code>, or empty for none" },
+            { name: "assignee_id", in: "body", type: "integer", required: false, desc: "A colleague to give it to. Left out: you" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The suggestion, with the task_id of the new task. Adding it again returns the same task" },
+            { code: "404", cls: "response-4xx", desc: "No such suggestion, or it isn't yours" },
+            { code: "422", cls: "response-4xx", desc: "The task isn't valid, or the suggestion was dismissed" }
+          ])}
+          ${endpointCard("POST", "/task_suggestions/{id}/dismiss", "Dismiss a suggested task", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The suggestion's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The suggestion, with outcome <code>dismissed</code>" },
+            { code: "404", cls: "response-4xx", desc: "No such suggestion, or it isn't yours" },
+            { code: "422", cls: "response-4xx", desc: "It was already added" }
           ])}
         </div>
       </section>
