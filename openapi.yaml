@@ -456,6 +456,8 @@ tags:
       Access change the wording and video; every change is kept as a version.
   - name: Autopilot Access
     description: Whether you have AI Autopilot, turning it on for an Organisation, and asking an Organisation Admin to
+  - name: Task Suggestions
+    description: Tasks AI Autopilot suggests from the stories people save, and which Surveys it reads
   - name: Autopilot Next Steps
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
@@ -27145,6 +27147,181 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /organisations/{organisation_id}/task_suggestion_settings:
+    parameters:
+      - $ref: '#/components/parameters/OrganisationId'
+    get:
+      tags: [Task Suggestions]
+      summary: See whether an Organisation gets task suggestions
+      description: |
+        Whether AI Autopilot suggests tasks from the stories people save in the web app (`enabled`), and the
+        Surveys (Story Categories) it reads (`surveys`). Off until an Organisation Admin turns it on. While it
+        is on with no Surveys chosen, no story is read.
+
+        This is "Suggest tasks from stories" in Organisation Preferences. Organisation Admins only: a
+        colleague gets 403 and anyone else 404.
+      operationId: getTaskSuggestionSettings
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The Organisation's settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestionSettings'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Task Suggestions]
+      summary: Turn task suggestions on or off and choose their Surveys
+      description: |
+        Changes only what you send. `survey_ids` replaces the whole list; each must be a Survey the
+        Organisation owns or one of its Projects uses. While this is on, the text of stories from those
+        Surveys is sent to our AI provider. Organisation Admins only.
+      operationId: updateTaskSuggestionSettings
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                survey_ids:
+                  type: array
+                  items:
+                    type: integer
+            example:
+              enabled: true
+              survey_ids: [118, 124]
+      responses:
+        "200":
+          description: The settings after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestionSettings'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /stories/{story_id}/task_suggestions:
+    parameters:
+      - name: story_id
+        in: path
+        required: true
+        description: The Story's id
+        schema:
+          type: integer
+    get:
+      tags: [Task Suggestions]
+      summary: List the tasks suggested from a Story
+      description: |
+        The tasks AI Autopilot found in a Story you saved in the web app, three at most, so not paged. Each one
+        is only a suggestion: no task exists until you add it. `status` is `pending` while the Story is being
+        read, then `completed`, or `failed` if it couldn't be read. Most Stories have none.
+
+        Only the Story's author can see them. Anyone else gets 404, and so does a Story that wasn't read: one
+        created over this API, imported, or from a Survey the Organisation didn't choose.
+      operationId: listStoryTaskSuggestions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The suggestions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryTaskSuggestions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /task_suggestions/{id}/add:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The suggestion's id
+        schema:
+          type: integer
+    post:
+      tags: [Task Suggestions]
+      summary: Add a suggested task
+      description: |
+        Creates the task, linked to the Contact and the Story, and assigned to you. Send `name`, `deadline` or
+        `assignee_id` to change it first; send `deadline` empty to leave it without one. Adding a suggestion
+        again returns the same task.
+      operationId: addTaskSuggestion
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                deadline:
+                  type: string
+                  nullable: true
+                assignee_id:
+                  type: integer
+                  description: A colleague you can assign tasks to
+            example:
+              name: Send Amara the housing form
+              deadline: '2027-01-01'
+      responses:
+        "200":
+          description: The suggestion, with the id of the task made from it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestion'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /task_suggestions/{id}/dismiss:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The suggestion's id
+        schema:
+          type: integer
+    post:
+      tags: [Task Suggestions]
+      summary: Dismiss a suggested task
+      description: |
+        Turns the suggestion down, so it is not offered again. No task is created.
+      operationId: dismissTaskSuggestion
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The suggestion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestion'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /organisations/{organisation_id}/setup_guide:
     parameters:
       - $ref: '#/components/parameters/OrganisationId'
@@ -32769,6 +32946,73 @@ components:
                 type: integer
               organisation_name:
                 type: string
+    TaskSuggestionSettings:
+      type: object
+      required: [organisation_id, enabled, surveys]
+      properties:
+        organisation_id:
+          type: integer
+        enabled:
+          type: boolean
+        surveys:
+          type: array
+          description: The Surveys whose stories Autopilot reads
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+    TaskSuggestion:
+      type: object
+      required: [id, name, deadline, contact, source_sentence, outcome, edited, task_id]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        contact:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        source_sentence:
+          type: string
+          description: The sentence in the Story that says someone will do it
+        outcome:
+          type: string
+          nullable: true
+          enum: [added, dismissed, null]
+          description: Null until you add or dismiss it
+        edited:
+          type: boolean
+          description: Whether you changed it before adding it
+        task_id:
+          type: integer
+          nullable: true
+          description: The task made from it, once added
+    StoryTaskSuggestions:
+      type: object
+      required: [story_id, status, data]
+      properties:
+        story_id:
+          type: integer
+        status:
+          type: string
+          enum: [pending, completed, failed]
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskSuggestion'
     CapabilityIconUpload:
       description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
       oneOf:
