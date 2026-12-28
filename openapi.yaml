@@ -2749,7 +2749,7 @@ paths:
       tags: [Capabilities]
       summary: Update a capability
       description: |
-        Changes only the fields sent. A list of ids or names (`menu_app_ids`, `mcp_tools` and the like) replaces the
+        Changes only the fields sent. A list of ids or names (`menu_app_ids`, `coverage_not_needed` and the like) replaces the
         whole list when sent; send an empty list to clear it. `pages`, `user_guide_articles` and `deep_links` add the
         rows sent without an `id`, change those sent with one, and remove those sent with `_destroy: true`; rows not
         sent are kept. An icon sent replaces the saved one, and `remove_promotional_icon` or `remove_monochrome_icon`
