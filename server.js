@@ -958,6 +958,7 @@ function buildDocsPage() {
         <a href="#report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Report Templates</a>
         <a href="#reporting-cycles" class="nav-link"><span class="nav-method method-GET">GET</span>Reporting Cycles</a>
         <a href="#requirement-sets" class="nav-link"><span class="nav-method method-GET">GET</span>Requirement Sets</a>
+        <a href="#reports" class="nav-link"><span class="nav-method method-GET">GET</span>Reports</a>
         <a href="#report-answers" class="nav-link"><span class="nav-method method-GET">GET</span>Report answers</a>
         <a href="#explore-report-templates" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Report Templates</a>
         <a href="#explore-forms" class="nav-link"><span class="nav-method method-GET">GET</span>Explore Forms</a>
@@ -1013,6 +1014,7 @@ function buildDocsPage() {
         <a href="#usage"           class="nav-link"><span class="nav-method method-GET">GET</span>Usage</a>
         <a href="#onboarding"      class="nav-link"><span class="nav-method method-POST">POST</span>Onboarding</a>
         <a href="#setup-guide"     class="nav-link"><span class="nav-method method-GET">GET</span>Setup guide</a>
+        <a href="#task-suggestions" class="nav-link"><span class="nav-method method-GET">GET</span>Task suggestions</a>
         <a href="#autopilot-access" class="nav-link"><span class="nav-method method-GET">GET</span>Autopilot access</a>
         <a href="#announcements"   class="nav-link"><span class="nav-method method-POST">POST</span>Announcements</a>
         <a href="#wishlist"        class="nav-link"><span class="nav-method method-POST">POST</span>Wishlist</a>
@@ -4007,6 +4009,62 @@ function buildDocsPage() {
         </div>
       </section>
 
+      <!-- Reports (CP-8558) -->
+      <section class="section" id="reports">
+        <div class="section-eyebrow">Reporting</div>
+        <h2 class="section-title">Reports</h2>
+        <div class="section-desc">
+          <p>A Report is what an organisation writes for a funder, trustees or a commissioner. It is made from a Report Template and may belong to a Reporting Cycle and one of its Deadlines. People write its answers, or Makerble&reg; ReportMaker&trade; writes the first draft from your data.</p>
+          <p>To have ReportMaker write a Report: create it with <code>writer</code> <code>report_maker</code>, or start ReportMaker on one that exists, then read it about once a minute until <code>report_maker.writing</code> is false. Each answer's <code>ai_status</code> is then <code>written</code> or <code>failed</code>. A question that only shows figures from your data has nothing to write and stays <code>not_requested</code>.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/reports", "List Reports", true, [
+            { name: "charity_id", type: "integer", required: false, desc: "Only this organisation's Reports; leave out for every organisation you belong to" },
+            { name: "reporting_cycle_id", type: "integer", required: false, desc: "Only the Reports of this Reporting Cycle" },
+            { name: "q", type: "string", required: false, desc: "Words in the name or the recipient" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Reports per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only Reports that changed after this, or whose answers did" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Reports you can see, each with <code>id</code>, <code>charity_id</code>, <code>name</code>, <code>recipient</code>, <code>writer</code>, <code>state</code>, <code>report_template</code>, <code>reporting_cycle</code>, <code>deadline</code>, <code>timeframe_from</code>, <code>timeframe_to</code>, <code>submission_deadline</code>, <code>editor_ids</code>, <code>reporter_ids</code>, <code>created_at</code> and <code>updated_at</code>" },
+            { code: "422", cls: "response-4xx", desc: "A <code>last_synced_datetime</code> that isn't a date" }
+          ], "An Organisation Admin sees every Report of the organisation; anyone else sees only the Reports they are an Editor or Reporter of.")}
+          ${endpointCard("GET", "/reports/{id}", "Get a Report", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The Report's fields as above plus <code>reporting_guidance</code>, <code>nuance</code>, <code>projects</code>, <code>albums</code>, <code>exclusive_focus_filter_data</code>, <code>editors</code>, <code>reporters</code>, <code>report_maker</code> (<code>writing</code>, <code>stalled</code>, <code>in_progress</code>, <code>written</code> and <code>failed</code>) and <code>answers</code>, one per question, as under Report answers" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see" }
+          ])}
+          ${endpointCard("POST", "/reports", "Create a Report", true, [
+            { name: "charity_id", in: "body", type: "integer", required: true, desc: "The organisation" },
+            { name: "deadline_id", in: "body", type: "integer", required: false, desc: "A Reporting Cycle's Deadline: its name, Report Template, timeframe, projects, albums, guidance and people are copied, and what else you send replaces them" },
+            { name: "report_template_id", in: "body", type: "integer", required: false, desc: "The Report Template. Needed unless the Deadline has one" },
+            { name: "name", in: "body", type: "string", required: false, desc: "Needed without a Deadline" },
+            { name: "writer", in: "body", type: "string", required: false, desc: "<code>self</code> (the default) or <code>report_maker</code>, which starts ReportMaker on the first draft straight away" },
+            { name: "recipient", in: "body", type: "string", required: false, desc: "Who it is for. Left out, the Reporting Cycle's" },
+            { name: "reporting_cycle_id", in: "body", type: "integer", required: false, desc: "The Reporting Cycle it belongs to" },
+            { name: "timeframe_from", in: "body", type: "string", required: false, desc: "YYYY-MM-DD, with <code>timeframe_to</code>: the days it covers" },
+            { name: "submission_deadline", in: "body", type: "string", required: false, desc: "YYYY-MM-DD" },
+            { name: "project_ids", in: "body", type: "array", required: false, desc: "Work to include: projects you can view. <code>album_ids</code>: albums" },
+            { name: "editor_ids", in: "body", type: "array", required: false, desc: "Users who may change the Report. <code>reporter_ids</code>: users who may write its answers" },
+            { name: "reporting_guidance", in: "body", type: "string", required: false, desc: "What the recipient asks for. <code>nuance</code>: what the writer should bear in mind" },
+            { name: "exclusive_focus_filter_data", in: "body", type: "object", required: false, desc: "The Contact filters the Report is limited to" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "The new Report, in <code>data</code>" },
+            { code: "404", cls: "response-4xx", desc: "An organisation you aren't an Organisation Admin of" },
+            { code: "422", cls: "response-4xx", desc: "<code>errors</code>, e.g. <code>Reporters must be users in your organisation</code>" }
+          ], "Saves what the Create a Report page saves. Every id must belong to the organisation.")}
+          ${endpointCard("POST", "/reports/{id}/report_maker", "Start ReportMaker on a Report", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The Report" }
+          ], [
+            { code: "202", cls: "response-2xx", desc: "ReportMaker has started: the Report, in <code>data</code>" },
+            { code: "403", cls: "response-4xx", desc: "A Report Reporter: only a Report Editor or an Organisation Admin can start it" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see" },
+            { code: "422", cls: "response-4xx", desc: "ReportMaker is still writing this Report" }
+          ], "Every answer already there is replaced, including ones people wrote. When the writing has stalled, carries on with the answers still waiting, as Start Again does.")}
+        </div>
+      </section>
+
       <!-- Report answers (CP-9390) -->
       <section class="section" id="report-answers">
         <div class="section-eyebrow">Reporting</div>
@@ -4021,7 +4079,7 @@ function buildDocsPage() {
             { name: "page", type: "integer", required: false, desc: "Page number" },
             { name: "per_page", type: "integer", required: false, desc: "Answers per page (default 10, max 200)" }
           ], [
-            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>section</code> (true when it was added to this Report alone), <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code> and <code>updated_at</code>" },
+            { code: "200", cls: "response-2xx", desc: "Every question's answer, answered or not, with <code>question_id</code>, <code>question_title</code>, <code>section</code> (true when it was added to this Report alone), <code>expected_output_types</code>, <code>output_settings</code>, <code>narrative_content</code>, <code>number_content</code>, <code>word_count</code>, <code>words_over_limit</code>, <code>table_columns</code>, <code>table_rows</code>, <code>table_changed_in_template</code>, <code>ai_status</code>, <code>data_gaps</code>, <code>source_story_ids</code> (the stories ReportMaker drew on), <code>chart_image_urls</code> (links that work for an hour) and <code>updated_at</code>" },
             { code: "404", cls: "response-4xx", desc: "A Report you can't see" }
           ])}
           ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}", "Get a Report's answer to one question", true, [
@@ -4064,6 +4122,26 @@ function buildDocsPage() {
             { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
             { code: "422", cls: "response-4xx", desc: "A question that shows no figures from your data, or <code>metrics</code> that name none" }
           ], "Fill from data / Refresh from data on Write the Content. The figures are taken in the background and stay frozen until refreshed again.")}
+          ${endpointCard("POST", "/reports/{report_id}/contents/{question_id}/rewrite", "Have ReportMaker rewrite one answer", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" },
+            { name: "brief", in: "body", type: "string", required: false, desc: "The whole prompt to write from, up to 20,000 characters. Leave out to use the last one again (Try Again)" }
+          ], [
+            { code: "202", cls: "response-2xx", desc: "The rewrite is queued: the answer, in <code>data</code>. Read it again until <code>ai_status</code> is <code>written</code> or <code>failed</code>" },
+            { code: "403", cls: "response-4xx", desc: "Not a Report Editor, Report Reporter or Organisation Admin" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" },
+            { code: "422", cls: "response-4xx", desc: "An answer that is already being written or hasn't been written yet, or a brief that is too long" }
+          ], "Rewrite and Try Again on Write the Content. The other answers are left alone.")}
+          ${endpointCard("GET", "/reports/{report_id}/contents/{question_id}/agent_runs", "List ReportMaker's runs on one answer", true, [
+            { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
+            { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's Report Template" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Runs per page (default 10, max 200)" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 — only runs that changed after this" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Oldest first, each with <code>id</code>, <code>trigger</code> (<code>initial</code> or <code>rewrite</code>), <code>status</code>, <code>brief</code>, <code>triggered_by</code>, <code>model_used</code>, <code>created_at</code>, <code>started_at</code> and <code>finished_at</code>. An Organisation Admin or a Report Editor also gets <code>output</code>, <code>error_message</code>, <code>input_tokens</code>, <code>output_tokens</code>, <code>cache_read_tokens</code>, <code>cache_write_tokens</code> and <code>cost</code>" },
+            { code: "404", cls: "response-4xx", desc: "A Report you can't see, or a question from another template" }
+          ], "What Refine the Prompt shows.")}
           ${endpointCard("PATCH", "/reports/{report_id}/contents/{question_id}/sources", "Change what one Report's answer is written from", true, [
             { name: "report_id", in: "path", type: "integer", required: true, desc: "The Report" },
             { name: "question_id", in: "path", type: "integer", required: true, desc: "A question of the Report's template" },
@@ -7118,6 +7196,57 @@ function buildDocsPage() {
             { code: "200", cls: "response-2xx", desc: "The whole Setup guide after the change" },
             { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation, or its Setup guide is switched off" },
             { code: "422", cls: "response-4xx", desc: "No such item, or not_relevant isn't true or false" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Task suggestions -->
+      <section class="section" id="task-suggestions">
+        <div class="section-eyebrow">Tasks</div>
+        <h2 class="section-title">Task suggestions</h2>
+        <div class="section-desc">
+          <p>When someone saves a Story in the Makerble web app, AI Autopilot can suggest up to three tasks from what it says someone will do. No task exists until the Story's author adds it, and only the author can see the suggestions. Stories created over this API or imported are never read.</p>
+          <p>It is off until an Organisation Admin turns on <strong>Suggest tasks from stories</strong> in Organisation Preferences and chooses the Surveys to read. While it is on, the text of stories from those Surveys is sent to our AI provider.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/organisations/{organisation_id}/task_suggestion_settings", "See whether an Organisation gets task suggestions", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "organisation_id, enabled, and surveys: each chosen Survey's id and name" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
+            { code: "404", cls: "response-4xx", desc: "No such Organisation" }
+          ])}
+          ${endpointCard("PATCH", "/organisations/{organisation_id}/task_suggestion_settings", "Turn task suggestions on or off and choose their Surveys", true, [
+            { name: "organisation_id", in: "path", type: "integer", required: true, desc: "The Organisation (Charity) ID" },
+            { name: "enabled", in: "body", type: "boolean", required: false, desc: "Left out: unchanged" },
+            { name: "survey_ids", in: "body", type: "array", required: false, desc: "Replaces the whole list. Each must be a Survey the Organisation owns or one of its Projects uses. Left out: unchanged" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The settings after the change" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this Organisation" },
+            { code: "422", cls: "response-4xx", desc: "A Survey that isn't found, or enabled isn't true or false. Nothing is changed" }
+          ])}
+          ${endpointCard("GET", "/stories/{story_id}/task_suggestions", "List the tasks suggested from a Story", true, [
+            { name: "story_id", in: "path", type: "integer", required: true, desc: "The Story ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "story_id, status (<code>pending</code>, <code>completed</code> or <code>failed</code>) and data: each suggestion's id, name, deadline, contact, source_sentence, outcome, edited and task_id" },
+            { code: "404", cls: "response-4xx", desc: "Not your Story, or it wasn't read" }
+          ])}
+          ${endpointCard("POST", "/task_suggestions/{id}/add", "Add a suggested task", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The suggestion's id" },
+            { name: "name", in: "body", type: "string", required: false, desc: "A different name" },
+            { name: "deadline", in: "body", type: "string", required: false, desc: "A different deadline, e.g. <code>2027-01-01</code>, or empty for none" },
+            { name: "assignee_id", in: "body", type: "integer", required: false, desc: "A colleague to give it to. Left out: you" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The suggestion, with the task_id of the new task. Adding it again returns the same task" },
+            { code: "404", cls: "response-4xx", desc: "No such suggestion, or it isn't yours" },
+            { code: "422", cls: "response-4xx", desc: "The task isn't valid, or the suggestion was dismissed" }
+          ])}
+          ${endpointCard("POST", "/task_suggestions/{id}/dismiss", "Dismiss a suggested task", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "The suggestion's id" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The suggestion, with outcome <code>dismissed</code>" },
+            { code: "404", cls: "response-4xx", desc: "No such suggestion, or it isn't yours" },
+            { code: "422", cls: "response-4xx", desc: "It was already added" }
           ])}
         </div>
       </section>

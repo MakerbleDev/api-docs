@@ -456,6 +456,8 @@ tags:
       Access change the wording and video; every change is kept as a version.
   - name: Autopilot Access
     description: Whether you have AI Autopilot, turning it on for an Organisation, and asking an Organisation Admin to
+  - name: Task Suggestions
+    description: Tasks AI Autopilot suggests from the stories people save, and which Surveys it reads
   - name: Autopilot Next Steps
     description: |
       What Autopilot suggests doing next after someone saves a draft it made. Makerble staff with System
@@ -17165,6 +17167,178 @@ paths:
           $ref: '#/components/responses/Forbidden'
         "404":
           $ref: '#/components/responses/NotFound'
+  /reports:
+    get:
+      tags: [Reports]
+      summary: List Reports
+      operationId: listReports
+      description: |
+        The Reports on **Manage Reports**: the reports an organisation writes for a funder, trustees or
+        a commissioner. An Organisation Admin sees every Report of the organisation; anyone else sees
+        only the Reports they are an Editor or Reporter of. A Report counts as changed since
+        `last_synced_datetime` when one of its answers has changed too.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          example: 42
+          description: Only this organisation's Reports; leave out for every organisation you belong to
+        - name: reporting_cycle_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          example: 15
+          description: Only the Reports of this Reporting Cycle
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          example: Comic Relief
+          description: Words in the name or the recipient
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The Reports you can see
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReports'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+    post:
+      tags: [Reports]
+      summary: Create a Report
+      operationId: createReport
+      description: |
+        Creates a Report, as **Create a Report** does, from a Report Template or from a Reporting
+        Cycle's Deadline. With `deadline_id`, the Deadline's name, Report Template, timeframe, projects,
+        albums, guidance and people are copied, and what else you send replaces them. Without one, `name`
+        and `report_template_id` are needed. With `writer` `report_maker`, Makerble ReportMaker starts on
+        the first draft straight away: read the Report until `report_maker.writing` is false.
+
+        Every id must belong to the organisation: `editor_ids` and `reporter_ids` are its users,
+        `project_ids` its projects you can view, `album_ids` its albums, and `report_template_id` a
+        Report Template it can use. Requires an Organisation Admin; otherwise a 404.
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+            examples:
+              fromDeadline:
+                summary: From a Deadline, written by ReportMaker
+                value:
+                  charity_id: 42
+                  deadline_id: 51
+                  writer: report_maker
+              fromTemplate:
+                summary: From a Report Template
+                value:
+                  charity_id: 42
+                  name: Trustees' update, spring 2027
+                  report_template_id: 7
+                  recipient: Trustees
+                  timeframe_from: "2027-01-01"
+                  timeframe_to: "2027-03-31"
+                  submission_deadline: "2027-04-30"
+                  project_ids: [301, 302]
+                  reporter_ids: [118]
+      responses:
+        "201":
+          description: The new Report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Report'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{id}:
+    get:
+      tags: [Reports]
+      summary: Get a Report
+      operationId: getReport
+      description: |
+        One Report with every answer, in the order of its Report Template. `report_maker` says how far
+        ReportMaker has got. A Report you can't see is a 404.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 120
+      responses:
+        "200":
+          description: The Report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Report'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /reports/{id}/report_maker:
+    post:
+      tags: [Reports]
+      summary: Start ReportMaker on a Report
+      operationId: startReportMaker
+      description: |
+        Has Makerble ReportMaker write every answer of the Report in the background. Answers already
+        there are replaced, including ones people wrote. When the writing has stalled
+        (`report_maker.stalled`), carries on with the answers still waiting, as **Start Again** does.
+        Read the Report until `report_maker.writing` is false; each answer's `ai_status` is then
+        `written` or `failed`. A question that only shows figures from your data has nothing to write and
+        stays `not_requested`. Requires an Organisation Admin or a Report Editor; a Report Reporter gets
+        a 403. 422 while ReportMaker is still writing it.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 120
+      responses:
+        "202":
+          description: ReportMaker has started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Report'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
   /reports/{report_id}/requirements:
     get:
       tags: [Reports]
@@ -17650,6 +17824,103 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/contents/{question_id}/rewrite:
+    post:
+      tags: [Reports]
+      summary: Have ReportMaker rewrite one answer
+      operationId: rewriteReportContent
+      description: |
+        **Rewrite** and **Try Again** on Write the Content. ReportMaker writes this answer again in the
+        background and leaves the others alone. `brief` replaces its last prompt; leave it out to use
+        the last one again. Read the answer until `ai_status` is `written` or `failed`. Requires a Report
+        Editor, a Report Reporter or an Organisation Admin. 422 when the answer is already being written,
+        hasn't been written yet or the brief is too long.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 120
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 31
+          description: A question of the Report's Report Template
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brief:
+                  type: string
+                  maxLength: 20000
+                  description: The whole prompt for ReportMaker to write from
+            example:
+              brief: Answer in two short paragraphs. Lead with how many young people finished the course.
+      responses:
+        "202":
+          description: The rewrite is queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReportContent'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/Forbidden'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /reports/{report_id}/contents/{question_id}/agent_runs:
+    get:
+      tags: [Reports]
+      summary: List ReportMaker's runs on one answer
+      operationId: listReportContentAgentRuns
+      description: |
+        Each time ReportMaker has written this answer, oldest first, with the prompt it was given, as
+        **Refine the Prompt** shows them. `output`, `error_message`, the tokens and `cost` are only given to
+        an Organisation Admin or a Report Editor.
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 120
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 31
+          description: A question of the Report's Report Template
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: The runs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportContentAgentRuns'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
         "422":
@@ -27018,6 +27289,181 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "404":
           $ref: '#/components/responses/NotFound'
+  /organisations/{organisation_id}/task_suggestion_settings:
+    parameters:
+      - $ref: '#/components/parameters/OrganisationId'
+    get:
+      tags: [Task Suggestions]
+      summary: See whether an Organisation gets task suggestions
+      description: |
+        Whether AI Autopilot suggests tasks from the stories people save in the web app (`enabled`), and the
+        Surveys (Story Categories) it reads (`surveys`). Off until an Organisation Admin turns it on. While it
+        is on with no Surveys chosen, no story is read.
+
+        This is "Suggest tasks from stories" in Organisation Preferences. Organisation Admins only: a
+        colleague gets 403 and anyone else 404.
+      operationId: getTaskSuggestionSettings
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The Organisation's settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestionSettings'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Task Suggestions]
+      summary: Turn task suggestions on or off and choose their Surveys
+      description: |
+        Changes only what you send. `survey_ids` replaces the whole list; each must be a Survey the
+        Organisation owns or one of its Projects uses. While this is on, the text of stories from those
+        Surveys is sent to our AI provider. Organisation Admins only.
+      operationId: updateTaskSuggestionSettings
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                survey_ids:
+                  type: array
+                  items:
+                    type: integer
+            example:
+              enabled: true
+              survey_ids: [118, 124]
+      responses:
+        "200":
+          description: The settings after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestionSettings'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/ForbiddenError'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /stories/{story_id}/task_suggestions:
+    parameters:
+      - name: story_id
+        in: path
+        required: true
+        description: The Story's id
+        schema:
+          type: integer
+    get:
+      tags: [Task Suggestions]
+      summary: List the tasks suggested from a Story
+      description: |
+        The tasks AI Autopilot found in a Story you saved in the web app, three at most, so not paged. Each one
+        is only a suggestion: no task exists until you add it. `status` is `pending` while the Story is being
+        read, then `completed`, or `failed` if it couldn't be read. Most Stories have none.
+
+        Only the Story's author can see them. Anyone else gets 404, and so does a Story that wasn't read: one
+        created over this API, imported, or from a Survey the Organisation didn't choose.
+      operationId: listStoryTaskSuggestions
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The suggestions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryTaskSuggestions'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /task_suggestions/{id}/add:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The suggestion's id
+        schema:
+          type: integer
+    post:
+      tags: [Task Suggestions]
+      summary: Add a suggested task
+      description: |
+        Creates the task, linked to the Contact and the Story, and assigned to you. Send `name`, `deadline` or
+        `assignee_id` to change it first; send `deadline` empty to leave it without one. Adding a suggestion
+        again returns the same task.
+      operationId: addTaskSuggestion
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                deadline:
+                  type: string
+                  nullable: true
+                assignee_id:
+                  type: integer
+                  description: A colleague you can assign tasks to
+            example:
+              name: Send Amara the housing form
+              deadline: '2027-01-01'
+      responses:
+        "200":
+          description: The suggestion, with the id of the task made from it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestion'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
+  /task_suggestions/{id}/dismiss:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The suggestion's id
+        schema:
+          type: integer
+    post:
+      tags: [Task Suggestions]
+      summary: Dismiss a suggested task
+      description: |
+        Turns the suggestion down, so it is not offered again. No task is created.
+      operationId: dismissTaskSuggestion
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The suggestion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskSuggestion'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntityList'
   /organisations/{organisation_id}/setup_guide:
     parameters:
       - $ref: '#/components/parameters/OrganisationId'
@@ -32642,6 +33088,73 @@ components:
                 type: integer
               organisation_name:
                 type: string
+    TaskSuggestionSettings:
+      type: object
+      required: [organisation_id, enabled, surveys]
+      properties:
+        organisation_id:
+          type: integer
+        enabled:
+          type: boolean
+        surveys:
+          type: array
+          description: The Surveys whose stories Autopilot reads
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+    TaskSuggestion:
+      type: object
+      required: [id, name, deadline, contact, source_sentence, outcome, edited, task_id]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        contact:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        source_sentence:
+          type: string
+          description: The sentence in the Story that says someone will do it
+        outcome:
+          type: string
+          nullable: true
+          enum: [added, dismissed, null]
+          description: Null until you add or dismiss it
+        edited:
+          type: boolean
+          description: Whether you changed it before adding it
+        task_id:
+          type: integer
+          nullable: true
+          description: The task made from it, once added
+    StoryTaskSuggestions:
+      type: object
+      required: [story_id, status, data]
+      properties:
+        story_id:
+          type: integer
+        status:
+          type: string
+          enum: [pending, completed, failed]
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskSuggestion'
     CapabilityIconUpload:
       description: An SVG, PNG or WebP icon of up to 500 KB, as a multipart file or as base64 data with a filename.
       oneOf:
@@ -34918,6 +35431,17 @@ components:
           type: array
           items:
             type: string
+        source_story_ids:
+          type: array
+          description: The stories ReportMaker drew on
+          items:
+            type: integer
+        chart_image_urls:
+          type: array
+          description: Links to the answer's chart images. Each works for an hour; read the answer again for new ones
+          items:
+            type: string
+            format: uri
         updated_at:
           type: string
           format: date-time
@@ -34969,6 +35493,313 @@ components:
         commentary_outdated:
           type: boolean
           description: True when the Narrative was written against older data or other sources
+    ReportNamedRecord:
+      type: object
+      nullable: true
+      description: Null when the Report has none
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    ReportSummary:
+      type: object
+      description: A Report as Manage Reports lists it
+      properties:
+        id:
+          type: integer
+        charity_id:
+          type: integer
+        name:
+          type: string
+        recipient:
+          type: string
+          nullable: true
+        writer:
+          type: string
+          enum: [self, report_maker]
+          description: Who writes the first draft; report_maker is Makerble ReportMaker
+        state:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        report_template:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        reporting_cycle:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        deadline:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        timeframe_from:
+          type: string
+          format: date
+          nullable: true
+        timeframe_to:
+          type: string
+          format: date
+          nullable: true
+        submission_deadline:
+          type: string
+          format: date
+          nullable: true
+        editor_ids:
+          type: array
+          items:
+            type: integer
+        reporter_ids:
+          type: array
+          items:
+            type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    PaginatedReports:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        page_count:
+          type: integer
+        total_count:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportSummary'
+    Report:
+      type: object
+      description: A Report with its plan and answers
+      properties:
+        id:
+          type: integer
+        charity_id:
+          type: integer
+        name:
+          type: string
+        recipient:
+          type: string
+          nullable: true
+        writer:
+          type: string
+          enum: [self, report_maker]
+          description: Who writes the first draft; report_maker is Makerble ReportMaker
+        state:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        report_template:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        reporting_cycle:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        deadline:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        timeframe_from:
+          type: string
+          format: date
+          nullable: true
+        timeframe_to:
+          type: string
+          format: date
+          nullable: true
+        submission_deadline:
+          type: string
+          format: date
+          nullable: true
+        editor_ids:
+          type: array
+          items:
+            type: integer
+        reporter_ids:
+          type: array
+          items:
+            type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        reporting_guidance:
+          type: string
+          nullable: true
+        nuance:
+          type: string
+          nullable: true
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportNamedRecord'
+        albums:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportNamedRecord'
+        exclusive_focus_filter_data:
+          type: object
+          description: The Contact filters the Report is limited to
+        editors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportNamedRecord'
+        reporters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportNamedRecord'
+        report_maker:
+          type: object
+          description: How far ReportMaker has got with the Report
+          properties:
+            writing:
+              type: boolean
+              description: True while answers are being written, or about to be
+            stalled:
+              type: boolean
+              description: True when no answer has changed for 30 minutes; start ReportMaker again
+            in_progress:
+              type: integer
+              description: Answers still to be written
+            written:
+              type: integer
+            failed:
+              type: integer
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportContent'
+    ReportInput:
+      type: object
+      required: [charity_id]
+      properties:
+        charity_id:
+          type: integer
+        deadline_id:
+          type: integer
+          description: A Reporting Cycle's Deadline to copy the details from
+        report_template_id:
+          type: integer
+          description: Needed unless the Deadline has one
+        name:
+          type: string
+          description: Needed without a Deadline
+        writer:
+          type: string
+          enum: [self, report_maker]
+          default: self
+        recipient:
+          type: string
+          description: Left out, the Reporting Cycle's
+        reporting_cycle_id:
+          type: integer
+        timeframe_from:
+          type: string
+          format: date
+          description: The first day the Report covers
+        timeframe_to:
+          type: string
+          format: date
+          description: On or after timeframe_from
+        submission_deadline:
+          type: string
+          format: date
+          description: When it is due
+        reporting_guidance:
+          type: string
+          description: What the recipient asks the Report to cover
+        nuance:
+          type: string
+          description: What the writer should bear in mind
+        project_ids:
+          type: array
+          description: Work to include, as projects
+          items:
+            type: integer
+        album_ids:
+          type: array
+          description: Work to include, as albums
+          items:
+            type: integer
+        editor_ids:
+          type: array
+          description: Users who may change the Report and start ReportMaker
+          items:
+            type: integer
+        reporter_ids:
+          type: array
+          description: Users who may write its answers
+          items:
+            type: integer
+        exclusive_focus_filter_data:
+          type: object
+          description: The Contact filters the Report is limited to
+    ReportContentAgentRun:
+      type: object
+      description: One time ReportMaker wrote an answer
+      properties:
+        id:
+          type: integer
+        trigger:
+          type: string
+          enum: [initial, rewrite]
+        status:
+          type: string
+          enum: [running, succeeded, failed]
+        brief:
+          type: string
+          description: The prompt ReportMaker was given
+        triggered_by:
+          $ref: '#/components/schemas/ReportNamedRecord'
+        model_used:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        output:
+          type: object
+          nullable: true
+          description: What ReportMaker returned, before anyone edited the answer. Managers only
+        error_message:
+          type: string
+          nullable: true
+          description: Why the run failed. Managers only
+        cost:
+          type: number
+          nullable: true
+        input_tokens:
+          type: integer
+          nullable: true
+        output_tokens:
+          type: integer
+          nullable: true
+        cache_read_tokens:
+          type: integer
+          nullable: true
+        cache_write_tokens:
+          type: integer
+          nullable: true
+    PaginatedReportContentAgentRuns:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        page_count:
+          type: integer
+        total_count:
+          type: integer
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportContentAgentRun'
     PaginatedReportContents:
       type: object
       properties:
