@@ -3886,7 +3886,7 @@ function buildDocsPage() {
             { code: "422", cls: "response-4xx", desc: "Neither <code>charity_id</code> nor <code>report_id</code> was given" }
           ], "Send the ones you choose as a question's <code>output_settings.sources</code>, e.g. <code>[\"SurveyQuestion:31\"]</code>. ReportMaker then takes its figures only from them.")}
           ${endpointCard("GET", "/report_data_presets", "List what a question can show from your data", true, [], [
-            { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
+            { code: "200", cls: "response-2xx", desc: "Each preset's <code>key</code>, <code>name</code>, <code>answers_questions_like</code>, <code>answer_shapes</code>, <code>displays</code> and <code>settings</code>, and <code>answer_shapes</code>: every shape (<code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code>, <code>row_per_contact</code>). Match a requirement's shape to a preset, then use the description to choose between presets that match" }
           ])}
         </div>
       </section>
@@ -3948,7 +3948,7 @@ function buildDocsPage() {
         <h2 class="section-title">Requirement Sets</h2>
         <div class="section-desc">
           <p>A Requirement Set holds a funder's reporting requirements for a programme: one recipient (e.g. Comic Relief) and one or more albums and/or projects. Each Requirement is one thing the funder asks for, e.g. "KPI 3: number of young people completing the programme", linked to the metrics (trackers) that answer it. A Requirement with no metrics is <strong>Not covered</strong>.</p>
-          <p>A metric is <code>{type, id}</code> with type <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FormulaTracker</code> or <code>FilteredMetric</code>. <code>answer_shape</code> is one of <code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code> or <code>quote</code>.</p>
+          <p>A metric is <code>{type, id}</code> with type <code>Change</code>, <code>Indicator</code>, <code>CohortTracker</code>, <code>WorkflowTracker</code>, <code>FormulaTracker</code> or <code>FilteredMetric</code>. <code>answer_shape</code> is one of <code>count</code>, <code>sum</code>, <code>average</code>, <code>ratio</code>, <code>share_meeting_threshold</code>, <code>change_over_time</code>, <code>breakdown</code>, <code>quote</code> or <code>row_per_contact</code> (a list with a row for each Contact, which a Custom Table answers).</p>
         </div>
         <div class="endpoint-list">
           ${endpointCard("GET", "/requirement_sets", "List an organisation's Requirement Sets", true, [
