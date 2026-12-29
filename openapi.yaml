@@ -480,6 +480,12 @@ tags:
     description: |
       Keys an Organisation's admins create for the custom integrations they build. Each key belongs
       to one Organisation and acts as one of its colleagues. See "Organisation API keys" above.
+  - name: Custom Domains
+    description: |
+      An organisation's requests to run Makerble on its own domain, such as `impact.your-brand.com`. For
+      Organisation Admins of paying organisations. Until custom domains are turned on in Makerble, these
+      endpoints answer `404`. Makerble's team approves, denies and turns off domains, so there are no
+      endpoints for that.
   - name: Webhooks
     description: |
       HTTPS endpoints an Organisation's admins register to receive signed events when
@@ -7400,6 +7406,110 @@ paths:
                 type: object
         "401":
           $ref: '#/components/responses/Unauthorized'
+
+  /custom_domains:
+    get:
+      tags: [Custom Domains]
+      summary: List an organisation's custom domains
+      description: |
+        The organisation's requests to run Makerble on its own domain, newest first, with how far each
+        has got. The same list as **Your requests** on the **Run Makerble on your own domain** page.
+      operationId: listCustomDomains
+      security: [{tokenAuth: []}]
+      parameters:
+        - name: charity_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: The Organisation (Charity) ID
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/LastSyncDatetime'
+      responses:
+        "200":
+          description: Paginated list of custom domains
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCustomDomains'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/CustomDomainsForbidden'
+        "404":
+          $ref: '#/components/responses/CustomDomainsNotFound'
+    post:
+      tags: [Custom Domains]
+      summary: Request a custom domain
+      description: |
+        Asks for Makerble to run on the organisation's own domain. The request is saved as `requested`
+        and emailed to the Makerble team, who review it and email the organisation when the domain is
+        ready.
+
+        The domain needs a prefix, such as `www.your-brand.com` or `impact.your-brand.com`, but not
+        `your-brand.com`. It is refused while the organisation's Makerble subdomain is turned on.
+
+        The organisation also adds a DNS record with its DNS provider: type `CNAME`, name the first part
+        of the address (such as `impact`), value `customers.makerble.com`, TTL default or automatic,
+        proxy off. If the address is already used for something else, don't change its DNS until the
+        request is approved, or the address will stop working until Makerble is ready.
+      operationId: createCustomDomain
+      security: [{tokenAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomDomainRequest'
+            example:
+              custom_domain:
+                charity_id: 913
+                domain: "impact.your-brand.com"
+                dns_provider: "GoDaddy"
+      responses:
+        "201":
+          description: Request saved
+          headers:
+            Location:
+              description: Full address of the new request
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomDomain'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/CustomDomainsForbidden'
+        "404":
+          $ref: '#/components/responses/CustomDomainsNotFound'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /custom_domains/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags: [Custom Domains]
+      summary: Get a custom domain
+      operationId: getCustomDomain
+      security: [{tokenAuth: []}]
+      responses:
+        "200":
+          description: The custom domain request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomDomain'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "403":
+          $ref: '#/components/responses/CustomDomainsForbidden'
+        "404":
+          $ref: '#/components/responses/CustomDomainsNotFound'
 
   /custom_tables:
     get:
@@ -31079,6 +31189,22 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    CustomDomainsForbidden:
+      description: The user isn't an Organisation Admin of this organisation, or the organisation isn't paying
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Only an Organisation Admin can manage custom domains"
+    CustomDomainsNotFound:
+      description: Custom domains aren't turned on yet, or there is no such request in an organisation the user is an Organisation Admin of
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "not-found"
     UnprocessableEntityList:
       description: Validation failed
       content:
@@ -44293,6 +44419,78 @@ components:
     WebhookEvent:
       type: string
       enum: [contact.created, contact.updated, contact.deleted, contact.merged, contact.restored, story.created, story.updated, story.deleted, project.created, project.updated, project.deleted, project.contact_added, project.contact_removed, import.completed]
+
+    CustomDomainRequest:
+      type: object
+      required: [custom_domain]
+      properties:
+        custom_domain:
+          type: object
+          required: [charity_id, domain]
+          properties:
+            charity_id:
+              type: integer
+              description: The Organisation (Charity) ID
+            domain:
+              type: string
+              description: The domain, with a prefix. `https://` and anything after the domain are removed
+            dns_provider:
+              type: string
+              maxLength: 255
+              description: Who the organisation manages its domain with
+
+    CustomDomain:
+      type: object
+      properties:
+        id:
+          type: integer
+        charity_id:
+          type: integer
+        domain:
+          type: string
+          example: "impact.your-brand.com"
+        dns_provider:
+          type: string
+          nullable: true
+          example: "GoDaddy"
+        status:
+          type: string
+          enum: [requested, approved, live, denied, 'off']
+          description: |
+            - `requested`: Makerble is reviewing the request
+            - `approved`: Makerble is waiting for the organisation's DNS record
+            - `live`: people can use Makerble at this address
+            - `denied`: Makerble can't set up this domain
+            - `off`: the domain is no longer used for Makerble
+        status_description:
+          type: string
+          description: The status in the words the page uses
+          example: "Approved: we're waiting for your DNS record"
+        requested_by_id:
+          type: integer
+          nullable: true
+        requested_by_name:
+          type: string
+          nullable: true
+        requested_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PaginatedCustomDomains:
+      allOf:
+        - $ref: '#/components/schemas/PaginationEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/CustomDomain'
 
     WebhookEndpointRequest:
       type: object
