@@ -1009,6 +1009,7 @@ function buildDocsPage() {
         <a href="#webhooks"        class="nav-link"><span class="nav-method method-POST">POST</span>Webhooks</a>
         <a href="#eventbrite"      class="nav-link"><span class="nav-method method-GET">GET</span>Eventbrite</a>
         <a href="#api-keys"        class="nav-link"><span class="nav-method method-POST">POST</span>API keys</a>
+        <a href="#custom-domains"  class="nav-link"><span class="nav-method method-POST">POST</span>Custom domains</a>
         <a href="#ai-assistant-link" class="nav-link"><span class="nav-method method-POST">POST</span>AI assistant link</a>
         <a href="#seats"           class="nav-link"><span class="nav-method method-GET">GET</span>Seats</a>
         <a href="#usage"           class="nav-link"><span class="nav-method method-GET">GET</span>Usage</a>
@@ -6886,6 +6887,46 @@ function buildDocsPage() {
           ])}
           ${endpointCard("DELETE", "/ai_assistant_link", "Turn off your AI assistant link", true, [], [
             { code: "200", cls: "response-2xx", desc: "Turned off — any assistant using it stops working at once" }
+          ])}
+        </div>
+      </section>
+
+      <!-- Custom domains -->
+      <section class="section" id="custom-domains">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title">Custom domains</h2>
+        <div class="section-desc">
+          <p>An organisation can ask to run Makerble on its own domain, such as <code>impact.your-brand.com</code>, and follow its request. Only its Organisation Admins can, and only for paying organisations; anyone else gets <code>403</code>. Until custom domains are turned on in Makerble, these endpoints answer <code>404</code>. Makerble's team approves, denies and turns off domains, so there are no endpoints for that.</p>
+          <p><strong>DNS record:</strong> the organisation adds a <code>CNAME</code> record with its DNS provider. Name: the first part of the address, such as <code>impact</code>. Value: <code>customers.makerble.com</code>. TTL: default or automatic. Proxy: off. If the address is already used for something else, don't change its DNS until the request is approved, or the address will stop working until Makerble is ready.</p>
+          <p><strong>Statuses:</strong> <code>requested</code> (Makerble is reviewing it), <code>approved</code> (waiting for the DNS record), <code>live</code> (people can use Makerble at this address), <code>denied</code> (Makerble can't set up this domain) and <code>off</code> (no longer used for Makerble). <code>status_description</code> says the same in words you can show people.</p>
+        </div>
+        <div class="endpoint-list">
+          ${endpointCard("GET", "/custom_domains", "List an organisation's custom domains", true, [
+            { name: "charity_id", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "page", type: "integer", required: false, desc: "Page number" },
+            { name: "per_page", type: "integer", required: false, desc: "Records per page" },
+            { name: "last_synced_datetime", type: "string", required: false, desc: "ISO 8601 incremental sync" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "Paginated list, newest request first" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this organisation, or it isn't paying" },
+            { code: "404", cls: "response-4xx", desc: "Custom domains aren't turned on yet" }
+          ])}
+          ${endpointCard("POST", "/custom_domains", "Request a custom domain", true, [
+            { name: "custom_domain[charity_id]", in: "body", type: "integer", required: true, desc: "The Organisation ID" },
+            { name: "custom_domain[domain]", in: "body", type: "string", required: true, desc: "The domain, with a prefix: www.your-brand.com or impact.your-brand.com, not your-brand.com" },
+            { name: "custom_domain[dns_provider]", in: "body", type: "string", required: false, desc: "Who the organisation manages its domain with, such as GoDaddy" }
+          ], [
+            { code: "201", cls: "response-2xx", desc: "Saved as requested, and emailed to Makerble's team to review" },
+            { code: "403", cls: "response-4xx", desc: "Not an Organisation Admin of this organisation, or it isn't paying" },
+            { code: "404", cls: "response-4xx", desc: "Custom domains aren't turned on yet" },
+            { code: "422", cls: "response-4xx", desc: "The domain isn't accepted, or the organisation's Makerble subdomain is turned on" }
+          ])}
+          ${endpointCard("GET", "/custom_domains/{id}", "Get a custom domain", true, [
+            { name: "id", in: "path", type: "integer", required: true, desc: "Custom domain ID" }
+          ], [
+            { code: "200", cls: "response-2xx", desc: "The request and its status" },
+            { code: "403", cls: "response-4xx", desc: "Its organisation isn't paying" },
+            { code: "404", cls: "response-4xx", desc: "No such request in an organisation you are an Organisation Admin of, or custom domains aren't turned on yet" }
           ])}
         </div>
       </section>
